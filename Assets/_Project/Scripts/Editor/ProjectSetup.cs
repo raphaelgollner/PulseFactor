@@ -30,7 +30,7 @@ namespace PulseFactor.EditorTools
             }
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
             if (!icon) { Debug.LogError("[PulseFactor] Icone nao encontrado: " + IconPath); return; }
-            PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, UnityEditor.IconKind.Any); // nome completo: o jogo tambem tem um IconKind (HUD)
             AssetDatabase.SaveAssets();
             Debug.Log("[PulseFactor] Icone do jogo aplicado.");
         }
