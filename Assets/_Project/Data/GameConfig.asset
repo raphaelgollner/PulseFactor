@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.GameConfig
   testMode: 0
-  startingCredits: 1000
+  startingCredits: 0

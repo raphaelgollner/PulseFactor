@@ -96,8 +96,22 @@ namespace PulseFactor
             text.characterSize = charSize;
             text.color = color;
             text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            go.GetComponent<MeshRenderer>().sharedMaterial = text.font.material;
+            go.GetComponent<MeshRenderer>().sharedMaterial = TextMaterial(text.font);
             return text;
+        }
+
+        // Fonte com teste de profundidade (o material padrao da fonte desenha por cima do cockpit).
+        static Material textMaterial;
+
+        static Material TextMaterial(Font font)
+        {
+            if (textMaterial) return textMaterial;
+            var shader = Resources.Load<Shader>("WorldText");
+            if (!shader) return font.material;
+            textMaterial = new Material(shader) { mainTexture = font.material.mainTexture };
+            // Fonte dinamica: a textura e recriada quando entram caracteres novos.
+            Font.textureRebuilt += f => { if (f == font && textMaterial) textMaterial.mainTexture = f.material.mainTexture; };
+            return textMaterial;
         }
 
         static void BuildArrow(Transform parent, float padSize)

@@ -21,6 +21,7 @@ namespace PulseFactor
         public List<ShipModelDef> smallTraders = new();
         public ShipModelDef mediumTrader;
         public List<CorporationDef> corporations = new();
+        public List<WeaponDef> weapons = new();
 
         [Header("Materiais")]
         public Material planetMaterial, sunMaterial, hullMaterial, lightMaterial, asteroidMaterial;
@@ -42,6 +43,7 @@ namespace PulseFactor
         {
             var save = SkipSave ? null : SaveSystem.Load(SaveSystem.DefaultPath);
             loaded = save;
+            WeaponCatalog.Register(weapons);
             origin = new GameObject("FloatingOrigin").AddComponent<FloatingOrigin>();
             var cam = SetupCamera();
             new GameObject("StarField").AddComponent<StarField>().Material = starMaterial;
@@ -54,6 +56,7 @@ namespace PulseFactor
             contracts.Resources = resources;
             contracts.Player = Player;
             Player.Contracts = contracts;
+            LootCrate.Player = Player;
             contracts.RegisterStations();
             if (save != null) RestoreProgress(save, contracts);
 
@@ -89,6 +92,10 @@ namespace PulseFactor
             else PlaceNearFirstStation(sectors, origin);
 
             BuildUi();
+            // Abertura (jogo novo, ou interrompida antes de terminar).
+            if (!SkipIntro && (save == null || !save.introDone)) StartIntro();
+            else introDone = true;
+
             if (savedSector && !string.IsNullOrEmpty(save.dockedStationId))
             {
                 var station = sectors.Stations.Find(s => s.DisplayId == save.dockedStationId);
@@ -96,9 +103,94 @@ namespace PulseFactor
                     Debug.Log("[PulseFactor] Sem doca livre para voltar docado; comecando perto da estacao.");
             }
 
+            Player.Docking.Docked += () =>
+            {
+                Player.LastDockSectorId = sectors.Current ? sectors.Current.id : null;
+                Player.LastDockStationId = Player.Docking.Station ? Player.Docking.Station.DisplayId : null;
+            };
             Player.Docking.Docked += Save;
             Player.Docking.Undocked += Save;
             sectors.Loaded += _ => Save();
+        }
+
+        // ---------- Abertura ----------
+
+        bool introDone;
+        IntroSequence intro;
+
+        // Testes automaticos pulam a abertura (como o SkipSave).
+        public static bool SkipIntro;
+
+        void StartIntro()
+        {
+            intro = new GameObject("Intro").AddComponent<IntroSequence>();
+            intro.Player = Player;
+            intro.Panels = cockpitPanels;
+            intro.Pause = pauseMenu;
+            intro.Finished = () => { introDone = true; Save(); };
+            intro.Begin();
+        }
+
+        // ---------- Morte e seguro ----------
+
+        DeathScreen deathScreen;
+        CockpitPanels cockpitPanels;
+        PauseMenu pauseMenu;
+
+        void OnPlayerDied()
+        {
+            Player.Combat.Player = Player;
+            int cost = Insurance.Cost(Player.Fleet.ActiveValue());
+            var outcome = Insurance.Decide(Player.Wallet.Credits, cost);
+            var (sector, stationId) = RespawnPoint();
+            string stationName = Loc.T("target." + stationId);
+            string info = outcome == Insurance.Outcome.Paid
+                ? Loc.T("death.insurance_paid", cost.ToString("N0"))
+                : Loc.T("death.insurance_starter", cost.ToString("N0"), Loc.T("model." + startingShip.id));
+            deathScreen.Show(info, Loc.T("death.cargo_lost"), stationName, () => Respawn(outcome, cost, sector, stationId));
+        }
+
+        (SectorDef sector, string stationId) RespawnPoint()
+        {
+            var sector = galaxy.sectors.Find(s => s.id == Player.LastDockSectorId);
+            if (sector && sector.stations.Exists(p => p.def && p.def.id == Player.LastDockStationId))
+                return (sector, Player.LastDockStationId);
+            var start = galaxy.start;
+            return (start, start.stations.Count > 0 ? start.stations[0].def.id : null);
+        }
+
+        void Respawn(Insurance.Outcome outcome, int cost, SectorDef sector, string stationId)
+        {
+            if (outcome == Insurance.Outcome.Paid)
+            {
+                Player.Wallet.TrySpend(cost);
+                Player.Fleet.ClearCargo();
+                GameMessages.Post("msg.insurance_paid", cost);
+            }
+            else
+            {
+                Player.Fleet.ReplaceWithStarter(startingShip);
+                GameMessages.Post("msg.insurance_starter");
+            }
+            Player.Docking.ResetToFree();
+            Player.Warp.Drive.Cancel();
+            Player.Ship.TranslationLocked = false;
+            Player.Targets.Select(null);
+            Player.Sectors.Load(sector, null);
+            var station = Player.Sectors.Stations.Find(s => s.DisplayId == stationId);
+            if (station)
+            {
+                var pos = station.Position + new double3(0, 200, -1500);
+                Player.Ship.GetComponent<WorldAnchor>().SetWorld(pos);
+                origin.Rebase(pos);
+            }
+            Player.Combat.Revive();
+            if (!station || !Player.Docking.RestoreDocked(station, -1))
+            {
+                UnityEngine.Cursor.lockState = CursorLockMode.Locked;
+                UnityEngine.Cursor.visible = false;
+            }
+            Save();
         }
 
         void Update()
@@ -150,9 +242,14 @@ namespace PulseFactor
             foreach (var (corp, value) in c.Reputation.All)
                 data.reputation.Add(new SaveData.RepEntry { corpId = corp, value = value });
             data.contracts.AddRange(c.Log.Active);
+            data.hullFraction = Player.Health ? Player.Health.State.HullFraction : 1f;
+            data.introDone = introDone;
+            data.lastDockSectorId = Player.LastDockSectorId;
+            data.lastDockStationId = Player.LastDockStationId;
             var fleet = Player.Fleet ? Player.Fleet.Fleet : null;
             if (fleet?.Active != null)
             {
+                Player.Fleet.SyncWeapons();
                 fleet.Active.name = Player.ShipName;
                 data.activeShip = fleet.Active;
                 data.fleet.AddRange(fleet.Stored);
@@ -257,9 +354,29 @@ namespace PulseFactor
             laser.Input = input;
             laser.Warp = warp;
             laser.BeamMaterial = beamMaterial;
-            laser.Loadout = new WeaponLoadout(bp.body.classDef.weaponSlots);
-            laser.Loadout.slots[0].kind = WeaponKind.MiningLaser;
-            laser.Loadout.slots[0].group = FireGroup.Primary;
+            int slots = ShipSlots.Count(bp);
+            var savedWeapons = save?.activeShip?.weapons;
+            laser.Loadout = savedWeapons != null && savedWeapons.Count > 0
+                ? WeaponLoadout.From(savedWeapons, slots) : WeaponLoadout.PlayerDefault(slots);
+
+            // Combate: escudo/casco, armas (travadas ate o jogador liberar com U) e morte.
+            var health = go.AddComponent<ShipHealth>();
+            health.Faction = ShipHealth.PlayerFaction;
+            health.Setup(bp.body.classDef);
+            if (save != null) health.State.SetHull(health.State.MaxHull * Mathf.Clamp(save.hullFraction, 0.05f, 1f));
+            var weaponSystem = go.AddComponent<WeaponSystem>();
+            weaponSystem.Loadout = laser.Loadout;
+            weaponSystem.Configure(bp.body.classDef);
+            weaponSystem.Trigger = g => g == FireGroup.Primary ? input.FirePrimaryHeld : input.FireSecondaryHeld;
+            weaponSystem.AimPoint = def => cam.transform.position + input.AimDirection * def.range;
+            weaponSystem.Suppressed = () => docking.Current != DockingAutopilot.Phase.Free && docking.Current != DockingAutopilot.Phase.Authorized
+                                            || warp.Drive.State != WarpState.Idle;
+            var combat = go.AddComponent<PlayerCombat>();
+            var trails = go.AddComponent<EngineTrails>();
+            trails.Suppressed = () => docking.Current != DockingAutopilot.Phase.Free && docking.Current != DockingAutopilot.Phase.Authorized
+                                      || warp.Drive.State == WarpState.Active;
+            trails.Boosting = () => boost.Active;
+            laser.Weapons = weaponSystem;
 
             var rig = cam.GetComponent<CameraRig>();
             rig.Attach(go);
@@ -270,6 +387,8 @@ namespace PulseFactor
             {
                 Ship = ship, Visual = visual, Input = input, Warp = warp, Proximity = proximity, Targets = targets,
                 Docking = docking, Laser = laser, Boost = boost, CameraRig = rig, Config = config,
+                Health = health, Weapons = weaponSystem, Combat = combat,
+                LastDockSectorId = save?.lastDockSectorId, LastDockStationId = save?.lastDockStationId,
                 Wallet = new Wallet(save != null ? save.credits : config.startingCredits),
                 ShipName = save != null && !string.IsNullOrEmpty(save.shipName) ? PlayerContext.CleanShipName(save.shipName) : "PULSE-01",
             };
@@ -279,7 +398,8 @@ namespace PulseFactor
         {
             if (sectors.Stations.Count == 0) return;
             var station = sectors.Stations[0];
-            var pos = station.Position + new double3(0, 200, -1500); // dentro do alcance de docagem (2 km)
+            // Jogo novo: fora do bloqueio de massa e do alcance de docagem (2 km); a abertura explica o "L".
+            var pos = station.Position + new double3(0, 300, -3200);
             var anchor = Player.Ship.GetComponent<WorldAnchor>();
             anchor.SetWorld(pos);
             origin.Rebase(pos);
@@ -305,7 +425,7 @@ namespace PulseFactor
             map.Player = Player;
             mapGo.SetActive(true);
 
-            var panels = new GameObject("CockpitPanels").AddComponent<CockpitPanels>();
+            var panels = cockpitPanels = new GameObject("CockpitPanels").AddComponent<CockpitPanels>();
             panels.Player = Player;
             panels.BaseSettings = cockpitPanelBase;
             panels.Build(Player.Visual);
@@ -330,7 +450,7 @@ namespace PulseFactor
             var input = Player.Input;
             var docking = Player.Docking;
             var rig = Player.CameraRig;
-            input.OnToggleCamera += () => { if (docking.Current == DockingAutopilot.Phase.Free || docking.Current == DockingAutopilot.Phase.Authorized) rig.Toggle(); };
+            input.OnToggleCamera += () => { if (intro && intro.Running) return; if (docking.Current == DockingAutopilot.Phase.Free || docking.Current == DockingAutopilot.Phase.Authorized) rig.Toggle(); };
             docking.Docked += () =>
             {
                 input.SetDocked(true);
@@ -362,10 +482,18 @@ namespace PulseFactor
             docking.Docked += () => Player.Route.ArrivedAt(docking.Station ? docking.Station.DisplayId : null);
             // Esc: fecha mapa / modo mouse; senao abre/fecha o menu (Continuar, Controles, Sair).
             var pauseGo = Doc("PauseMenu", terminalPanel, 40);
-            var pause = pauseGo.AddComponent<PauseMenu>();
+            var pause = pauseMenu = pauseGo.AddComponent<PauseMenu>();
             pause.ShouldLockCursorOnResume = () => docking.Current != DockingAutopilot.Phase.Docked && !map.IsOpen;
             pause.BeforeQuit = Save;
             pauseGo.SetActive(true);
+
+            var deathGo = Doc("DeathScreen", terminalPanel, 45);
+            deathScreen = deathGo.AddComponent<DeathScreen>();
+            deathGo.SetActive(true);
+            Player.Combat.Player = Player;
+            Player.Combat.Health = Player.Health;
+            Player.Combat.Weapons = Player.Weapons;
+            Player.Combat.Died += OnPlayerDied;
 
             var debugGo = Doc("DebugMenu", terminalPanel, 50);
             var debug = debugGo.AddComponent<DebugMenu>();

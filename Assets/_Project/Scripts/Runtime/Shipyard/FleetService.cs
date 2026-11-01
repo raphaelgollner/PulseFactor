@@ -188,6 +188,32 @@ namespace PulseFactor
             if (record == null) return;
             record.name = Player.ShipName;
             record.cargo = Snapshot(Player.Ship.Cargo);
+            SyncWeapons();
+        }
+
+        // Armas da nave em uso -> registro (antes de guardar ou salvar).
+        public void SyncWeapons()
+        {
+            if (Fleet.Active != null && Player.Weapons?.Loadout != null) Fleet.Active.weapons = Player.Weapons.Loadout.ToList();
+        }
+
+        // Valor da nave em uso (pecas + pintura), base do seguro.
+        public int ActiveValue() => ShipPricing.ShipPrice(ActiveBlueprint)
+            + (ActiveBlueprint.paint != null ? ShipPricing.PaintPrice(ActiveBlueprint.body.size) : 0);
+
+        // Seguro sem dinheiro: troca a nave destruida pela inicial (sem carga).
+        public void ReplaceWithStarter(ShipModelDef starter)
+        {
+            var bp = starter.ToBlueprint();
+            var record = ShipRecord.From(bp, Fleet.NewId(), Player.ShipName);
+            Fleet.ReplaceActive(record);
+            Activate(record);
+        }
+
+        // Seguro pago: mesma nave, sem carga.
+        public void ClearCargo()
+        {
+            Apply(ActiveBlueprint, new CargoHold(ActiveBlueprint.body.classDef.cargoCapacity), Player.Weapons.Loadout);
         }
 
         void Activate(ShipRecord record)
@@ -203,10 +229,13 @@ namespace PulseFactor
             }
             record.cargo = new List<SaveData.CargoEntry>();
             Player.ShipName = record.name;
-            Apply(bp, cargo);
+            int slots = ShipSlots.Count(bp);
+            var loadout = record.weapons != null && record.weapons.Count > 0
+                ? WeaponLoadout.From(record.weapons, slots) : WeaponLoadout.PlayerDefault(slots);
+            Apply(bp, cargo, loadout);
         }
 
-        void Apply(ShipBlueprint bp, CargoHold cargo)
+        void Apply(ShipBlueprint bp, CargoHold cargo, WeaponLoadout loadout = null)
         {
             var go = Player.Ship.gameObject;
             ShipAssembler.Rebuild(Player.Visual, bp);
@@ -220,13 +249,18 @@ namespace PulseFactor
                 box.size = bounds.size;
             }
             if (Player.Boost) Player.Boost.ResetTank();
-            if (Player.Laser)
+            // Armas: as da nave (ou as atuais redimensionadas, na modificacao).
+            loadout ??= WeaponLoadout.From(Player.Weapons?.Loadout?.ToList(), ShipSlots.Count(bp));
+            if (Player.Laser) Player.Laser.Loadout = loadout;
+            if (Player.Weapons)
             {
-                Player.Laser.Loadout = new WeaponLoadout(bp.body.classDef.weaponSlots);
-                Player.Laser.Loadout.slots[0].kind = WeaponKind.MiningLaser;
-                Player.Laser.Loadout.slots[0].group = FireGroup.Primary;
+                Player.Weapons.Loadout = loadout;
+                Player.Weapons.Configure(bp.body.classDef);
+                Player.Weapons.Armed = false;
             }
+            if (Player.Health) Player.Health.Setup(bp.body.classDef);
             Player.CameraRig.Attach(go);
+            if (go.TryGetComponent<EngineTrails>(out var trails)) trails.Refresh(); // propulsores das pecas novas
             if (Panels) Panels.Build(Player.Visual);
             Player.RaiseShipChanged();
         }

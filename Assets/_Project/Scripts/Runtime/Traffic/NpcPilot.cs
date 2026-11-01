@@ -96,9 +96,16 @@ namespace PulseFactor
             return station ? station.Position : anchor.World;
         }
 
+        CombatBrain brain;
+
+        // Patrulha/escolta so entra em combate em voo normal (nao em dobra, fila ou pouso).
+        public bool CanFight => role == Role.Escort || (state == State.Travel && drive.State == WarpState.Idle);
+
         void Update()
         {
             if (!Sectors || FloatingOrigin.Instance == null) return;
+            if (!brain && TryGetComponent(out brain)) brain.CanEngage = () => CanFight;
+            if (brain && brain.Engaged) return; // em combate a IA de combate pilota
             if (role == Role.Escort) { UpdateEscort(); return; }
 
             switch (state)

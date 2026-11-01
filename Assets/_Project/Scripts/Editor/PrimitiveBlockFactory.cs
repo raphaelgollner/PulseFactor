@@ -16,6 +16,7 @@ namespace PulseFactor.EditorTools
         const string ShipsData = DataRoot + "/Ships";
         const string BlocksData = ShipsData + "/Blocks";
         const string ResourcesData = DataRoot + "/Resources";
+        const string WeaponsData = DataRoot + "/Weapons";
         const string PrefabRoot = "Assets/_Project/Prefabs/Blocks";
         const string MaterialRoot = "Assets/_Project/Materials";
 
@@ -58,6 +59,18 @@ namespace PulseFactor.EditorTools
 
             Resource("iron", 10); Resource("ice", 8); Resource("coal", 12);
             Resource("copper", 25); Resource("titanium", 60); Resource("cobalt", 80);
+
+            // Escudo e gerador por classe (fase 4: combate).
+            Combat(scout, 80, 10, 150, 35);
+            Combat(cargo, 120, 10, 150, 32);
+            Combat(assault, 150, 14, 200, 45);
+            Combat(cargoM, 250, 16, 200, 40);
+
+            // Armas (fase 4A): energia gasta o anel; balistica usa municao.
+            Weapon("pulse_laser", WeaponKind.PulseLaser, beam: false, damage: 9, rate: 4, energy: 3, ammo: 0, speed: 1100, range: 1500, spread: 0, price: 1500, ammoPrice: 0, new Color(0.3f, 0.85f, 1f));
+            Weapon("beam_laser", WeaponKind.BeamLaser, beam: true, damage: 30, rate: 1, energy: 12, ammo: 0, speed: 0, range: 900, spread: 0, price: 3500, ammoPrice: 0, new Color(1f, 0.3f, 0.3f));
+            Weapon("autocannon", WeaponKind.Autocannon, beam: false, damage: 30, rate: 1.5f, energy: 0, ammo: 400, speed: 900, range: 1800, spread: 0.3f, price: 2500, ammoPrice: 1, new Color(1f, 0.75f, 0.3f));
+            Weapon("gatling", WeaponKind.Gatling, beam: false, damage: 5, rate: 12, energy: 0, ammo: 2400, speed: 1000, range: 1100, spread: 1.5f, price: 2000, ammoPrice: 1, new Color(1f, 0.9f, 0.5f));
             // Produtos de comercio entre estacoes (fase 2E).
             Resource("medical", 45); Resource("construction", 30); Resource("ship_parts", 90);
             Resource("scrap", 6); Resource("rations", 20); Resource("processors", 120);
@@ -89,6 +102,7 @@ namespace PulseFactor.EditorTools
             var root = new GameObject(name);
             build(type, root.transform);
             if (type != BlockType.Body) Empty(root.transform, "Socket_Attach", Vector3.zero);
+            WeaponMounts(root.transform, type, ShipSlots.MountsOf(type, classDef.shipClass, classDef.dockSize));
 
             string prefabPath = $"{PrefabRoot}/{name}.prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
@@ -106,6 +120,35 @@ namespace PulseFactor.EditorTools
             def.price = ShipPricing.DefaultPartPrice(type, classDef.shipClass, multiclass, classDef.dockSize);
             EditorUtility.SetDirty(def);
             return def;
+        }
+
+        // Encaixes de arma (regra em ShipSlots): embaixo da cabine; ao longo da asa (a direita e espelhada);
+        // nas laterais do corpo M. A ordem dos filhos define a ordem dos encaixes.
+        static void WeaponMounts(Transform root, BlockType type, int count)
+        {
+            if (count <= 0) return;
+            var renderers = root.GetComponentsInChildren<Renderer>();
+            if (renderers.Length == 0) return;
+            var b = renderers[0].bounds;
+            foreach (var r in renderers) b.Encapsulate(r.bounds);
+            switch (type)
+            {
+                case BlockType.Cockpit:
+                    Empty(root, "WeaponMount_0", new Vector3(b.center.x, b.min.y - 0.2f, b.center.z + b.extents.z * 0.4f));
+                    break;
+                case BlockType.Wing:
+                    // A asa esquerda cresce para -x: do encaixe (max.x) para a ponta (min.x).
+                    for (int i = 0; i < count; i++)
+                    {
+                        float k = count == 1 ? 0.55f : 0.35f + 0.4f * i;
+                        Empty(root, "WeaponMount_" + i, new Vector3(Mathf.Lerp(b.max.x, b.min.x, k), b.min.y - 0.15f, b.center.z));
+                    }
+                    break;
+                case BlockType.Body:
+                    Empty(root, "WeaponMount_0", new Vector3(b.min.x - 0.3f, b.center.y, b.center.z + b.extents.z * 0.3f));
+                    Empty(root, "WeaponMount_1", new Vector3(b.max.x + 0.3f, b.center.y, b.center.z + b.extents.z * 0.3f));
+                    break;
+            }
         }
 
         // Cada builder recebe o tipo e monta a geometria a partir do socket de encaixe (origem):
@@ -394,7 +437,6 @@ namespace PulseFactor.EditorTools
             Empty(r, "Socket_Back", new Vector3(0, 0, -length / 2f));
             Empty(r, "Socket_WingL", new Vector3(-wingX, 0, wingZ));
             Empty(r, "Socket_WingR", new Vector3(wingX, 0, wingZ));
-            Empty(r, "WeaponMount_Body", Vector3.zero);
         }
 
         // Cockpit: casca externa e vidro (layer escondida na camera de cockpit: por dentro as bordas do vidro
@@ -408,26 +450,27 @@ namespace PulseFactor.EditorTools
             glass(glassRoot);
             SetLayer(shellRoot.gameObject, LayerMask.NameToLayer(ExteriorCockpitLayer));
 
-            // Interior: painel a frente do piloto com 3 telas, moldura da cabine (teto, colunas) e consoles laterais.
+            // Interior padrao (igual em todas as naves por enquanto; no futuro cada cabine tera o seu):
+            // tudo relativo ao olho do piloto, em escala humana. Painel baixo com 3 telas inclinadas para o olho,
+            // 2 telas pequenas no alto e uma moldura fina da cabine que nao corta a visao.
             var interior = Empty(r, "Interior", Vector3.zero);
-            float w = Mathf.Min(width * 0.8f, 1.8f); // cabine de uma pessoa, mesmo numa nave M
             var eye = new Vector3(0, 0.1f, eyeZ - 0.4f);
-            Prim(interior, PrimitiveType.Cube, "Dash", eye + new Vector3(0, -0.55f, 0.95f), new Vector3(w, 0.5f, 0.6f), Ch.Interior);
-            Prim(interior, PrimitiveType.Cube, "FrameL", eye + new Vector3(-w / 2f, 0.2f, 0.95f), new Vector3(0.06f, 1f, 0.06f), Ch.Interior, rot: new Vector3(-20, 0, 0));
-            Prim(interior, PrimitiveType.Cube, "FrameR", eye + new Vector3(w / 2f, 0.2f, 0.95f), new Vector3(0.06f, 1f, 0.06f), Ch.Interior, rot: new Vector3(-20, 0, 0));
-            Prim(interior, PrimitiveType.Cube, "Roof", eye + new Vector3(0, 0.66f, 0.55f), new Vector3(w + 0.1f, 0.06f, 0.9f), Ch.Interior);
-            Prim(interior, PrimitiveType.Cube, "ConsoleL", eye + new Vector3(-w / 2f - 0.05f, -0.5f, 0.2f), new Vector3(0.3f, 0.45f, 1.2f), Ch.Interior);
-            Prim(interior, PrimitiveType.Cube, "ConsoleR", eye + new Vector3(w / 2f + 0.05f, -0.5f, 0.2f), new Vector3(0.3f, 0.45f, 1.2f), Ch.Interior);
+            Prim(interior, PrimitiveType.Cube, "Dash", eye + new Vector3(0, -0.47f, 0.66f), new Vector3(1.3f, 0.1f, 0.42f), Ch.Interior, rot: new Vector3(12, 0, 0));
+            Prim(interior, PrimitiveType.Cube, "DashFront", eye + new Vector3(0, -0.6f, 0.86f), new Vector3(1.3f, 0.26f, 0.06f), Ch.Interior);
+            foreach (int side in new[] { -1, 1 })
+            {
+                // Colunas finas da moldura e a barra do alto (fora do caminho das telas).
+                Prim(interior, PrimitiveType.Cube, "Pillar" + side, eye + new Vector3(side * 0.68f, 0.02f, 0.86f), new Vector3(0.035f, 0.9f, 0.035f), Ch.Interior, rot: new Vector3(-18, 0, side * -8));
+            }
+            Prim(interior, PrimitiveType.Cube, "TopBar", eye + new Vector3(0, 0.47f, 0.8f), new Vector3(1.2f, 0.035f, 0.035f), Ch.Interior);
 
             Empty(interior, "EyePoint", eye);
-            // 3 embaixo (status, alvo, abas) e 2 em cima (hora, nome da nave). Proporcoes iguais as texturas.
-            Screen(interior, "ScreenMount_Center", eye, eye + new Vector3(0, -0.24f, 0.74f), new Vector2(0.39f, 0.26f));
-            Screen(interior, "ScreenMount_Left", eye, eye + new Vector3(-0.42f, -0.24f, 0.66f), new Vector2(0.3f, 0.225f));
-            Screen(interior, "ScreenMount_Right", eye, eye + new Vector3(0.42f, -0.24f, 0.66f), new Vector2(0.3f, 0.225f));
-            Screen(interior, "ScreenMount_TopLeft", eye, eye + new Vector3(-0.3f, 0.3f, 0.78f), new Vector2(0.24f, 0.09f));
-            Screen(interior, "ScreenMount_TopRight", eye, eye + new Vector3(0.3f, 0.3f, 0.78f), new Vector2(0.24f, 0.09f));
-
-            Empty(r, "WeaponMount_Cockpit", new Vector3(0, -height * 0.4f, length));
+            // 3 embaixo (alvo, radar/conversa, abas) e 2 em cima (feed, sistema). Proporcoes iguais as texturas.
+            Screen(interior, "ScreenMount_Center", eye, eye + new Vector3(0, -0.24f, 0.72f), new Vector2(0.36f, 0.24f));
+            Screen(interior, "ScreenMount_Left", eye, eye + new Vector3(-0.4f, -0.23f, 0.62f), new Vector2(0.28f, 0.21f));
+            Screen(interior, "ScreenMount_Right", eye, eye + new Vector3(0.4f, -0.23f, 0.62f), new Vector2(0.28f, 0.21f));
+            Screen(interior, "ScreenMount_TopLeft", eye, eye + new Vector3(-0.28f, 0.27f, 0.78f), new Vector2(0.24f, 0.09f));
+            Screen(interior, "ScreenMount_TopRight", eye, eye + new Vector3(0.28f, 0.27f, 0.78f), new Vector2(0.24f, 0.09f));
         }
 
         static void Screen(Transform parent, string name, Vector3 eye, Vector3 pos, Vector2 size)
@@ -449,7 +492,6 @@ namespace PulseFactor.EditorTools
             Prim(r, PrimitiveType.Cylinder, "Nacelle", pos, new Vector3(diameter, length / 2f, diameter), Ch.Secondary, rot: new Vector3(90, 0, 0));
             Prim(r, PrimitiveType.Cylinder, "Intake", pos + new Vector3(0, 0, length / 2f), new Vector3(diameter * 1.05f, 0.1f, diameter * 1.05f), Ch.Accent, rot: new Vector3(90, 0, 0));
             Glow(r, "Thruster_" + r.childCount, pos + new Vector3(0, 0, -length / 2f - 0.02f), new Vector3(diameter * 0.7f, diameter * 0.7f, 0.05f));
-            Empty(r, "WeaponMount_" + r.childCount, pos + new Vector3(0, -diameter * 0.6f, 0));
         }
 
         static void Glow(Transform r, string name, Vector3 pos, Vector3 scale)
@@ -522,6 +564,29 @@ namespace PulseFactor.EditorTools
             m.id = id; m.primary = primary; m.secondary = secondary; m.accent = accent;
             EditorUtility.SetDirty(m);
             return m;
+        }
+
+        static void Combat(ShipClassDef c, float shield, float regen, float energy, float recharge)
+        {
+            c.shieldCapacity = shield;
+            c.shieldRegen = regen;
+            c.shieldRegenDelay = 4f;
+            c.energyCapacity = energy;
+            c.energyRecharge = recharge;
+            c.strafeAccelFactor = 0.33f; // strafe 10% mais forte (2026-10-31)
+            c.strafeMaxFactor = 0.165f;
+            EditorUtility.SetDirty(c);
+        }
+
+        static void Weapon(string id, WeaponKind kind, bool beam, float damage, float rate, float energy, int ammo,
+            float speed, float range, float spread, int price, int ammoPrice, Color color)
+        {
+            Directory.CreateDirectory(WeaponsData);
+            var w = Asset<WeaponDef>($"{WeaponsData}/Weapon_{id}.asset");
+            w.id = id; w.kind = kind; w.beam = beam; w.damage = damage; w.fireRate = rate; w.energyPerShot = energy;
+            w.ammoCapacity = ammo; w.projectileSpeed = speed; w.range = range; w.spreadDeg = spread;
+            w.price = price; w.ammoPrice = ammoPrice; w.color = color;
+            EditorUtility.SetDirty(w);
         }
 
         static void Resource(string id, int price)

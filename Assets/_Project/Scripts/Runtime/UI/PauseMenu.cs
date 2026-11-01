@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace PulseFactor
 {
-    // Menu do Esc: CONTINUAR, CONTROLES (atalhos), CONFIGURACOES (idioma), MENU PRINCIPAL e SAIR
+    // Menu do Esc: CONTINUAR, CONTROLES (atalhos), COMO JOGAR, CONFIGURACOES (idioma), MENU PRINCIPAL e SAIR
     // (os dois ultimos com confirmacao SIM/NAO; salvam antes). Pausa o jogo. Faixa de pre-alpha embaixo.
     [RequireComponent(typeof(UIDocument))]
     public class PauseMenu : MonoBehaviour
@@ -14,9 +14,12 @@ namespace PulseFactor
         public Func<bool> ShouldLockCursorOnResume = () => true;
         public Action BeforeQuit;
 
-        VisualElement root, main, controls, confirm, settings, page;
-        Label title, controlsList, confirmText, confirmNote, languageLabel, banner;
-        Button resume, controlsButton, settingsButton, menuButton, quit, back, settingsBack, yes, no;
+        VisualElement root, main, controls, howTo, confirm, settings, page;
+        Label title, controlsList, howToText, confirmText, confirmNote, languageLabel, banner;
+        Button resume, controlsButton, howToButton, settingsButton, menuButton, quit, back, howToBack, settingsBack, yes, no;
+        bool closeOnBack; // abertura do jogo: a tela de controles fecha direto no "COMECAR"
+
+        public enum Page { Main, Controls, HowTo }
         bool confirmMenu; // confirmacao de voltar ao menu (senao, de sair do jogo)
 
         public bool IsOpen { get; private set; }
@@ -27,7 +30,7 @@ namespace PulseFactor
             "controls.aim", "controls.throttle", "controls.strafe", "controls.vertical", "controls.roll",
             "controls.boost", "controls.cruise", "controls.fire", "controls.warp", "controls.target",
             "controls.clear", "controls.dock", "controls.interact", "controls.camera", "controls.freelook",
-            "controls.map", "controls.tabs", "controls.markers", "controls.menu", "controls.debug", "controls.newgame",
+            "controls.map", "controls.map_zoom", "controls.map_select", "controls.map_route", "controls.tabs", "controls.markers", "controls.weapons", "controls.menu", "controls.debug", "controls.newgame",
         };
 
         void OnEnable()
@@ -49,6 +52,7 @@ namespace PulseFactor
             box.Add(main);
             resume = Btn(main, Close);
             controlsButton = Btn(main, () => Show(controls));
+            howToButton = Btn(main, () => Show(howTo));
             settingsButton = Btn(main, () => Show(settings));
             menuButton = Btn(main, () => { confirmMenu = true; Show(confirm); });
             quit = Btn(main, () => { confirmMenu = false; Show(confirm); });
@@ -59,7 +63,15 @@ namespace PulseFactor
             scroll.AddToClassList("pause-controls");
             controls.Add(scroll);
             controlsList = Lbl(scroll, "pause-controls-text");
-            back = Btn(controls, () => Show(main));
+            back = Btn(controls, () => { if (closeOnBack) Close(); else Show(main); });
+
+            howTo = new VisualElement();
+            box.Add(howTo);
+            var howScroll = new ScrollView();
+            howScroll.AddToClassList("pause-controls");
+            howTo.Add(howScroll);
+            howToText = Lbl(howScroll, "pause-controls-text");
+            howToBack = Btn(howTo, () => Show(main));
 
             settings = new VisualElement();
             box.Add(settings);
@@ -96,8 +108,17 @@ namespace PulseFactor
 
         public void Toggle() { if (IsOpen) Close(); else Open(); }
 
+        // Abre direto numa pagina (a abertura do jogo mostra os controles).
+        public void OpenAt(Page start)
+        {
+            Open();
+            closeOnBack = start != Page.Main;
+            Show(start == Page.Controls ? controls : start == Page.HowTo ? howTo : main);
+        }
+
         public void Open()
         {
+            closeOnBack = false;
             IsOpen = true;
             lockPending = false;
             Time.timeScale = 0f;
@@ -141,14 +162,18 @@ namespace PulseFactor
         {
             this.page = page;
             title.text = Loc.T(page == controls ? "pause.controls_title"
+                : page == howTo ? "pause.howto"
                 : page == confirm ? (confirmMenu ? "pause.menu_title" : "pause.quit_title")
                 : page == settings ? "pause.settings" : "pause.title");
             resume.text = Loc.T("pause.resume");
             controlsButton.text = Loc.T("pause.controls");
+            howToButton.text = Loc.T("pause.howto");
+            howToBack.text = Loc.T("pause.back");
+            howToText.text = Loc.T("howto.text");
             settingsButton.text = Loc.T("pause.settings");
             menuButton.text = Loc.T("pause.main_menu");
             quit.text = Loc.T("pause.quit");
-            back.text = Loc.T("pause.back");
+            back.text = Loc.T(closeOnBack ? "pause.start" : "pause.back");
             settingsBack.text = Loc.T("pause.back");
             languageLabel.text = Loc.T("pause.language");
             yes.text = Loc.T("pause.yes");
@@ -159,6 +184,7 @@ namespace PulseFactor
             controlsList.text = string.Join("\n", Array.ConvertAll(ControlKeys, k => Loc.T(k)));
             main.style.display = page == main ? DisplayStyle.Flex : DisplayStyle.None;
             controls.style.display = page == controls ? DisplayStyle.Flex : DisplayStyle.None;
+            howTo.style.display = page == howTo ? DisplayStyle.Flex : DisplayStyle.None;
             confirm.style.display = page == confirm ? DisplayStyle.Flex : DisplayStyle.None;
             settings.style.display = page == settings ? DisplayStyle.Flex : DisplayStyle.None;
         }

@@ -31,8 +31,8 @@ namespace PulseFactor.Tests
             var m = new FlightModel(Cargo());
             var empty = Run(m, Vector3.zero, Throttle(1), 0f, 1f);
             var full = Run(m, Vector3.zero, Throttle(1), 1f, 1f);
-            Assert.AreEqual(15f, empty.z, 0.01f);
-            Assert.AreEqual(15f, full.z, 0.01f);
+            Assert.AreEqual(15f * 0.4f, empty.z, 0.01f, "1o nivel de aceleracao");
+            Assert.AreEqual(15f * 0.4f, full.z, 0.01f);
         }
 
         [Test]
@@ -43,12 +43,41 @@ namespace PulseFactor.Tests
             Assert.LessOrEqual(v.magnitude, 110.5f + 0.01f);
         }
 
+        // Aceleracao em 3 niveis: 0-3 s 40%, 3-6 s 70%, depois 100%.
         [Test]
-        public void Releasing_throttle_decelerates_slowly()
+        public void Acceleration_ramps_up_in_three_steps()
         {
             var m = new FlightModel(Scout());
-            var v = Run(m, new Vector3(0, 0, 100), Throttle(0), 0f, 1f);
-            Assert.AreEqual(88f, v.z, 0.01f);
+            var v = Run(m, Vector3.zero, Throttle(1), 0f, 3f);
+            Assert.AreEqual(40f * 0.4f * 3f, v.z, 0.1f);
+            v = Run(m, v, Throttle(1), 0f, 3f);
+            Assert.AreEqual(48f + 40f * 0.7f * 3f, v.z, 0.1f);
+            v = Run(m, v, Throttle(1), 0f, 1f);
+            Assert.AreEqual(132f + 40f, v.z, 0.1f);
+        }
+
+        // Soltou: freia forte nos primeiros 3 s (120%), depois 60% ate 6 s e 25% para ajuste fino.
+        [Test]
+        public void Releasing_throttle_brakes_hard_first_then_gently()
+        {
+            var m = new FlightModel(Scout());
+            var v = Run(m, new Vector3(0, 0, 220), Throttle(0), 0f, 3f);
+            Assert.AreEqual(220f - 40f * 1.2f * 3f, v.z, 0.1f);
+            v = Run(m, v, Throttle(0), 0f, 1f);
+            Assert.AreEqual(76f - 40f * 0.6f, v.z, 0.1f);
+            v = Run(m, new Vector3(0, 0, 30), Throttle(0), 0f, 6.5f);
+            Assert.AreEqual(0f, v.z, 0.01f, "para por completo");
+        }
+
+        [Test]
+        public void Pressing_again_restarts_the_ramp()
+        {
+            var m = new FlightModel(Scout());
+            var v = Run(m, Vector3.zero, Throttle(1), 0f, 7f);
+            v = Run(m, v, Throttle(0), 0f, 0.5f);
+            float before = v.z;
+            v = Run(m, v, Throttle(1), 0f, 1f);
+            Assert.AreEqual(before + 40f * 0.4f, v.z, 0.1f);
         }
 
         [Test]
@@ -185,7 +214,7 @@ namespace PulseFactor.Tests
         {
             var m = new FlightModel(Scout());
             var v = Run(m, Vector3.zero, new FlightInput { strafe = new Vector2(1, 0), aimDirection = Vector3.forward }, 0f, 1f);
-            Assert.AreEqual(40f * 0.3f, v.x, 0.01f);
+            Assert.AreEqual(40f * 0.33f * 0.4f, v.x, 0.01f, "strafe 10% mais forte, com o 1o nivel");
         }
 
         [Test]
@@ -193,7 +222,7 @@ namespace PulseFactor.Tests
         {
             var m = new FlightModel(Scout());
             var v = Run(m, Vector3.zero, new FlightInput { strafe = new Vector2(0, 1), aimDirection = Vector3.forward }, 0f, 30f);
-            Assert.AreEqual(220f * 0.15f, v.y, 0.01f);
+            Assert.AreEqual(220f * 0.165f, v.y, 0.01f);
         }
 
         [Test]
@@ -202,7 +231,7 @@ namespace PulseFactor.Tests
             var m = new FlightModel(Scout());
             var v = Run(m, new Vector3(0, 0, 200), new FlightInput { throttle = 1, strafe = new Vector2(1, 0), aimDirection = Vector3.forward }, 0f, 2f);
             Assert.AreEqual(220f, v.magnitude, 0.5f);
-            Assert.LessOrEqual(v.x, 220f * 0.15f + 0.01f);
+            Assert.LessOrEqual(v.x, 220f * 0.165f + 0.01f);
         }
     }
 }

@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PulseFactor
+{
+    // Escudo e casco de uma nave (jogador, NPC ou pirata). Faccao: "player", "pirate" ou id da corporacao.
+    public class ShipHealth : MonoBehaviour
+    {
+        public const string PlayerFaction = "player";
+        public const string PirateFaction = "pirate";
+
+        public static readonly List<ShipHealth> All = new();
+
+        public string Faction;
+        public Durability State { get; private set; } = new(100, 100, 12, 4);
+        public bool Invulnerable;              // docado / em dobra
+
+        public bool Alive => State != null && !State.Dead;
+        public bool IsPlayer => Faction == PlayerFaction;
+
+        // (dano no total, quem atirou)
+        public event Action<float, ShipHealth> Damaged;
+        public event Action<ShipHealth> Destroyed;
+
+        public ShipHealth LastAttacker { get; private set; }
+
+        public void Setup(ShipClassDef def)
+        {
+            float shield = def ? def.shieldCapacity : 100f;
+            float hull = def && def.startingHull ? def.startingHull.baseHp : 100f;
+            State.Configure(shield, hull, def ? def.shieldRegen : 12f, def ? def.shieldRegenDelay : 4f);
+        }
+
+        void OnEnable() => All.Add(this);
+        void OnDisable() => All.Remove(this);
+
+        void Update() => State.Tick(Time.deltaTime);
+
+        public void TakeDamage(float amount, ShipHealth attacker)
+        {
+            if (!Alive || Invulnerable || amount <= 0f) return;
+            if (attacker && attacker != this) LastAttacker = attacker;
+            State.Apply(amount);
+            Damaged?.Invoke(amount, attacker);
+            if (State.Dead) Destroyed?.Invoke(attacker);
+        }
+
+        public Vector3 Velocity => TryGetComponent<Rigidbody>(out var rb) && !rb.isKinematic ? rb.linearVelocity : Vector3.zero;
+    }
+
+    // Quem e inimigo de quem (fase 4A: piratas contra todos; patrulhas contra piratas).
+    // Na fase 4B entram os procurados pela lei.
+    public static class Hostility
+    {
+        public static bool Hostile(ShipHealth a, ShipHealth b)
+        {
+            if (!a || !b || a == b) return false;
+            bool pa = a.Faction == ShipHealth.PirateFaction, pb = b.Faction == ShipHealth.PirateFaction;
+            return pa != pb;
+        }
+    }
+}

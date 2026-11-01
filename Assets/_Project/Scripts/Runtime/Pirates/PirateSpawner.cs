@@ -67,6 +67,19 @@ namespace PulseFactor
             var b = visual.GetComponent<AssembledShip>().LocalBounds();
             box.center = b.center; box.size = b.size;
 
+            var health = visual.AddComponent<ShipHealth>();
+            health.Faction = ShipHealth.PirateFaction;
+            health.Setup(bp.body.classDef);
+            var weapons = visual.AddComponent<WeaponSystem>();
+            weapons.Loadout = WeaponLoadout.Npc(ShipSlots.Count(bp), WeaponKind.PulseLaser, WeaponKind.Gatling);
+            weapons.Configure(bp.body.classDef);
+            weapons.DamageScale = 0.7f;
+            weapons.AimErrorDeg = 0.4f;
+            var brain = visual.AddComponent<CombatBrain>();
+            brain.FleesWhenDamaged = true;
+            visual.AddComponent<NpcDeath>().LootSeed = rng.Next();
+            visual.AddComponent<EngineTrails>();
+
             var patrol = visual.AddComponent<PiratePatrol>();
             patrol.Field = Field;
             patrol.Leader = leader;

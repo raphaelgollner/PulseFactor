@@ -1,6 +1,6 @@
 namespace PulseFactor
 {
-    public enum TargetKind { Body, Station, Asteroid, Pirate, Ship, Gate, Field }
+    public enum TargetKind { Body, Station, Asteroid, Pirate, Ship, Gate, Field, Loot }
 
     public interface ITargetable
     {

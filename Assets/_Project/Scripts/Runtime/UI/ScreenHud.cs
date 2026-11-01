@@ -15,6 +15,8 @@ namespace PulseFactor
 
         VisualElement root, bars, bottomLeft, bottomRight, bottomCenter;
         WeaponChargeRing weaponRing;
+        VisualElement leadMarker;
+        Label weaponState;
         VisualElement shieldFill, hullFill, fuelFill, boostFill;
         VisualElement reticle, centerDot, bracket, messages, targetIcon, targetTriangle;
         Label alert, notice;
@@ -87,6 +89,8 @@ namespace PulseFactor
             reticle = Add(hud, "reticle");
             weaponRing = new WeaponChargeRing(); // carga das armas em volta da mira (cockpit e 3a pessoa)
             hud.Add(weaponRing);
+            weaponState = Text(hud, "weapon-state");
+            leadMarker = Add(hud, "lead-marker"); // onde atirar para acertar o alvo em movimento
 
             GameMessages.Posted += OnMessage;
         }
@@ -118,7 +122,8 @@ namespace PulseFactor
 
         void OnMessage(string key, object[] args)
         {
-            var l = Text(messages, "message");
+            var tone = FeedTones.Class(FeedTones.For(key));
+            var l = Text(messages, tone == null ? "message" : "message " + tone);
             l.text = Loc.T(key, args);
             messageItems.Add((l, Time.unscaledTime + MessageSeconds));
             while (messageItems.Count > 4) { messageItems[0].label.RemoveFromHierarchy(); messageItems.RemoveAt(0); }
@@ -136,6 +141,7 @@ namespace PulseFactor
             var full = cockpit ? DisplayStyle.None : DisplayStyle.Flex;
             bars.style.display = full; bottomLeft.style.display = full; bottomRight.style.display = full; bottomCenter.style.display = full;
             credits.style.display = full;
+            sector.style.display = full; // no cockpit o setor fica so no painel superior direito
 
             // Alerta de proximidade: no topo em terceira pessoa; no cockpit vai para o painel central.
             var prox = Player.Proximity;
@@ -147,6 +153,7 @@ namespace PulseFactor
             if (noticeOn) notice.text = HudNotice.Text;
 
             contractList.style.display = full;
+            messages.style.display = full; // no cockpit as mensagens ficam so no feed do painel
             UpdateContracts();
             UpdateBars();
             UpdateTexts();
@@ -179,10 +186,19 @@ namespace PulseFactor
 
         void UpdateBars()
         {
-            // Sem dano nesta fatia: escudo, casco e combustivel cheios.
-            SetFill(shieldFill, 1f); SetFill(hullFill, 1f); SetFill(fuelFill, 1f);
+            var hp = Player.Health ? Player.Health.State : null;
+            SetFill(shieldFill, hp != null ? hp.ShieldFraction : 1f);
+            SetFill(hullFill, hp != null ? hp.HullFraction : 1f);
+            SetFill(fuelFill, 1f);
             SetFill(boostFill, Player.Boost && Player.Boost.Tank != null ? Player.Boost.Tank.Fraction : 1f);
-            weaponRing.Fraction = 1f; // sem armas ainda: sempre carregado
+            var weapons = Player.Weapons;
+            weaponRing.Fraction = weapons ? weapons.Energy.Fraction : 1f;
+            bool hasWeapons = weapons && weapons.HasCombatWeapon();
+            weaponRing.style.opacity = hasWeapons && weapons.Armed ? 1f : 0.35f;
+            bool cockpitView = Player.CameraRig && Player.CameraRig.CurrentMode == CameraRig.Mode.Cockpit;
+            weaponState.style.display = hasWeapons && !cockpitView ? DisplayStyle.Flex : DisplayStyle.None;
+            weaponState.text = Loc.T(weapons && weapons.Armed ? "hud.weapons_armed" : "hud.weapons_locked");
+            weaponState.EnableInClassList("weapon-state-armed", weapons && weapons.Armed);
         }
 
         static void SetFill(VisualElement fill, float f) => fill.style.width = Length.Percent(Mathf.Clamp01(f) * 100f);
@@ -225,6 +241,7 @@ namespace PulseFactor
             var r = Player.Input ? Player.Input.ReticleScreenPosition : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
             Place(reticle, ToPanel(r));
             Place(weaponRing, ToPanel(r));
+            Place(weaponState, ToPanel(r) + new Vector2(0, 26));
         }
 
         // Retangulos (no painel do HUD) das telas fisicas do cockpit: o que cair ali fica escondido.
@@ -252,6 +269,8 @@ namespace PulseFactor
                 if (visible) blocked.Add(Rect.MinMaxRect(xMin, yMin, xMax, yMax));
             }
         }
+
+        const float LabelReach = 170f; // largura tipica de "Nome  1.9 Mm" no painel do HUD
 
         bool Hidden(Vector2 panelPoint)
         {
@@ -295,7 +314,8 @@ namespace PulseFactor
                 marker.style.display = DisplayStyle.Flex;
                 label.style.display = DisplayStyle.Flex;
                 var p = ToPanel(screen);
-                if (Hidden(p))
+                // O nome vai a direita do icone: se icone ou nome cair numa tela do cockpit, esconde.
+                if (Hidden(p) || Hidden(p + new Vector2(LabelReach, 0f)) || Hidden(p + new Vector2(LabelReach * 0.5f, 0f)))
                 {
                     marker.style.display = DisplayStyle.None;
                     label.style.display = DisplayStyle.None;
@@ -319,7 +339,9 @@ namespace PulseFactor
             targetIcon.style.display = DisplayStyle.None;
             targetTriangle.style.display = DisplayStyle.None;
             arrow.style.display = DisplayStyle.None;
+            leadMarker.style.display = DisplayStyle.None;
             if (current == null) return;
+            UpdateLead(cam, current);
 
             var delta = current.Position - camWorld;
             double d = Unity.Mathematics.math.length(delta);
@@ -359,6 +381,26 @@ namespace PulseFactor
                 Place(arrow, ToPanel(edge));
                 arrow.style.rotate = new Rotate(new Angle(Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg));
             }
+        }
+
+        // Ponto de antecipacao: alvo nave + arma de projetil equipada.
+        void UpdateLead(Camera cam, ITargetable current)
+        {
+            var weapons = Player.Weapons;
+            if (!weapons || current is not Component c) return;
+            var target = c.GetComponent<ShipHealth>();
+            var def = weapons.PrimaryProjectileWeapon();
+            if (!target || !def) return;
+            var shooter = Player.Ship.transform.position;
+            if (!Ballistics.Lead(shooter, Player.Ship.Velocity, target.transform.position, target.Velocity, def.projectileSpeed, out var point, out _))
+                return;
+            if (Vector3.Distance(shooter, point) > def.range * 1.5f) return;
+            var sp = cam.WorldToScreenPoint(point);
+            if (sp.z <= 0) return;
+            var p = ToPanel(sp);
+            if (Hidden(p)) return;
+            leadMarker.style.display = DisplayStyle.Flex;
+            Place(leadMarker, p);
         }
 
         // Rota marcada no mapa: losango roxo no proximo ponto (destino ou portal do caminho).

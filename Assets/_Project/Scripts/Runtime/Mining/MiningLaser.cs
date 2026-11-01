@@ -3,31 +3,6 @@ using UnityEngine;
 
 namespace PulseFactor
 {
-    public enum WeaponKind { None, MiningLaser }
-    public enum FireGroup { Primary, Secondary }
-
-    [Serializable]
-    public class WeaponSlot
-    {
-        public WeaponKind kind;
-        public FireGroup group;
-    }
-
-    [Serializable]
-    public class WeaponLoadout
-    {
-        public WeaponSlot[] slots;
-
-        public WeaponLoadout(int slotCount)
-        {
-            slots = new WeaponSlot[slotCount];
-            for (int i = 0; i < slotCount; i++) slots[i] = new WeaponSlot();
-        }
-
-        public bool HasInGroup(WeaponKind kind, FireGroup group) =>
-            Array.Exists(slots, s => s.kind == kind && s.group == group);
-    }
-
     // Laser de mineracao: com o grupo de fogo pressionado, raycast pela mira ate o alcance.
     [RequireComponent(typeof(ShipController))]
     public class MiningLaser : MonoBehaviour
@@ -38,6 +13,7 @@ namespace PulseFactor
         public PlayerShipInput Input;
         public WarpController Warp;
         public WeaponLoadout Loadout;
+        public WeaponSystem Weapons;          // travamento (U) e posicao do encaixe
         public Material BeamMaterial;
 
         public bool Firing { get; private set; }
@@ -64,7 +40,7 @@ namespace PulseFactor
 
         bool TriggerHeld()
         {
-            if (!Input || Loadout == null) return false;
+            if (!Input || Loadout == null || (Weapons && !Weapons.Armed)) return false;
             return (Loadout.HasInGroup(WeaponKind.MiningLaser, FireGroup.Primary) && Input.FirePrimaryHeld)
                 || (Loadout.HasInGroup(WeaponKind.MiningLaser, FireGroup.Secondary) && Input.FireSecondaryHeld);
         }
@@ -77,7 +53,8 @@ namespace PulseFactor
             if (!Firing) { beam.enabled = false; cargoFullWarned = barrenWarned = false; return; }
 
             var cam = Camera.main;
-            Vector3 origin = transform.position + transform.forward * 4f - transform.up * 0.8f;
+            Vector3 origin = Weapons ? Weapons.MountPosition(Loadout.IndexOf(WeaponKind.MiningLaser))
+                : transform.position + transform.forward * 4f - transform.up * 0.8f;
             Ray ray = cam && Input ? new Ray(cam.transform.position, Input.AimDirection) : new Ray(origin, transform.forward);
             Vector3 end = ray.origin + ray.direction * range;
 

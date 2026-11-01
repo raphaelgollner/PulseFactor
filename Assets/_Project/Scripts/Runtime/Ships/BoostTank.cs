@@ -48,6 +48,6 @@ namespace PulseFactor
         public const double DefaultRange = 5000;
 
         public static bool Detects(TargetKind kind, double distance, double range) =>
-            kind is not (TargetKind.Ship or TargetKind.Pirate or TargetKind.Asteroid) || distance <= range;
+            kind is not (TargetKind.Ship or TargetKind.Pirate or TargetKind.Asteroid or TargetKind.Loot) || distance <= range;
     }
 }

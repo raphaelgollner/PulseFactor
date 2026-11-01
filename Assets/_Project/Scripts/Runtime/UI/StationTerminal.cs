@@ -294,12 +294,54 @@ namespace PulseFactor
                 Refresh();
             }, "btn");
 
-            foreach (var key in new[] { "terminal.fuel", "terminal.repair", "terminal.ammo" })
+            // Combustivel: ainda sem consumo nesta fase.
+            var fuelRow = Row(content, "market-row");
+            Lbl(fuelRow, "cell cell-wide").text = Loc.T("terminal.fuel");
+            Lbl(fuelRow, "label").text = Loc.T("terminal.service_ok");
+
+            var hp = Player.Health ? Player.Health.State : null;
+            int repair = hp != null ? Mathf.CeilToInt((hp.MaxHull - hp.Hull) * RepairPerHp) : 0;
+            var repairRow = Row(content, "market-row");
+            Lbl(repairRow, "cell cell-wide").text = Loc.T("terminal.repair");
+            Lbl(repairRow, "label").text = repair > 0
+                ? Loc.T("terminal.repair_cost", Mathf.RoundToInt(hp.HullFraction * 100), repair.ToString("N0"))
+                : Loc.T("terminal.service_ok");
+            if (repair > 0)
+                Btn(repairRow, Loc.T("terminal.do_repair"), () =>
+                {
+                    if (!Player.Wallet.TrySpend(repair)) { GameMessages.Post("trade.NotEnoughCredits"); return; }
+                    hp.RepairHull();
+                    GameMessages.Post("msg.repaired", repair);
+                    Refresh();
+                }, "btn");
+
+            int ammo = AmmoCost();
+            var ammoRow = Row(content, "market-row");
+            Lbl(ammoRow, "cell cell-wide").text = Loc.T("terminal.ammo");
+            Lbl(ammoRow, "label").text = ammo > 0 ? Loc.T("terminal.ammo_cost", ammo.ToString("N0")) : Loc.T("terminal.service_ok");
+            if (ammo > 0)
+                Btn(ammoRow, Loc.T("terminal.do_ammo"), () =>
+                {
+                    if (!Player.Wallet.TrySpend(ammo)) { GameMessages.Post("trade.NotEnoughCredits"); return; }
+                    Player.Weapons.Loadout.RefillAmmo();
+                    GameMessages.Post("msg.rearmed", ammo);
+                    Refresh();
+                }, "btn");
+        }
+
+        const float RepairPerHp = 4f; // creditos por ponto de casco
+
+        int AmmoCost()
+        {
+            var loadout = Player.Weapons ? Player.Weapons.Loadout : null;
+            if (loadout == null) return 0;
+            int cost = 0;
+            foreach (var s in loadout.slots)
             {
-                var row = Row(content, "market-row");
-                Lbl(row, "cell cell-wide").text = Loc.T(key);
-                Lbl(row, "label").text = Loc.T("terminal.service_ok");
+                var def = WeaponCatalog.Get(s.kind);
+                if (def && def.UsesAmmo) cost += (def.ammoCapacity - s.ammo) * def.ammoPrice;
             }
+            return cost;
         }
 
         void Trade(ResourceDef r, bool buy)

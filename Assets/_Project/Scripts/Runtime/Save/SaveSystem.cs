@@ -22,6 +22,9 @@ namespace PulseFactor
         public string routeSectorId, routeTargetId;
         public string shipName;
         public string dockedStationId; // salvo docado: volta docado
+        public string lastDockSectorId, lastDockStationId; // seguro: volta para a ultima estacao docada
+        public float hullFraction = 1f;
+        public bool introDone = true; // saves antigos nao repetem a abertura
         public int dockIndex = -1;
         public List<CargoEntry> cargo = new();
         public List<RepEntry> reputation = new();

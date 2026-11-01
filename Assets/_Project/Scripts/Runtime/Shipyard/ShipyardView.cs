@@ -10,7 +10,7 @@ namespace PulseFactor
     // ou modificar a atual, tudo com miniaturas e a previa 3D girando. O estado da edicao sobrevive aos Refresh.
     public class ShipyardView
     {
-        enum Mode { Buy, Modify }
+        enum Mode { Buy, Modify, Weapons }
 
         public static readonly Color[] Palette =
         {
@@ -57,6 +57,8 @@ namespace PulseFactor
             var modes = Row(content, "shipyard-modes");
             Btn(modes, Loc.T("shipyard.mode_buy"), () => { ResetBuy(); refresh(); }, "tab" + (mode == Mode.Buy ? " tab-active" : ""));
             Btn(modes, Loc.T("shipyard.mode_modify"), () => { ResetModify(); refresh(); }, "tab" + (mode == Mode.Modify ? " tab-active" : ""));
+            Btn(modes, Loc.T("shipyard.mode_weapons"), () => { mode = Mode.Weapons; scroll = 0f; pendingWeapons.Clear(); refresh(); }, "tab" + (mode == Mode.Weapons ? " tab-active" : ""));
+            if (mode == Mode.Weapons) { Hide(); BuildWeapons(content); return; }
 
             var layout = Row(content, "shipyard-layout");
             var left = Row(layout, "shipyard-left");
@@ -122,6 +124,7 @@ namespace PulseFactor
         void ResetBuy()
         {
             scroll = 0f;
+            pendingWeapons.Clear();
             mode = Mode.Buy;
             var first = catalog.Models.FirstOrDefault();
             draft = first ? first.ToBlueprint() : Copy(player.Fleet.ActiveBlueprint);
@@ -134,6 +137,7 @@ namespace PulseFactor
         void ResetModify()
         {
             scroll = 0f;
+            pendingWeapons.Clear();
             mode = Mode.Modify;
             modifyingId = player.Fleet.Fleet.Active?.id;
             draft = Copy(player.Fleet.ActiveBlueprint);
@@ -258,7 +262,7 @@ namespace PulseFactor
         {
             var def = draft.body.classDef;
             Lbl(parent, "shipyard-stat-title").text = $"{Loc.T("class." + def.shipClass)} · {draft.body.size}";
-            Lbl(parent, "shipyard-stat").text = Loc.T("shipyard.stats", def.cargoCapacity, Mathf.RoundToInt(def.maxSpeed), def.weaponSlots);
+            Lbl(parent, "shipyard-stat").text = Loc.T("shipyard.stats", def.cargoCapacity, Mathf.RoundToInt(def.maxSpeed), ShipSlots.Count(draft));
             if (mode == Mode.Modify && player.Ship.Cargo.Used > def.cargoCapacity)
                 Lbl(parent, "shipyard-warning").text = Loc.T("shipyard.CargoTooBig");
         }
@@ -312,6 +316,108 @@ namespace PulseFactor
             Lbl(box, "label").text = Loc.T("shipyard.preparing_queue", player.Fleet.PreparingQueuePosition);
             Btn(box, Loc.T("shipyard.cancel"), () => { player.Fleet.CancelPreparing(); refresh(); }, "btn btn-danger");
             return true;
+        }
+
+        // ---------- ARMAS ----------
+
+        void BuildWeapons(VisualElement content)
+        {
+            var loadout = player.Weapons ? player.Weapons.Loadout : null;
+            if (loadout == null) return;
+            var list = new ScrollView();
+            list.AddToClassList("shipyard-right");
+            content.Add(list);
+            Lbl(list, "shipyard-stat").text = Loc.T("shipyard.weapons_hint");
+            for (int i = 0; i < loadout.slots.Length; i++)
+            {
+                int index = i;
+                var slot = loadout.slots[i];
+                Section(list, "shipyard.weapon_slot", i + 1);
+                var row = Row(list, "card-row");
+                var chosen = Chosen(index, slot);
+                WeaponCard(row, WeaponKind.MiningLaser, Loc.T("panel.weapon_mining"), slot.kind == WeaponKind.MiningLaser ? -1 : 0,
+                    chosen == WeaponKind.MiningLaser, () => Choose(index, WeaponKind.MiningLaser));
+                foreach (var def in WeaponCatalog.All.OrderBy(d => d.price))
+                {
+                    var d = def;
+                    WeaponCard(row, d.kind, Loc.T("weapon." + d.id), slot.kind == d.kind ? -1 : d.price, chosen == d.kind, () => Choose(index, d.kind));
+                }
+                var groups = Row(list, "shipyard-modes");
+                foreach (var g in new[] { FireGroup.Primary, FireGroup.Secondary })
+                {
+                    var group = g;
+                    Btn(groups, Loc.T(g == FireGroup.Primary ? "shipyard.group_primary" : "shipyard.group_secondary"),
+                        () => { slot.group = group; refresh(); }, "tab" + (slot.group == g ? " tab-active" : ""));
+                }
+            }
+
+            // Rodape fixo: total das trocas escolhidas e COMPRAR.
+            int total = WeaponsTotal(loadout);
+            var footer = Row(content, "shipyard-footer");
+            Lbl(footer, "shipyard-price").text = Loc.T("shipyard.total", total.ToString("N0"));
+            var cancel = Btn(footer, Loc.T("shipyard.cancel"), () => { pendingWeapons.Clear(); refresh(); }, "btn");
+            cancel.SetEnabled(pendingWeapons.Count > 0);
+            var buy = Btn(footer, Loc.T("shipyard.buy"), () => BuyWeapons(loadout), "btn btn-deliver");
+            buy.SetEnabled(pendingWeapons.Count > 0 && player.Wallet.Credits >= total);
+        }
+
+        // Troca escolhida por encaixe (ainda nao comprada).
+        readonly Dictionary<int, WeaponKind> pendingWeapons = new();
+
+        WeaponKind Chosen(int index, WeaponSlot slot) => pendingWeapons.TryGetValue(index, out var k) ? k : slot.kind;
+
+        void Choose(int index, WeaponKind kind)
+        {
+            var slot = player.Weapons.Loadout.slots[index];
+            if (kind == slot.kind) pendingWeapons.Remove(index);
+            else pendingWeapons[index] = kind;
+            refresh();
+        }
+
+        int WeaponsTotal(WeaponLoadout loadout)
+        {
+            int total = 0;
+            foreach (var kv in pendingWeapons)
+                if (kv.Key < loadout.slots.Length && WeaponCatalog.Get(kv.Value) is { } d) total += d.price;
+            return total;
+        }
+
+        void BuyWeapons(WeaponLoadout loadout)
+        {
+            int total = WeaponsTotal(loadout);
+            if (!player.Wallet.TrySpend(total)) { GameMessages.Post("shipyard.NotEnoughCredits"); return; }
+            foreach (var kv in pendingWeapons)
+            {
+                if (kv.Key >= loadout.slots.Length) continue;
+                var slot = loadout.slots[kv.Key];
+                var def = WeaponCatalog.Get(kv.Value);
+                slot.kind = kv.Value;
+                slot.ammo = def ? def.ammoCapacity : 0;
+                slot.cooldown = 0f;
+                GameMessages.Post("msg.weapon_installed", def ? Loc.T("weapon." + def.id) : Loc.T("panel.weapon_mining"), def ? def.price : 0);
+            }
+            pendingWeapons.Clear();
+            refresh();
+        }
+
+        static void WeaponCard(VisualElement parent, WeaponKind kind, string label, int price, bool selected, Action onClick)
+        {
+            var card = new Button(onClick);
+            card.AddToClassList("part-card");
+            if (selected) card.AddToClassList("part-card-selected");
+            var def = WeaponCatalog.Get(kind);
+            var swatch = new VisualElement();
+            swatch.AddToClassList("weapon-swatch");
+            swatch.style.backgroundColor = def ? def.color : new Color(0.4f, 0.9f, 0.5f);
+            card.Add(swatch);
+            Lbl(card, "part-name").text = label;
+            if (def)
+                Lbl(card, "part-stat").text = def.beam
+                    ? Loc.T("shipyard.weapon_beam", Mathf.RoundToInt(def.damage), Mathf.RoundToInt(def.range))
+                    : Loc.T("shipyard.weapon_stats", Mathf.RoundToInt(def.damage * def.fireRate), Mathf.RoundToInt(def.range),
+                        def.UsesAmmo ? Loc.T("shipyard.weapon_ammo", def.ammoCapacity) : Loc.T("shipyard.weapon_energy"));
+            Lbl(card, "part-price").text = price < 0 ? Loc.T("shipyard.installed") : price == 0 ? Loc.T("shipyard.free") : price.ToString("N0") + " cr";
+            parent.Add(card);
         }
 
         // ---------- ARMAZENAMENTO ----------

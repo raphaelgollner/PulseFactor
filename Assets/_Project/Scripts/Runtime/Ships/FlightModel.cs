@@ -2,10 +2,26 @@ using UnityEngine;
 
 namespace PulseFactor
 {
-    // Voo estilo Everspace: a nave persegue a mira, solta o acelerador e desliza
-    // desacelerando devagar. Carga reduz so a velocidade maxima.
+    // Aceleracao e frenagem em 3 niveis automaticos (decisao do autor, 2026-10-31):
+    // segurando: 0-3 s 40%, 3-6 s 70%, depois 100% da aceleracao;
+    // soltando: 0-3 s 120% (freia bem), 3-6 s 60%, depois 25% (ajuste fino).
+    public static class ThrustStages
+    {
+        public const float StageSeconds = 3f;
+        static readonly float[] accel = { 0.4f, 0.7f, 1f };
+        static readonly float[] brake = { 1.2f, 0.6f, 0.25f };
+
+        static int Stage(float t) => t < StageSeconds ? 0 : t < StageSeconds * 2f ? 1 : 2;
+        public static float Accel(float heldSeconds) => accel[Stage(heldSeconds)];
+        public static float Brake(float releasedSeconds) => brake[Stage(releasedSeconds)];
+    }
+
+    // Voo estilo Everspace: a nave persegue a mira; acelera e freia em niveis (ThrustStages).
+    // Carga reduz so a velocidade maxima.
     public class FlightModel
     {
+        // Tempo segurando/soltando cada eixo (frente, lateral, vertical).
+        Vector3 held, released;
         readonly ShipClassDef def;
 
         public FlightModel(ShipClassDef def) { this.def = def; }
@@ -33,7 +49,9 @@ namespace PulseFactor
         {
             float maxSpeed = EffectiveMaxSpeed(loadFraction);
             float accel = def.acceleration;
-            float release = accel * def.releaseDecelFactor;
+            Track(input, dt); // os tempos ja incluem este passo: o nivel usa o meio do passo (t - dt/2)
+            float thrust = accel * ThrustStages.Accel(held.z - dt * 0.5f);
+            float release = accel * ThrustStages.Brake(released.z - dt * 0.5f);
 
             // Velocidade no referencial da nave.
             Vector3 local = Quaternion.Inverse(rotation) * velocity;
@@ -61,7 +79,7 @@ namespace PulseFactor
             }
             else if (Mathf.Abs(input.throttle) > 0.001f)
             {
-                local.z += input.throttle * accel * dt;
+                local.z += input.throttle * thrust * dt;
                 local.z = Mathf.Clamp(local.z, -maxSpeed * ReverseFraction, Mathf.Max(maxSpeed, Mathf.Min(local.z, limit)));
             }
             else
@@ -69,13 +87,26 @@ namespace PulseFactor
                 local.z = Mathf.MoveTowards(local.z, 0f, release * dt);
             }
 
+            // Strafe: os mesmos niveis, mas com teto baixo (ajuste fino de posicao).
             float strafeAccel = accel * def.strafeAccelFactor;
             float strafeMax = maxSpeed * def.strafeMaxFactor;
-            local.x = Axis(local.x, input.strafe.x, strafeAccel, release, strafeMax, dt);
-            local.y = Axis(local.y, input.strafe.y, strafeAccel, release, strafeMax, dt);
+            local.x = Axis(local.x, input.strafe.x, strafeAccel * ThrustStages.Accel(held.x - dt * 0.5f),
+                accel * ThrustStages.Brake(released.x - dt * 0.5f), strafeMax, dt);
+            local.y = Axis(local.y, input.strafe.y, strafeAccel * ThrustStages.Accel(held.y - dt * 0.5f),
+                accel * ThrustStages.Brake(released.y - dt * 0.5f), strafeMax, dt);
 
             Vector3 result = rotation * local;
             return float.IsPositiveInfinity(limit) ? result : Vector3.ClampMagnitude(result, limit);
+        }
+
+        void Track(FlightInput input, float dt)
+        {
+            held.z = Mathf.Abs(input.throttle) > 0.001f ? held.z + dt : 0f;
+            released.z = Mathf.Abs(input.throttle) > 0.001f ? 0f : released.z + dt;
+            held.x = Mathf.Abs(input.strafe.x) > 0.001f ? held.x + dt : 0f;
+            released.x = Mathf.Abs(input.strafe.x) > 0.001f ? 0f : released.x + dt;
+            held.y = Mathf.Abs(input.strafe.y) > 0.001f ? held.y + dt : 0f;
+            released.y = Mathf.Abs(input.strafe.y) > 0.001f ? 0f : released.y + dt;
         }
 
         // Lateral/vertical: acelera ate o limite de strafe; acima dele (ex.: depois de uma curva) so desacelera.

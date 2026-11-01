@@ -299,7 +299,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3587919940
-    m_Localized: Cargo full
+    m_Localized: Cargo hold full
     m_Metadata:
       m_Items: []
   - m_Id: 3587919941
@@ -1585,6 +1585,322 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 262523284312064
     m_Localized: "FPS: {0} \xB7 NPC ships in sector: {1} \xB7 Physics: {2} Hz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387315781632
+    m_Localized: "U \u2014 lock / unlock hardpoints (weapons and laser)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336064
+    m_Localized: 'HARDPOINTS LOCKED [U]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336065
+    m_Localized: HARDPOINTS UNLOCKED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336066
+    m_Localized: Hardpoints unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336067
+    m_Localized: Hardpoints locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336068
+    m_Localized: No weapons on the hardpoints (equip them at a shipyard)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336069
+    m_Localized: "Hardpoints locked \u2014 press U to unlock"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336070
+    m_Localized: Shields depleted
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336071
+    m_Localized: Shields regenerating
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336072
+    m_Localized: Shields ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336073
+    m_Localized: Hull at {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336074
+    m_Localized: Hull at 100%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336075
+    m_Localized: Cargo hold at 75%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336076
+    m_Localized: Launch cleared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336077
+    m_Localized: Pulse Laser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336078
+    m_Localized: Beam Laser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336079
+    m_Localized: Autocannon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336080
+    m_Localized: Gatling Gun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336081
+    m_Localized: Pirate destroyed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336082
+    m_Localized: Ship destroyed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336083
+    m_Localized: 'Collected: {0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336084
+    m_Localized: Container
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336085
+    m_Localized: SHIP DESTROYED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336086
+    m_Localized: 'Insurance covers your ship: {0} cr.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336087
+    m_Localized: Not enough credits for insurance ({0} cr). You will get a {1}.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336088
+    m_Localized: The cargo was lost.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336089
+    m_Localized: RETURN TO {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336090
+    m_Localized: "Insurance paid: \u2212{0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336091
+    m_Localized: Starter ship provided by insurance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336092
+    m_Localized: "Hull {0}% \u2014 {1} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336093
+    m_Localized: REPAIR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336094
+    m_Localized: "Full reload \u2014 {0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336095
+    m_Localized: RELOAD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336096
+    m_Localized: "Hull repaired (\u2212{0} cr)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336097
+    m_Localized: "Ammo reloaded (\u2212{0} cr)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336098
+    m_Localized: WEAPONS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336099
+    m_Localized: Pick the weapon for each slot and its fire group (primary = left
+      button, secondary = right). Replaced weapons are not refunded.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336100
+    m_Localized: Slot {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336101
+    m_Localized: PRIMARY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336102
+    m_Localized: SECONDARY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336103
+    m_Localized: "{0} dmg/s \xB7 {1} m \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336104
+    m_Localized: "{0} dmg/s \xB7 {1} m \xB7 beam"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336105
+    m_Localized: '{0} rounds'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336106
+    m_Localized: energy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336107
+    m_Localized: Free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336108
+    m_Localized: "Installed: {0} (\u2212{1} cr)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616743510016
+    m_Localized: "Map: scroll zooms in / out \u2022 drag to pan \u2022 click a sector
+      to zoom in"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784704
+    m_Localized: 'Map: click a point for details (sells, buys, faction)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784705
+    m_Localized: 'Map: SET ROUTE marks the destination (purple diamond); M or Esc
+      closes'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784706
+    m_Localized: HOW TO PLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784707
+    m_Localized: START
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784708
+    m_Localized: 'GETTING AROUND
+
+      Press T with the crosshair on a point (or
+      pick it on the map, M, and SET ROUTE). With a target or route, J enters warp;
+      W/S change the warp level. Warp drops out by itself near the destination.
+
+
+      MASS
+      LOCK
+
+      Near stations and gates (2 km) and near planets and moons, warp
+      doesn''t work. Move away to warp.
+
+
+      DOCKING
+
+      Within 2 km of a station,
+      press L. Fly to the assigned pad (blue arrow); above it the landing is automatic.
+      In the terminal, LAUNCH leaves the station.
+
+
+      TRADE AND CONTRACTS
+
+      Each
+      station sells what it produces and pays more for what it lacks (see Stock and
+      Demand in the MARKET). Contracts pay to carry cargo between stations.
+
+
+      MINING
+
+      Unlock
+      the hardpoints (U) and hold the laser button on an asteroid with resources.
+
+
+      COMBAT
+
+      U
+      arms the weapons. Pirates roam asteroid fields far from stations. Shields regenerate;
+      the hull is repaired at a station.
+
+
+      SHIPS
+
+      At a SHIPYARD (Gollner,
+      Belt Central, Centaurus II and military posts) you buy ships and change parts,
+      colors and weapons. Parts define the class and how many hardpoints the ship
+      has. Stored ships are in STORAGE.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784709
+    m_Localized: COMMS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784710
+    m_Localized: MESSAGE RECEIVED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784711
+    m_Localized: 'Credits received: +{0} cr'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784712
+    m_Localized: 'Sable: So you managed to get your ship back, huh?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784713
+    m_Localized: 'Sable: I told you that betting thing would only lose you money.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784714
+    m_Localized: 'Sable: Anyway... Now that you''re "on wheels", get close to Gollner
+      Station and request landing by pressing "L".'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784715
+    m_Localized: 'Sable: Grab a cargo delivery contract. You''ll get to see the system
+      and make some cash on the way.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784716
+    m_Localized: 'Sable: If you don''t know which button does what on that rusty
+      old dashboard, check "CONTROLS" in the Menu.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784717
+    m_Localized: 'Sable: I''m not your mother, so do whatever you want, just stay
+      out of trouble. Patrols around here are pretty strict.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784718
+    m_Localized: 'Sable: Oh... almost forgot. I''m paying back the money you lent
+      me. Don''t spend it on Smoosh or betting, for crying out loud.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784719
+    m_Localized: 'Sable: Don''t get yourself killed. Or I''ll kill you!'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784720
+    m_Localized: THIS IS A PROJECT IN DEVELOPMENT, CURRENTLY IN PRE-ALPHA, AND THIS
+      IS THE FIRST BUILD. EXPECT BUGS, GLITCHES AND JANK. REPORT PROBLEMS AND SUGGESTIONS
+      TO ME ON DISCORD OR WHATSAPP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784721
+    m_Localized: GOT IT, MATE
     m_Metadata:
       m_Items: []
   references:

@@ -32,6 +32,7 @@ namespace PulseFactor
             ship.WingL = ship.WingR = null;
             ship.Thrusters.Clear();
             ship.ScreenMounts.Clear();
+            ship.WeaponMounts.Clear();
             ship.EyePoint = null;
             var rotation = ship.transform.rotation;
             var position = ship.transform.position;
@@ -58,6 +59,7 @@ namespace PulseFactor
             {
                 if (t.name.StartsWith("Thruster_")) ship.Thrusters.Add(t);
                 else if (t.name.StartsWith("ScreenMount_")) ship.ScreenMounts.Add(t);
+                else if (t.name.StartsWith("WeaponMount_")) ship.WeaponMounts.Add(t);
                 else if (t.name == "EyePoint") ship.EyePoint = t;
             }
 

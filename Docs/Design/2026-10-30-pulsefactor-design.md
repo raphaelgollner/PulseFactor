@@ -469,3 +469,46 @@ Ordem aprovada: outposts + estaleiro + frota + debug agora; **módulos (3 tiers)
 - **Troca de nave**: a nave atual fica guardada na estação. Se a nova for de outro tamanho, o jogador é levado para uma doca livre do tamanho dela; sem doca livre, aparece "Preparando sua nave" com a posição na fila até liberar.
 - **Armazenamento** (aba do terminal): lista a frota com o local de cada nave; dá para usar as naves guardadas nesta estação. Só guarda nave quem está usando outra. Máximo 15 naves. Cada nave guarda sua própria carga.
 - **Debug (F9)**: adicionar/remover créditos.
+
+## 18. Fase 4 — Combate, piratas, lei e módulos (decisões do autor, 2026-10-31)
+Dividida em 3 entregas jogáveis: **4A** combate e piratas · **4B** lei, filiação e caça · **4C** módulos e skills.
+
+### 18.1 Combate (4A)
+- Escudo absorve antes do casco e regenera após alguns segundos sem dano; casco só se repara na estação (pago).
+- **4 armas**: energia — Laser de Pulso, Laser Contínuo (gastam a carga do anel laranja, que recarrega sozinha); balística — Canhão Automático, Metralhadora Gatling (munição, recarregada em qualquer estação). Mísseis depois.
+- Grupos de fogo primário/secundário por encaixe (aba ENCAIXES e estaleiro). Ponto de antecipação no alvo.
+- **Travamento de armas**: as armas começam travadas; o jogador libera para atirar (evita disparo e dano acidental, inclusive em estações). **[decisão do Claude]** tecla **U**; o laser de mineração funciona travado e não causa dano a naves.
+- **Morte (seguro estilo Elite)**: volta na última estação onde docou com a mesma nave, pagando ~10% do valor dela; perde a carga. Sem dinheiro para o seguro: recebe a nave inicial (a destruída sai da frota).
+- Piratas atacam (perseguem, atiram, fogem com casco baixo); patrulhas NPC ajudam. Pirata destruído solta **contêineres** (sucata, minérios, produtos) que o jogador recolhe passando perto.
+
+### 18.2 Lei, filiação e caça (4B)
+- Toda estação tem a aba **FILIAÇÃO**: informações da facção/poder dono daquela estação (só ela), permissões especiais e pagamento de multas.
+- **Permissão de Abates** (só a Federação, por enquanto): liberada com reputação **5** com a Federação; abater fora da lei paga créditos automaticamente. Sem ela, piratas só deixam contêineres.
+- **Multas por facção** (facções não se somam entre si), por atingir estação ou nave não pirata:
+  - 1ª ocorrência: multa base **500 cr**.
+  - Nova ocorrência em **até 15 min** da anterior: a multa aumenta **[decisão do Claude: dobra — 500 → 1.000]**. Se a anterior estava paga, é uma multa nova maior; se não, o valor é somado numa multa só.
+  - **[decisão do Claude]** Entre 15 e 30 min: nova multa no mesmo valor da última, sem aumentar. Após **30 min** sem ocorrência: volta ao valor base.
+  - **Procurado**: a 3ª ocorrência numa sequência (já com 2 multas somadas, ou de novo dentro dos 15 min) → status **Procurado** + multa extra de **5.000 cr**.
+  - Procurado: as estações daquela facção não negociam (mercado, contratos, estaleiro); só dá para pagar a multa na aba FILIAÇÃO. As patrulhas daquela facção atacam. Ser destruído por uma patrulha zera as multas daquela facção (volta a **Limpo**), com o seguro normal.
+  - Painel **REPUTAÇÃO** do cockpit mostra, por facção, as multas e a **Situação**: "Limpo", "Multa em aberto (total)" ou "Procurado".
+- Contratos de **caça de recompensa**: eliminar um grupo pirata num campo, com recompensa e reputação.
+
+### 18.3 Módulos e skills (4C)
+- Módulos em 3 tiers (só em estaleiros): gerador (carga e recarga do anel), escudo, casco, motor, carga, scanner.
+- Skills (1–3, com recarga): Recarga de Escudo, Sobrecarga de Armas, Sobrecarga de Motor (boost 200%).
+
+### 18.4 Encaixes pelas peças e cores do feed (decisão do autor, 2026-10-31)
+- Encaixes de arma vêm das peças: cabine 1 (cabines de Assault: 0); asas Scout 0, Cargo 1 em cada, Assault 2 em cada; Hulker: cabine + 2 nas laterais do corpo. Padrão: Scout 1, Cargo 3, Assault 4, Hulker 3. Trocar peças muda o total (ex.: Cruise com asas Type C/Horder = 3; corpo Assault com cabine de Cargo = 5).
+- O laser de mineração também respeita o travamento (U). Tentar atirar travado: aviso laranja no feed.
+- Cores do feed: alvo destruído, escudos esgotados e disparo travado em laranja; multa recebida, reputação perdida e casco 75/50/25/5% em vermelho; reputação ganha, escudos prontos, encaixes liberados, multa paga e casco 100% em verde; escudos regenerando, encaixes travados, docagem concedida, decolagem liberada, armazenamento 75% e cheio em azul.
+
+### 18.5 Pilotagem em níveis (decisão do autor, 2026-10-31)
+- Aceleração em 3 níveis automáticos: 0–3 s a 40%, 3–6 s a 70%, depois 100%. Frenagem ao soltar, o inverso: 0–3 s a 120% (freia bem), 3–6 s a 60%, depois 25% (ajuste fino). Apertar de novo recomeça do 1º nível.
+- Strafes (lateral e vertical) 10% mais fortes, com os mesmos níveis, mas com teto baixo (16,5% da velocidade máxima): servem para ajuste fino de posição.
+- No cockpit, o nome do setor aparece só no painel superior direito.
+
+### 18.6 Abertura e primeira build (decisão do autor, 2026-10-31)
+- Jogo novo: começa perto da Gollner, fora do bloqueio de massa (3,2 km), com 0 cr e sem controle da nave.
+- O radar (painel central) apaga e aparece "MENSAGEM RECEBIDA" em verde; depois a conversa da Sable, uma linha a cada ~5,7 s (75% mais rápido que os 10 s iniciais), subindo como o feed; +5,7 s no fim. Entram 1.000 cr (a Sable pagando o empréstimo), o radar volta e abre a tela de CONTROLES; ao fechar (COMEÇAR), o jogador recebe o controle.
+- Menu do Esc: CONTROLES com os comandos do mapa e a página COMO JOGAR (ir aos lugares, bloqueio de massa, docagem, comércio, mineração, combate, naves).
+- Ao abrir o jogo, o menu principal mostra o aviso de pré-alpha com o botão "BELEZA, ZÉ".

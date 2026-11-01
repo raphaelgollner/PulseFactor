@@ -14,6 +14,7 @@ namespace PulseFactor
         public PaintScheme paint;
         public string stationId; // estacao onde esta guardada (vazio = em uso)
         public List<SaveData.CargoEntry> cargo = new();
+        public List<WeaponSlot> weapons = new();   // armas e municao desta nave (vazio = padrao)
 
         public static ShipRecord From(ShipBlueprint bp, string id, string name) => new ShipRecord
         {
@@ -83,6 +84,13 @@ namespace PulseFactor
             StoreActive(stationId);
             SetActive(ship);
             return FleetError.None;
+        }
+
+        // Seguro sem dinheiro: a nave destruida sai da frota e a nova (inicial) entra no lugar.
+        public void ReplaceActive(ShipRecord ship)
+        {
+            Active = null;
+            SetActive(ship);
         }
 
         public IEnumerable<ShipRecord> StoredAt(string stationId) => stored.FindAll(s => s.stationId == stationId);

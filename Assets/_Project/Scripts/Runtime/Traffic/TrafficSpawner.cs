@@ -137,8 +137,24 @@ namespace PulseFactor
             var kind = displayRole == "npc_patrol" ? NpcNames.Kind.Patrol
                 : ship.ClassDef && ship.ClassDef.dockSize != DockSize.P ? NpcNames.Kind.HeavyTrader : NpcNames.Kind.SmallTrader;
             npc.Name = NpcNames.Pick(kind, rng, usedNames);
+            var health = go.AddComponent<ShipHealth>();
+            health.Faction = corp;
+            health.Setup(bp.body.classDef);
+            go.AddComponent<NpcDeath>();
+            // Patrulhas e escoltas sao armadas e defendem contra piratas.
+            if (role != NpcPilot.Role.Trader)
+            {
+                var weapons = go.AddComponent<WeaponSystem>();
+                weapons.Loadout = WeaponLoadout.Npc(ShipSlots.Count(bp), WeaponKind.PulseLaser, WeaponKind.Autocannon);
+                weapons.Configure(bp.body.classDef);
+                weapons.DamageScale = 0.6f;
+                weapons.AimErrorDeg = 0.4f;
+                go.AddComponent<CombatBrain>();
+            }
             var pilot = go.AddComponent<NpcPilot>();
             pilot.role = role;
+            var trails = go.AddComponent<EngineTrails>();
+            trails.Suppressed = () => pilot.Warping || pilot.DockingStation != null; // em dobra ou pousando/docado
             pilot.Leader = leader;
             pilot.FormationOffset = offset;
             pilot.Sectors = Sectors;

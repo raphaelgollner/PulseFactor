@@ -14,9 +14,13 @@ namespace PulseFactor
         public const string GameScene = "Slice";
 
         VisualElement root, main, options, confirm, page;
-        Label subtitle, languageLabel, confirmText, confirmNote, banner;
+        Label languageLabel, confirmText, confirmNote, banner;
         Button continueButton, newGame, optionsButton, quit, optionsBack, yes, no;
         bool confirmNewGame; // confirmacao de novo jogo (senao, de sair)
+        static bool noticeShown; // aviso de pre-alpha: uma vez por execucao do jogo
+        VisualElement notice;
+        Label noticeText;
+        Button noticeOk;
 
         void OnEnable()
         {
@@ -32,10 +36,20 @@ namespace PulseFactor
             var screen = new VisualElement();
             screen.AddToClassList("menu-screen");
             root.Add(screen);
-            var logo = new Label("PULSEFACTOR");
-            logo.AddToClassList("menu-logo");
-            screen.Add(logo);
-            subtitle = Lbl(screen, "menu-subtitle");
+            // Logo "PULSE FACTOR" (mesmo desenho de letras do icone "PF"); sem subtitulo.
+            var logoTex = Resources.Load<Texture2D>("PulseFactor_Logo");
+            if (logoTex)
+            {
+                var logo = new Image { image = logoTex, scaleMode = ScaleMode.ScaleToFit };
+                logo.AddToClassList("menu-logo-image");
+                screen.Add(logo);
+            }
+            else
+            {
+                var logo = new Label("PULSE FACTOR");
+                logo.AddToClassList("menu-logo");
+                screen.Add(logo);
+            }
 
             var box = new VisualElement();
             box.AddToClassList("menu-box");
@@ -70,6 +84,19 @@ namespace PulseFactor
             no = Btn(row, () => Show(main));
 
             banner = DevBanner.Add(root);
+
+            // Aviso de pre-alpha por cima de tudo; "BELEZA, ZE" libera o menu.
+            notice = new VisualElement();
+            notice.AddToClassList("death-overlay");
+            root.Add(notice);
+            var noticeBox = new VisualElement();
+            noticeBox.AddToClassList("pause-box");
+            notice.Add(noticeBox);
+            noticeText = Lbl(noticeBox, "notice-text");
+            noticeOk = Btn(noticeBox, () => { noticeShown = true; notice.style.display = DisplayStyle.None; box.SetEnabled(true); });
+            notice.style.display = noticeShown ? DisplayStyle.None : DisplayStyle.Flex;
+            box.SetEnabled(noticeShown);
+
             Loc.LanguageChanged += Refresh;
             Show(main);
         }
@@ -83,7 +110,6 @@ namespace PulseFactor
         void Show(VisualElement p)
         {
             page = p;
-            subtitle.text = Loc.T("menu.subtitle");
             continueButton.text = Loc.T("menu.continue");
             continueButton.SetEnabled(HasSave);
             newGame.text = Loc.T("menu.new_game");
@@ -97,6 +123,8 @@ namespace PulseFactor
             yes.text = Loc.T("pause.yes");
             no.text = Loc.T("pause.no");
             banner.text = Loc.T("menu.dev_banner");
+            noticeText.text = Loc.T("menu.prealpha_notice");
+            noticeOk.text = Loc.T("menu.prealpha_ok");
             main.style.display = p == main ? DisplayStyle.Flex : DisplayStyle.None;
             options.style.display = p == options ? DisplayStyle.Flex : DisplayStyle.None;
             confirm.style.display = p == confirm ? DisplayStyle.Flex : DisplayStyle.None;

@@ -299,7 +299,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3587919940
-    m_Localized: Carga cheia
+    m_Localized: Armazenamento cheio
     m_Metadata:
       m_Items: []
   - m_Id: 3587919941
@@ -1589,6 +1589,292 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 262523284312064
     m_Localized: "FPS: {0} \xB7 Naves NPC no setor: {1} \xB7 F\xEDsica: {2} Hz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387315781632
+    m_Localized: "U \u2014 travar / liberar encaixes (armas e laser)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336064
+    m_Localized: 'ENCAIXES TRAVADOS [U]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336065
+    m_Localized: ENCAIXES LIBERADOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336066
+    m_Localized: Encaixes liberados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336067
+    m_Localized: Encaixes travados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336068
+    m_Localized: Nenhuma arma nos encaixes (equipe no estaleiro)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336069
+    m_Localized: "Encaixes travados \u2014 aperte U para liberar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336070
+    m_Localized: Escudos esgotados
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336071
+    m_Localized: Escudos se regenerando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336072
+    m_Localized: Escudos prontos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336073
+    m_Localized: Casco em {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336074
+    m_Localized: Casco em 100%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336075
+    m_Localized: Armazenamento em 75%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336076
+    m_Localized: Decolagem liberada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336077
+    m_Localized: Laser de Pulso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336078
+    m_Localized: "Laser Cont\xEDnuo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336079
+    m_Localized: "Canh\xE3o Autom\xE1tico"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336080
+    m_Localized: Metralhadora Gatling
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336081
+    m_Localized: Pirata abatido
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336082
+    m_Localized: Nave abatida
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336083
+    m_Localized: 'Recolhido: {0} {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336084
+    m_Localized: "Cont\xEAiner"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336085
+    m_Localized: "NAVE DESTRU\xCDDA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336086
+    m_Localized: 'O seguro cobre a sua nave: {0} cr.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336087
+    m_Localized: "Sem cr\xE9ditos para o seguro ({0} cr). Voc\xEA vai receber uma
+      {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336088
+    m_Localized: A carga foi perdida.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336089
+    m_Localized: VOLTAR PARA {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336090
+    m_Localized: "Seguro pago: \u2212{0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336091
+    m_Localized: Nave inicial entregue pelo seguro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336092
+    m_Localized: "Casco {0}% \u2014 {1} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336093
+    m_Localized: REPARAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336094
+    m_Localized: "Recarga completa \u2014 {0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336095
+    m_Localized: RECARREGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336096
+    m_Localized: "Casco reparado (\u2212{0} cr)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336097
+    m_Localized: "Muni\xE7\xE3o recarregada (\u2212{0} cr)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336098
+    m_Localized: ARMAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336099
+    m_Localized: "Escolha a arma de cada encaixe e o grupo de fogo (prim\xE1rio =
+      bot\xE3o esquerdo, secund\xE1rio = direito). A arma trocada n\xE3o \xE9 reembolsada."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336100
+    m_Localized: Encaixe {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336101
+    m_Localized: "PRIM\xC1RIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336102
+    m_Localized: "SECUND\xC1RIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336103
+    m_Localized: "{0} dano/s \xB7 {1} m \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336104
+    m_Localized: "{0} dano/s \xB7 {1} m \xB7 raio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336105
+    m_Localized: '{0} tiros'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336106
+    m_Localized: energia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336107
+    m_Localized: "Gr\xE1tis"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 280387349336108
+    m_Localized: "Instalado: {0} (\u2212{1} cr)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616743510016
+    m_Localized: "Mapa: scroll aproxima / afasta \u2022 arrastar move \u2022 clique
+      num setor para ampliar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784704
+    m_Localized: "Mapa: clique num ponto para ver detalhes (vende, compra, fac\xE7\xE3o)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784705
+    m_Localized: 'Mapa: DEFINIR ROTA marca o destino (losango roxo); M ou Esc fecha'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784706
+    m_Localized: COMO JOGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784707
+    m_Localized: "COME\xC7AR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784708
+    m_Localized: "IR AOS LUGARES\nAperte T com a mira num ponto (ou escolha no mapa,
+      M, e DEFINIR ROTA). Com um alvo ou rota, J entra em dobra; W/S trocam o n\xEDvel
+      da dobra. A dobra sai sozinha perto do destino.\n\nBLOQUEIO DE MASSA\nPerto
+      de esta\xE7\xF5es e portais (2 km) e de planetas e luas, a dobra n\xE3o funciona.
+      Afaste-se para entrar em dobra.\n\nDOCAGEM\nA menos de 2 km de uma esta\xE7\xE3o,
+      aperte L. Siga at\xE9 a plataforma indicada (seta azul); em cima dela o pouso
+      \xE9 autom\xE1tico. No terminal, DECOLAR sai da esta\xE7\xE3o.\n\nCOM\xC9RCIO
+      E CONTRATOS\nCada esta\xE7\xE3o vende o que produz e paga mais pelo que tem
+      pouco (veja Estoque e Demanda no MERCADO). Contratos pagam para levar carga
+      de uma esta\xE7\xE3o para outra.\n\nMINERA\xC7\xC3O\nLibere os encaixes (U)
+      e segure o bot\xE3o do laser num asteroide com recurso.\n\nCOMBATE\nU libera
+      as armas. Piratas rondam campos de asteroides longe das esta\xE7\xF5es. O escudo
+      regenera; o casco se repara na esta\xE7\xE3o.\n\nNAVES\nNo ESTALEIRO (Gollner,
+      Central do Cintur\xE3o, Centaurus II e postos militares) voc\xEA compra naves,
+      troca pe\xE7as, cores e armas. As pe\xE7as definem a classe e quantos encaixes
+      a nave tem. Naves guardadas ficam no ARMAZENAMENTO."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784709
+    m_Localized: "COMUNICA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784710
+    m_Localized: MENSAGEM RECEBIDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784711
+    m_Localized: "Cr\xE9ditos recebidos: +{0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784712
+    m_Localized: "Sable: Ent\xE3o voc\xEA conseguiu recuperar sua nave, ein?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784713
+    m_Localized: "Sable: Falei pra voc\xEA que esse neg\xF3cio de bet s\xF3 ia te
+      dar preju\xEDzo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784714
+    m_Localized: "Sable: Enfim... Agora que voc\xEA est\xE1 \"motorizado\", se aproxime
+      da Esta\xE7\xE3o Gollner e pe\xE7a permiss\xE3o de pouso apertando \"L\"."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784715
+    m_Localized: "Sable: Arranja um contrato de transporte de carga, \xE9 bom que
+      tu passeia e conhece o sistema e de quebra consegue uma grana."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784716
+    m_Localized: "Sable: Se tiver d\xFAvidas de onde apertar nesse teu painel v\xE9i
+      podi, verifica o \"CONTROLES\" no Menu."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784717
+    m_Localized: "Sable: N\xE3o sou tua m\xE3e, ent\xE3o, faz o que quiser, s\xF3
+      n\xE3o arranje encrenca. As patrulhas por aqui est\xE3o bem r\xEDgidas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784718
+    m_Localized: "Sable: A... j\xE1 ia me esquecendo. Vou te pagar aquela grana que
+      tu me emprestou. N\xE3o gasta com Smoosh e nem com bet, pelamor, ein."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784719
+    m_Localized: "Sable: N\xE3o se mata. Sen\xE3o eu te mato!"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784720
+    m_Localized: "ESTE \xC9 UM PROJETO EM DESENVOLVIMENTO E EST\xC1 ATUALMENTE EM
+      PR\xC9-ALPHA E ESTA \xC9 A PRIMEIRA BUILD. ESPERE BUGS, FALHAS E TOSQUICES.
+      PODE ME REPORTAR PROBLEMAS E SUGEST\xD5ES VIA DISCORD OU ZAPZAP"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 339616835784721
+    m_Localized: "BELEZA, Z\xC9"
     m_Metadata:
       m_Items: []
   references:

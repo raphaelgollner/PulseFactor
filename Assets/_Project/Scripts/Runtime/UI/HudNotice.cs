@@ -14,7 +14,7 @@ namespace PulseFactor
             key = textKey;
             args = arguments;
             until = Time.unscaledTime + seconds;
-            MessageLog.Add(Loc.T(textKey, arguments));
+            MessageLog.Add(Loc.T(textKey, arguments), FeedTones.For(textKey));
         }
 
         public static bool Active => key != null && Time.unscaledTime < until;

@@ -37,7 +37,7 @@ namespace PulseFactor.EditorTools
             BuildCorporations();
             var config = Asset<GameConfig>($"{Root}/Data/GameConfig.asset");
             config.testMode = false; // fase 2: economia real
-            config.startingCredits = 1000;
+            config.startingCredits = 0; // os 1.000 cr chegam no fim da abertura (Sable)
             EditorUtility.SetDirty(config);
 
             var galaxy = BuildGalaxy(res);
@@ -486,6 +486,8 @@ namespace PulseFactor.EditorTools
             boot.catalog = AssetDatabase.FindAssets("t:BlockDef", new[] { Root + "/Data/Ships/Blocks" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<BlockDef>(AssetDatabase.GUIDToAssetPath(g))).ToList();
             boot.resources = Goods.Select(k => res[k]).ToList();
+            boot.weapons = AssetDatabase.FindAssets("t:WeaponDef", new[] { Root + "/Data/Weapons" })
+                .Select(g => AssetDatabase.LoadAssetAtPath<WeaponDef>(AssetDatabase.GUIDToAssetPath(g))).ToList();
             boot.smallTraders = new[] { "typec", "horder" }
                 .Select(id => AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_{id}.asset")).Where(m => m).ToList();
             boot.mediumTrader = AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_hulker.asset");

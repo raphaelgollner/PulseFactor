@@ -21,8 +21,8 @@ MonoBehaviour:
   fullCargoSpeedPenalty: 0.15
   releaseDecelFactor: 0.3
   cruiseAdjustRate: 60
-  strafeAccelFactor: 0.3
-  strafeMaxFactor: 0.15
+  strafeAccelFactor: 0.33
+  strafeMaxFactor: 0.165
   cargoCapacity: 50
   weaponSlots: 1
   skillSlots: 1
@@ -30,3 +30,8 @@ MonoBehaviour:
   boostCapacity: 150
   scannerRange: 5000
   startingHull: {fileID: 11400000, guid: ba8fce366d5acab44a2b8dafd39e0a60, type: 2}
+  shieldCapacity: 80
+  shieldRegen: 10
+  shieldRegenDelay: 4
+  energyCapacity: 150
+  energyRecharge: 35

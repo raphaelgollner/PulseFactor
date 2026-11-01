@@ -13,6 +13,28 @@ namespace PulseFactor.EditorTools
         const string PipelinePath = UrpFolder + "/PulseFactor_URP.asset";
         const string RendererPath = UrpFolder + "/PulseFactor_Renderer.asset";
 
+        const string IconPath = "Assets/_Project/Art/Icon/PulseFactor_Icon.png";
+
+        // Icone "PF" do jogo (executavel, barra de tarefas e janela).
+        [MenuItem("PulseFactor/Setup/Apply Game Icon")]
+        public static void ApplyGameIcon()
+        {
+            AssetDatabase.ImportAsset(IconPath);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(IconPath);
+            if (importer)
+            {
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.SaveAndReimport();
+            }
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(IconPath);
+            if (!icon) { Debug.LogError("[PulseFactor] Icone nao encontrado: " + IconPath); return; }
+            PlayerSettings.SetIcons(UnityEditor.Build.NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[PulseFactor] Icone do jogo aplicado.");
+        }
+
         [MenuItem("PulseFactor/Setup/Configure URP")]
         public static void ConfigureUrp()
         {

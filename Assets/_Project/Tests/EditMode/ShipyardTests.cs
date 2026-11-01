@@ -132,6 +132,28 @@ namespace PulseFactor.Tests
         }
 
         [Test]
+        public void Weapon_slots_come_from_the_parts()
+        {
+            Assert.AreEqual(1, ShipSlots.Count(Model("cruise", ShipClass.Scout, true).ToBlueprint()), "Scout: so a cabine");
+            Assert.AreEqual(3, ShipSlots.Count(Model("typec", ShipClass.Cargo, true).ToBlueprint()), "Cargo: cabine + 1 por asa");
+            Assert.AreEqual(4, ShipSlots.Count(Model("typea", ShipClass.Assault, false).ToBlueprint()), "Assault: 2 por asa, cabine sem");
+            Assert.AreEqual(3, ShipSlots.Count(Model("hulker", ShipClass.Cargo, false, DockSize.M).ToBlueprint()), "Hulker: cabine + 2 laterais");
+        }
+
+        [Test]
+        public void Swapping_wings_changes_slot_count()
+        {
+            var cruise = Model("cruise", ShipClass.Scout, true).ToBlueprint();
+            var typec = Model("typec", ShipClass.Cargo, true);
+            Assert.IsTrue(BlockRules.CanMount(typec.wing, cruise.body), "asa de Cargo multiclasse monta na Scout");
+            cruise.wing = typec.wing;
+            Assert.AreEqual(3, ShipSlots.Count(cruise));
+            var typea = Model("typea", ShipClass.Assault, false).ToBlueprint();
+            typea.cockpit = typec.cockpit; // cabine de Cargo multiclasse num corpo Assault
+            Assert.AreEqual(5, ShipSlots.Count(typea));
+        }
+
+        [Test]
         public void Record_round_trips_the_blueprint()
         {
             var m = Model("cruise", ShipClass.Scout, true);

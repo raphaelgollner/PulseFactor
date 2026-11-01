@@ -36,3 +36,6 @@ Referência: print de "PAD 04" do Elite Dangerous (enviado no chat).
 - Estaleiro: naves G e customização de peças M (hoje só cor).
 - Fase de combate: módulos (gerador, escudo, casco, motor, carga, scanner) em 3 tiers e skills, comprados/instalados só em estaleiros.
 - Câmera em terceira pessoa ao entrar no estaleiro (GDD §5.3) — hoje a prévia é uma imagem 3D no terminal.
+- Estações piratas em setores sem controle de corporação nem da Federação.
+- Smoosh: droga ilegal, comprada e vendida a preço alto em estações piratas.
+- Painel central como chat da história (a abertura da Sable já usa esse espaço; o radar volta ao terminar).

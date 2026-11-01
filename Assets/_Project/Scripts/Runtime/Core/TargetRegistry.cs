@@ -19,7 +19,7 @@ namespace PulseFactor
         public static void Post(string key, params object[] args)
         {
             Posted?.Invoke(key, args);
-            MessageLog.Add(Loc.T(key, args)); // historico da central de mensagens do cockpit
+            MessageLog.Add(Loc.T(key, args), FeedTones.For(key)); // historico da central de mensagens do cockpit
         }
     }
 }

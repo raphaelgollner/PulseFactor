@@ -35,8 +35,11 @@ namespace PulseFactor
             public readonly Dictionary<string, Label> labels = new();
             public readonly List<Button> tabs = new();
             public VisualElement list;
-            public VisualElement radar;
+            public VisualElement radar, chat;
         }
+
+        // Conversa (abertura/historia): enquanto ativa, ocupa o painel central no lugar do radar.
+        public readonly CommsFeed Comms = new();
 
         public void Build(AssembledShip ship)
         {
@@ -125,6 +128,9 @@ namespace PulseFactor
                     p.radar.AddToClassList("panel-radar");
                     p.radar.generateVisualContent += ctx => DrawRadar(ctx, p.radar);
                     p.root.Add(p.radar);
+                    p.chat = new VisualElement();
+                    p.chat.AddToClassList("panel-chat");
+                    p.root.Add(p.chat);
                     break;
                 case "Left":
                     Title(p, "target_title");
@@ -232,10 +238,7 @@ namespace PulseFactor
             {
                 switch (p.kind)
                 {
-                    case "Center":
-                        p.labels["radar_title"].text = Loc.T("panel.radar_title");
-                        p.radar.MarkDirtyRepaint();
-                        break;
+                    case "Center": UpdateCenter(p); break;
                     case "Left": UpdateLeft(p); break;
                     case "Right": if (refresh) UpdateRight(p); break;
                     case "TopLeft": if (refresh) UpdateFeed(p); break;
@@ -244,12 +247,51 @@ namespace PulseFactor
             }
         }
 
+        int chatShown = -1;
+        bool chatHeader;
+
+        // Radar ou conversa: as linhas sobem como no feed (as mais novas embaixo).
+        void UpdateCenter(Panel p)
+        {
+            bool chat = Comms.Active;
+            p.radar.style.display = chat ? DisplayStyle.None : DisplayStyle.Flex;
+            p.chat.style.display = chat ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!chat)
+            {
+                p.labels["radar_title"].text = Loc.T("panel.radar_title");
+                p.radar.MarkDirtyRepaint();
+                chatShown = -1;
+                return;
+            }
+            p.labels["radar_title"].text = Loc.T("panel.comms_title");
+            if (chatShown == Comms.Lines.Count && chatHeader == Comms.ShowHeader) return;
+            chatShown = Comms.Lines.Count;
+            chatHeader = Comms.ShowHeader;
+            p.chat.Clear();
+            if (Comms.ShowHeader)
+            {
+                var h = new Label(Loc.T("panel.message_received"));
+                h.AddToClassList("panel-chat-header");
+                p.chat.Add(h);
+                return;
+            }
+            int first = Mathf.Max(0, Comms.Lines.Count - 5);
+            for (int i = first; i < Comms.Lines.Count; i++)
+            {
+                var l = new Label(Comms.Lines[i]);
+                l.AddToClassList("panel-chat-line");
+                if (i == Comms.Lines.Count - 1) l.AddToClassList("panel-chat-new");
+                p.chat.Add(l);
+            }
+        }
+
         void UpdateFeed(Panel p)
         {
             p.list.Clear();
-            foreach (var (time, text) in MessageLog.Entries)
+            foreach (var (time, text, tone) in MessageLog.Entries)
             {
-                Add(p.list, $"[{time:HH:mm:ss}] {text}", "panel-feed-small");
+                var cls = FeedTones.Class(tone);
+                Add(p.list, $"[{time:HH:mm:ss}] {text}", cls == null ? "panel-feed-small" : "panel-feed-small " + cls);
                 if (p.list.childCount >= 5) break;
             }
         }
@@ -292,8 +334,9 @@ namespace PulseFactor
                 return;
             }
             bool isShip = target.Kind is TargetKind.Pirate or TargetKind.Ship;
-            L["target_hull"].text = isShip ? Loc.T("panel.target_hull", 100) : "";   // sem dano nesta fase
-            L["target_shield"].text = isShip ? Loc.T("panel.target_shield", 100) : "";
+            var th = target is Component tc ? tc.GetComponent<ShipHealth>() : null;
+            L["target_hull"].text = isShip ? Loc.T("panel.target_hull", th ? Mathf.RoundToInt(th.State.HullFraction * 100) : 100) : "";
+            L["target_shield"].text = isShip ? Loc.T("panel.target_shield", th ? Mathf.RoundToInt(th.State.ShieldFraction * 100) : 100) : "";
             bool pirate = target.Kind == TargetKind.Pirate;
             string affiliation = pirate ? Loc.T("panel.pirate")
                 : target is IAffiliated a && !string.IsNullOrEmpty(a.CorpId) ? Loc.T("corp." + a.CorpId)
@@ -319,8 +362,9 @@ namespace PulseFactor
                     var bp = Player.Visual ? Player.Visual.Blueprint : null;
                     string model = bp != null && bp.body ? Loc.T("model." + bp.body.id.Replace("_body", "")) : "";
                     Add(p.list, $"{Player.ShipName} - {model}", "panel-ship-header");
-                    Bar(p.list, Loc.T("panel.hull"), 1f, "bar-hull");      // sem dano nesta fase
-                    Bar(p.list, Loc.T("panel.shields"), 1f, "bar-shield");
+                    var hp = Player.Health ? Player.Health.State : null;
+                    Bar(p.list, Loc.T("panel.hull"), hp != null ? hp.HullFraction : 1f, "bar-hull");
+                    Bar(p.list, Loc.T("panel.shields"), hp != null ? hp.ShieldFraction : 1f, "bar-shield");
                     Bar(p.list, Loc.T("panel.boost"), Player.Boost && Player.Boost.Tank != null ? Player.Boost.Tank.Fraction : 1f, "bar-boost");
                     bool warp = Player.Warp && Player.Warp.Drive.State == WarpState.Active;
                     Add(p.list, Loc.T("panel.speed", HudModel.FormatSpeed(warp ? Player.Warp.Drive.Speed : ship.Velocity.magnitude)));
@@ -367,7 +411,11 @@ namespace PulseFactor
                         var row = new VisualElement();
                         row.AddToClassList("panel-slot-row");
                         p.list.Add(row);
-                        Add(row, Loc.T("panel.slot", i + 1, Loc.T(slot.kind == WeaponKind.MiningLaser ? "panel.weapon_mining" : "panel.weapon_empty")));
+                        var wdef = WeaponCatalog.Get(slot.kind);
+                        string wname = slot.kind == WeaponKind.MiningLaser ? Loc.T("panel.weapon_mining")
+                            : wdef ? Loc.T("weapon." + wdef.id) + (wdef.UsesAmmo ? $" ({slot.ammo}/{wdef.ammoCapacity})" : "")
+                            : Loc.T("panel.weapon_empty");
+                        Add(row, Loc.T("panel.slot", i + 1, wname));
                         foreach (var group in new[] { FireGroup.Primary, FireGroup.Secondary })
                         {
                             var g = group;
@@ -399,7 +447,7 @@ namespace PulseFactor
         static void Add(VisualElement list, string text, string cls = "label")
         {
             var l = new Label(text);
-            l.AddToClassList(cls);
+            foreach (var c in cls.Split(' ')) l.AddToClassList(c); // varias classes (ex.: cor do feed)
             list.Add(l);
         }
 
@@ -478,6 +526,7 @@ namespace PulseFactor
                     break;
                 case IconKind.Asteroid: Ring(pz, p, 4f, new Color(1f, 0.75f, 0.3f)); break;
                 case IconKind.Pirate: Square(pz, p, 6f, new Color(1f, 0.25f, 0.2f)); break;
+                case IconKind.Loot: Square(pz, p, 3f, new Color(1f, 0.6f, 0.15f)); break;
                 default: Square(pz, p, 6f, new Color(0.9f, 0.9f, 0.95f)); break;
             }
         }

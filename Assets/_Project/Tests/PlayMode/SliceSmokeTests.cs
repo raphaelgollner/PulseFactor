@@ -21,6 +21,7 @@ namespace PulseFactor.Tests
         {
             if (!System.IO.File.Exists(ScenePath)) Assert.Ignore("Cena Slice ainda nao gerada");
             GameBootstrap.SkipSave = true; // nao le nem grava o save do jogador
+            GameBootstrap.SkipIntro = true; // sem a conversa de abertura (80 s)
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
             yield return null;
@@ -79,8 +80,15 @@ namespace PulseFactor.Tests
         }
 
         [UnityTest]
-        public IEnumerator Player_can_request_dock_from_spawn()
+        public IEnumerator Player_starts_outside_docking_range_but_can_dock_closer()
         {
+            yield return null;
+            var station = boot.Player.Sectors.Stations[0];
+            var anchor = boot.Player.Ship.GetComponent<WorldAnchor>();
+            Assert.Greater(WorldPosition.Distance(anchor.World, station.Position), 2000.0, "comeca fora do bloqueio de massa");
+            boot.Player.Docking.RequestDock();
+            Assert.AreEqual(DockingAutopilot.Phase.Free, boot.Player.Docking.Current, "longe demais para docar");
+            anchor.SetWorld(station.Position + new Unity.Mathematics.double3(0, 200, -1500));
             yield return null;
             boot.Player.Docking.RequestDock();
             Assert.AreEqual(DockingAutopilot.Phase.Authorized, boot.Player.Docking.Current);
@@ -119,6 +127,35 @@ namespace PulseFactor.Tests
             Assert.AreEqual(station.DisplayId, player.Fleet.Fleet.Stored[0].stationId);
             Assert.AreEqual(before - ShipPricing.ShipPrice(hulker.ToBlueprint()), player.Wallet.Credits);
             Assert.AreEqual("TESTE", player.ShipName);
+        }
+
+        // Fase 4A: NPCs com escudo/armas continuam nascendo e vivos (Aster nao tem piratas; Venera tem).
+        [UnityTest]
+        public IEnumerator Traffic_spawns_and_stays_alive_in_Aster()
+        {
+            yield return null;
+            int start = Object.FindObjectsByType<NpcPilot>(FindObjectsSortMode.None).Length;
+            Assert.Greater(start, 0, "trafego NPC nasceu");
+            Assert.IsTrue(Object.FindObjectsByType<NpcShip>(FindObjectsSortMode.None).Any(n => n.Role == "npc_patrol"), "patrulha");
+            float t = 0f;
+            while (t < 4f) { t += Time.deltaTime; yield return null; }
+            int alive = Object.FindObjectsByType<NpcPilot>(FindObjectsSortMode.None).Length;
+            Assert.GreaterOrEqual(alive, start, "nenhuma nave sumiu em 4 s");
+            foreach (var h in Object.FindObjectsByType<ShipHealth>(FindObjectsSortMode.None))
+                Assert.IsTrue(h.Alive, h.name);
+        }
+
+        [UnityTest]
+        public IEnumerator Pirates_stay_alive_in_Venera()
+        {
+            var sectors = boot.Player.Sectors;
+            sectors.Jump(boot.galaxy.sectors.First(s => s.id == "venera"), "gate_venera_aster");
+            yield return null;
+            int start = Object.FindObjectsByType<PiratePatrol>(FindObjectsSortMode.None).Length;
+            Assert.Greater(start, 0);
+            float t = 0f;
+            while (t < 4f) { t += Time.deltaTime; yield return null; }
+            Assert.AreEqual(start, Object.FindObjectsByType<PiratePatrol>(FindObjectsSortMode.None).Length);
         }
 
         [UnityTest]

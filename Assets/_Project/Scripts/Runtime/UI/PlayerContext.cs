@@ -19,6 +19,12 @@ namespace PulseFactor
         public ContractService Contracts;
         public RouteService Route;
         public FleetService Fleet;
+        public ShipHealth Health;
+        public WeaponSystem Weapons;
+        public PlayerCombat Combat;
+
+        // Ultima estacao onde docou (seguro: volta para ela).
+        public string LastDockSectorId, LastDockStationId;
 
         // Troca de nave ou modificacao (pecas, classe, carga, cockpit): a interface se reconecta.
         public event System.Action ShipChanged;

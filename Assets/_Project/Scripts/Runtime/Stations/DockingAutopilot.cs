@@ -204,6 +204,19 @@ namespace PulseFactor
             }
         }
 
+        // Morte/volta pelo seguro: larga pedido, fila ou doca e volta ao voo livre.
+        public void ResetToFree()
+        {
+            if (queuedAt) queuedAt.DockGranted -= OnDockGranted;
+            queuedAt = null;
+            if (Station) Station.Docking.Release(PlayerId);
+            if (Targets && Targets.Current is DockTarget) Targets.Select(null);
+            SetDock(null, null);
+            Current = Phase.Free;
+            body.isKinematic = false;
+            ship.ControlsLocked = false;
+        }
+
         // Save feito docado: volta docado na mesma estacao (na doca salva, se ainda estiver livre).
         public bool RestoreDocked(Station s, int preferredDock)
         {
@@ -233,7 +246,9 @@ namespace PulseFactor
 
         public void Undock()
         {
-            if (Current == Phase.Docked) BeginMove(Phase.Undocking);
+            if (Current != Phase.Docked) return;
+            GameMessages.Post("msg.undock_cleared");
+            BeginMove(Phase.Undocking);
         }
 
         void BeginMove(Phase phase)

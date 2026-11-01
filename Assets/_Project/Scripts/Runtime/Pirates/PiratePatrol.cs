@@ -32,10 +32,14 @@ namespace PulseFactor
         void OnEnable() => TargetRegistry.Register(this);
         void OnDisable() => TargetRegistry.Unregister(this);
 
+        CombatBrain brain;
+
         void Update()
         {
             var origin = FloatingOrigin.Instance;
             if (!origin || !Field) return;
+            brain ??= GetComponent<CombatBrain>();
+            if (brain && brain.Engaged) return; // em combate a IA de combate pilota
 
             // Patrulha por perto: o pirata (lider) escolhe um ponto na direcao oposta.
             if (!Leader && FleeFromPatrols(origin)) hasWaypoint = true;

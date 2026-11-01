@@ -11,6 +11,7 @@ namespace PulseFactor
         public Transform EyePoint;
         public readonly List<Transform> Thrusters = new();
         public readonly List<Transform> ScreenMounts = new();
+        public readonly List<Transform> WeaponMounts = new();
 
         // So as pecas da nave: o raio do laser de mineracao (LineRenderer em coordenadas do mundo) e outros
         // efeitos filhos da nave nao contam, senao a camera em terceira pessoa se afasta quilometros.
