@@ -80,6 +80,8 @@ namespace PulseFactor
                 SmallTraders = smallTraders, MediumTrader = mediumTrader, Corporations = corporations,
             };
             Player.Sectors = sectors;
+            var sky = SkyDirector.Create(cam);
+            sectors.Loaded += s => sky.Apply(s.id, s.sunDirection);
 
             var route = new GameObject("Route").AddComponent<RouteService>();
             route.Galaxy = galaxy;
@@ -297,18 +299,7 @@ namespace PulseFactor
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.005f, 0.008f, 0.015f);
             cam.gameObject.AddComponent<CameraRig>();
-            var data = cam.GetUniversalAdditionalCameraData();
-            data.renderPostProcessing = true;
-
-            var volume = new GameObject("PostProcess").AddComponent<Volume>();
-            volume.isGlobal = true;
-            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
-            var bloom = profile.Add<Bloom>(true);
-            bloom.intensity.Override(1.2f);
-            bloom.threshold.Override(0.9f);
-            var tonemap = profile.Add<Tonemapping>(true);
-            tonemap.mode.Override(TonemappingMode.ACES);
-            volume.profile = profile;
+            PostFx.Create(cam);
             return cam;
         }
 

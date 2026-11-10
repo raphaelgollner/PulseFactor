@@ -151,6 +151,7 @@ namespace PulseFactor
             proxy.Camera = Context.Camera;
             if (Context.SunMaterial) proxy.SetMaterial(Context.SunMaterial);
             TargetRegistry.Unregister(body); // o sol nao e alvo de dobra
+            proxy.AddGlow(new Color(1f, 0.86f, 0.62f) * 2.5f);
             go.AddComponent<SunLight>();
         }
 
@@ -169,6 +170,9 @@ namespace PulseFactor
                 m.SetColor("_BaseColor", b.color);
                 proxy.SetMaterial(m);
             }
+            // So o planeta do setor tem atmosfera; luas ficam secas.
+            if (string.IsNullOrEmpty(b.parentId) && !b.isStar)
+                proxy.AddAtmosphere(Color.Lerp(new Color(0.3f, 0.6f, 1f), b.color, 0.25f));
         }
 
         void BuildField(FieldPlacement f, WorldPosition center)

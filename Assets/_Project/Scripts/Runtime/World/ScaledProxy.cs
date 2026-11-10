@@ -53,6 +53,42 @@ namespace PulseFactor
             go.AddComponent<MeshRenderer>().sharedMaterial = m;
         }
 
+        // Halo de atmosfera em volta do corpo (casca aditiva; ver Atmosphere.shader).
+        public void AddAtmosphere(Color color)
+        {
+            var shader = Resources.Load<Shader>("Atmosphere");
+            if (!shader) return;
+            var shell = Shell(PrimitiveType.Sphere, "Atmosphere", 1.05f / meshUnit);
+            var m = new Material(shader);
+            m.SetColor("_Color", color);
+            shell.sharedMaterial = m;
+        }
+
+        // Brilho do sol: disco aditivo bem maior que a estrela, sempre de frente para a camera.
+        public void AddGlow(Color color)
+        {
+            var shader = Resources.Load<Shader>("SunGlow");
+            if (!shader) return;
+            var quad = Shell(PrimitiveType.Quad, "Glow", 9f / meshUnit);
+            var m = new Material(shader);
+            m.SetColor("_Color", color);
+            quad.sharedMaterial = m;
+            quad.gameObject.AddComponent<Billboard>();
+        }
+
+        Renderer Shell(PrimitiveType type, string name, float scale)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            Destroy(go.GetComponent<Collider>());
+            go.name = name;
+            go.transform.SetParent(Visual, false);
+            go.transform.localScale = Vector3.one * scale;
+            var r = go.GetComponent<Renderer>();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return r;
+        }
+
         // Coroa plana: U vai de dentro para fora (a textura do anel e uma faixa radial).
         static Mesh RingMesh(float inner, float outer, int segments)
         {

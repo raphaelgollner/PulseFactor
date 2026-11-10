@@ -1,0 +1,97 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace PulseFactor
+{
+    // Clima visual do setor: nebulosa do ceu, luz ambiente e luz de preenchimento, tudo da mesma paleta
+    // (cada setor tem a sua; setor sem paleta propria recebe uma pelo id).
+    public class SkyDirector : MonoBehaviour
+    {
+        public struct Palette
+        {
+            public Color deep, a, b, core;
+            public float density;
+            public Vector3 seed, band;
+        }
+
+        static Color C(float r, float g, float b) => new(r, g, b, 1f);
+
+        static readonly Palette[] palettes =
+        {
+            // azul-petroleo com laranja
+            new() { deep = C(0.004f, 0.008f, 0.018f), a = C(0.03f, 0.2f, 0.34f), b = C(0.42f, 0.17f, 0.05f), core = C(1f, 0.78f, 0.55f), density = 0.6f, seed = new(3.1f, 7.7f, 1.3f), band = new(0.25f, 1f, 0.1f) },
+            // roxo com magenta
+            new() { deep = C(0.01f, 0.005f, 0.02f), a = C(0.22f, 0.07f, 0.4f), b = C(0.5f, 0.08f, 0.24f), core = C(1f, 0.7f, 0.9f), density = 0.55f, seed = new(21.4f, 2.2f, 9.8f), band = new(-0.4f, 1f, 0.3f) },
+            // ambar empoeirado (cinturao)
+            new() { deep = C(0.014f, 0.009f, 0.005f), a = C(0.4f, 0.2f, 0.06f), b = C(0.3f, 0.09f, 0.04f), core = C(1f, 0.85f, 0.6f), density = 0.7f, seed = new(11.9f, 30.2f, 4.4f), band = new(0.1f, 1f, -0.5f) },
+            // verde-agua com azul
+            new() { deep = C(0.003f, 0.012f, 0.014f), a = C(0.04f, 0.3f, 0.24f), b = C(0.06f, 0.14f, 0.42f), core = C(0.75f, 1f, 0.9f), density = 0.5f, seed = new(5.5f, 14.1f, 26.6f), band = new(0.6f, 1f, 0.2f) },
+            // vermelho escuro com azul frio
+            new() { deep = C(0.012f, 0.004f, 0.006f), a = C(0.4f, 0.06f, 0.05f), b = C(0.05f, 0.13f, 0.34f), core = C(1f, 0.75f, 0.7f), density = 0.5f, seed = new(40.3f, 8.8f, 17.2f), band = new(-0.2f, 1f, -0.3f) },
+        };
+
+        static readonly Dictionary<string, int> known = new()
+        {
+            { "aster", 0 }, { "centaurus", 1 }, { "cinturao", 2 }, { "venera", 3 },
+        };
+
+        public static Palette For(string sectorId)
+        {
+            if (!string.IsNullOrEmpty(sectorId) && known.TryGetValue(sectorId, out int i)) return palettes[i];
+            int h = 17;
+            foreach (char c in sectorId ?? "") h = h * 31 + c; // string.GetHashCode nao e estavel entre execucoes
+            return palettes[(h & 0x7fffffff) % palettes.Length];
+        }
+
+        Material sky;
+        Light fill;
+
+        public static SkyDirector Create(Camera cam)
+        {
+            var director = new GameObject("Sky").AddComponent<SkyDirector>();
+            var shader = Resources.Load<Shader>("SpaceSky");
+            if (shader)
+            {
+                director.sky = new Material(shader);
+                RenderSettings.skybox = director.sky;
+                if (cam) cam.clearFlags = CameraClearFlags.Skybox;
+            }
+            director.fill = new GameObject("FillLight").AddComponent<Light>();
+            director.fill.transform.SetParent(director.transform, false);
+            director.fill.type = LightType.Directional;
+            director.fill.shadows = LightShadows.None;
+            director.fill.intensity = 0.45f;
+            return director;
+        }
+
+        public void Apply(string sectorId, Vector3 sunDirection)
+        {
+            var p = For(sectorId);
+            var sun = sunDirection.sqrMagnitude > 1e-6f ? sunDirection.normalized : Vector3.forward;
+            if (sky)
+            {
+                sky.SetColor("_Deep", p.deep);
+                sky.SetColor("_ColorA", p.a);
+                sky.SetColor("_ColorB", p.b);
+                sky.SetColor("_Core", p.core);
+                sky.SetVector("_Seed", p.seed);
+                sky.SetVector("_Band", p.band.normalized);
+                sky.SetVector("_SunDir", sun);
+                sky.SetFloat("_Density", p.density);
+            }
+
+            // O lado sem sol nunca fica preto: recebe a cor da nebulosa (ambiente + luz de preenchimento).
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = Color.Lerp(p.a, Color.white, 0.25f) * 0.38f;
+            RenderSettings.ambientEquatorColor = Color.Lerp(p.a, p.b, 0.5f) * 0.3f;
+            RenderSettings.ambientGroundColor = Color.Lerp(p.b, Color.white, 0.15f) * 0.26f;
+
+            var side = Vector3.Cross(sun, Vector3.up);
+            if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
+            var from = (-sun + side.normalized * 0.6f - Vector3.up * 0.45f).normalized; // de tras e de baixo
+            fill.transform.rotation = Quaternion.LookRotation(-from);
+            fill.color = Color.Lerp(p.b, p.a, 0.35f) * 2.2f;
+        }
+    }
+}

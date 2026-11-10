@@ -15,8 +15,8 @@ namespace PulseFactor
             sun = new GameObject("SunLight").AddComponent<Light>();
             sun.transform.SetParent(transform, false);
             sun.type = LightType.Directional;
-            sun.intensity = 1.6f;
-            sun.color = new Color(1f, 0.96f, 0.9f);
+            sun.intensity = 2.1f;
+            sun.color = new Color(1f, 0.93f, 0.82f);
             sun.shadows = LightShadows.Soft;
             RenderSettings.sun = sun;
         }
