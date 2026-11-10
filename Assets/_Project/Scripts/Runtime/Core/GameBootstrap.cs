@@ -378,7 +378,8 @@ namespace PulseFactor
             var rig = cam.GetComponent<CameraRig>();
             rig.Attach(go);
             rig.LookSource = input;
-            rig.SetMode(CameraRig.Mode.Cockpit); // primeira pessoa e o padrao ao iniciar
+            // Volta na ultima visao usada em voo (V); a primeira vez e em terceira pessoa.
+            rig.SetMode(PlayerPrefs.GetInt(ViewPrefKey, 1) == 0 ? CameraRig.Mode.Cockpit : CameraRig.Mode.ThirdPerson);
 
             return new PlayerContext
             {
@@ -390,6 +391,8 @@ namespace PulseFactor
                 ShipName = save != null && !string.IsNullOrEmpty(save.shipName) ? PlayerContext.CleanShipName(save.shipName) : "PULSE-01",
             };
         }
+
+        const string ViewPrefKey = "pulse.view"; // 0 = cockpit, 1 = terceira pessoa
 
         void PlaceNearFirstStation(SectorManager sectors, FloatingOrigin origin)
         {
@@ -447,14 +450,29 @@ namespace PulseFactor
             var input = Player.Input;
             var docking = Player.Docking;
             var rig = Player.CameraRig;
-            input.OnToggleCamera += () => { if (intro && intro.Running) return; if (docking.Current == DockingAutopilot.Phase.Free || docking.Current == DockingAutopilot.Phase.Authorized) rig.Toggle(); };
+            input.OnToggleCamera += () =>
+            {
+                if (intro && intro.Running) return;
+                if (docking.Current != DockingAutopilot.Phase.Free && docking.Current != DockingAutopilot.Phase.Authorized) return;
+                rig.Toggle();
+                PlayerPrefs.SetInt(ViewPrefKey, rig.CurrentMode == CameraRig.Mode.Cockpit ? 0 : 1);
+            };
+            // Pouso: a camera sai da nave e acompanha de fora; docado, a nave fica em cena atras dos menus.
+            var flightView = rig.CurrentMode;
+            docking.LandingStarted += () =>
+            {
+                flightView = rig.CurrentMode;
+                rig.SetMode(CameraRig.Mode.Dock, true);
+            };
             docking.Docked += () =>
             {
                 input.SetDocked(true);
-                rig.SetMode(CameraRig.Mode.Cockpit); // menus da estacao sempre em primeira pessoa
+                if (rig.CurrentMode != CameraRig.Mode.Dock) rig.SetMode(CameraRig.Mode.Dock); // save carregado docado
                 terminal.OpenWithWelcome();
             };
+            docking.UndockStarted += () => rig.SetMode(flightView);
             docking.Undocked += () => input.SetDocked(false);
+            Player.Health.Damaged += (amount, _) => rig.AddShake(Mathf.Clamp(amount / 60f, 0.15f, 0.6f));
             // F: docado abre o terminal; em voo (cockpit) liga/desliga o modo mouse das telas.
             input.OnInteract += () =>
             {

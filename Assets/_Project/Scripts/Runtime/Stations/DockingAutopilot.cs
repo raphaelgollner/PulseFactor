@@ -22,6 +22,8 @@ namespace PulseFactor
         public Dock Dock { get; private set; }
 
         public event System.Action Docked, Undocked;
+        // Comeco do pouso automatico e da decolagem (a camera troca de enquadramento).
+        public event System.Action LandingStarted, UndockStarted;
 
         ShipController ship;
         Rigidbody body;
@@ -260,7 +262,12 @@ namespace PulseFactor
             t = 0f;
             fromPos = transform.position;
             fromRot = transform.rotation;
-            if (phase == Phase.Landing) GameMessages.Post("msg.dock_autopilot");
+            if (phase == Phase.Landing)
+            {
+                GameMessages.Post("msg.dock_autopilot");
+                LandingStarted?.Invoke();
+            }
+            else if (phase == Phase.Undocking) UndockStarted?.Invoke();
         }
 
         // Primeira metade: alinha no ponto inicial; segunda: segue ate o destino.
