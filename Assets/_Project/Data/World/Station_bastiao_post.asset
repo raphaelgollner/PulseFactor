@@ -25,10 +25,11 @@ MonoBehaviour:
   corporationId: federation
   corporation: {fileID: 11400000, guid: a68ddf67dab81904c910fe913fdcb558, type: 2}
   style: 5
+  prefab: {fileID: 0}
   hasShipyard: 1
   shipyardModels:
-  - {fileID: 11400000, guid: ed6e4b5259cc40a49912d17e96bccd70, type: 2}
-  - {fileID: 11400000, guid: b759297b2c44b094d96a9d0ddc9fff8c, type: 2}
+  - {fileID: 11400000, guid: a602193d35c47de4599f3999f0fde8be, type: 2}
+  - {fileID: 11400000, guid: 054a903229a485e4083d79befaa14dd7, type: 2}
   dockSizes: 000000000000000001000000
   market:
   - resource: {fileID: 11400000, guid: bab50b7dc9922b94188b8f518c719473, type: 2}

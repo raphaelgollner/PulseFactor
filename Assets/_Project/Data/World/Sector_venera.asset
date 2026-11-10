@@ -34,6 +34,9 @@ MonoBehaviour:
     orbitAngleDeg: 0
     color: {r: 0.85, g: 0.65, b: 0.35, a: 1}
     isStar: 0
+    mesh: {fileID: 0}
+    material: {fileID: 0}
+    ring: {fileID: 0}
   - id: venera_i
     parentId: venera
     radius: 1200000
@@ -41,6 +44,9 @@ MonoBehaviour:
     orbitAngleDeg: 200
     color: {r: 0.55, g: 0.5, b: 0.45, a: 1}
     isStar: 0
+    mesh: {fileID: 0}
+    material: {fileID: 0}
+    ring: {fileID: 0}
   stations:
   - def: {fileID: 11400000, guid: 7a10a2748ad7f304180bec8f3ae19e9e, type: 2}
     at:

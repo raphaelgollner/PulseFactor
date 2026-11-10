@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c55aa804a3f07a04a97952b63c0eb5f6, type: 3}
+  m_Name: Block_cruise_combat_mk1_body
+  m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.BlockDef
+  id: cruise_combat_mk1_body
+  type: 1
+  manufacturer: {fileID: 11400000, guid: e8de05e4ad132dd47a8b9dfe996ee155, type: 2}
+  originClass: 0
+  multiclass: 0
+  size: 0
+  price: 13000
+  wholeShip: 1
+  hardpoints: 2
+  prefab: {fileID: 1184547956309478, guid: 0f6a8485027b1224d84b51edfe3d21f8, type: 3}
+  classDef: {fileID: 11400000, guid: 640175c8f4a66b446a9f6b8aab9e2dbb, type: 2}

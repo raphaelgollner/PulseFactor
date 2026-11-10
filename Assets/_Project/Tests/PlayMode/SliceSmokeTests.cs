@@ -38,7 +38,7 @@ namespace PulseFactor.Tests
             Assert.GreaterOrEqual(sectors.Stations.Count, 1);
             Assert.GreaterOrEqual(sectors.Fields.Count, 1);
             Assert.AreEqual(2, sectors.Gates.Count);
-            Assert.AreEqual(4, sectors.Stations.Count, "Gollner + Apollo + Kepler + Halden");
+            Assert.AreEqual(5, sectors.Stations.Count, "Gollner + Apollo + Kepler + Halden + Federal");
         }
 
         [UnityTest]
@@ -100,9 +100,12 @@ namespace PulseFactor.Tests
         {
             yield return null;
             var player = boot.Player;
+            var anchor = player.Ship.GetComponent<WorldAnchor>();
+            // O jogo comeca fora do alcance de docagem.
+            anchor.SetWorld(player.Sectors.Stations[0].Position + new Unity.Mathematics.double3(0, 200, -1500));
+            yield return null;
             player.Docking.RequestDock();
             Assert.AreEqual(DockingAutopilot.Phase.Authorized, player.Docking.Current);
-            var anchor = player.Ship.GetComponent<WorldAnchor>();
             anchor.SetWorld(FloatingOrigin.Instance.ToWorld(player.Docking.Dock.ApproachPoint.position));
             float timeout = 15f;
             while (player.Docking.Current != DockingAutopilot.Phase.Docked && (timeout -= Time.deltaTime) > 0) yield return null;
@@ -156,6 +159,23 @@ namespace PulseFactor.Tests
             float t = 0f;
             while (t < 4f) { t += Time.deltaTime; yield return null; }
             Assert.AreEqual(start, Object.FindObjectsByType<PiratePatrol>(FindObjectsSortMode.None).Length);
+        }
+
+        // Naves de modelo inteiro: telas do cockpit, olho do piloto e propulsores; estacao grande com plataformas.
+        [UnityTest]
+        public IEnumerator Whole_ship_and_big_station_are_ready()
+        {
+            yield return null;
+            var visual = boot.Player.Visual;
+            Assert.IsTrue(visual.Blueprint.body.wholeShip);
+            Assert.AreEqual(5, visual.ScreenMounts.Count, "telas do cockpit");
+            Assert.IsNotNull(visual.EyePoint);
+            Assert.Greater(visual.Thrusters.Count, 0);
+            Assert.AreEqual(ShipSlots.Count(visual.Blueprint), visual.WeaponMounts.Count);
+            Assert.AreEqual(visual.WeaponMounts.Count, boot.Player.Weapons.Loadout.slots.Length);
+            var station = boot.Player.Sectors.Stations.First(s => s.DisplayId == "federal_aster");
+            Assert.AreEqual(20, station.Docks.Length, "16 P + 4 M/G");
+            Assert.AreEqual(16, station.Docks.Count(d => d.size == DockSize.P));
         }
 
         [UnityTest]

@@ -18,6 +18,7 @@ namespace PulseFactor
             if (bp.body.type != BlockType.Body) { error = $"'{bp.body.id}' nao e um corpo"; return false; }
             if (bp.body.classDef == null) { error = $"Corpo '{bp.body.id}' sem ShipClassDef"; return false; }
 
+            if (bp.body.wholeShip) return true; // nave inteira: nao tem outras pecas
             return CheckPart(bp.cockpit, BlockType.Cockpit, bp.body, ref error)
                 && CheckPart(bp.tail, BlockType.Tail, bp.body, ref error)
                 && (bp.wing == null || CheckPart(bp.wing, BlockType.Wing, bp.body, ref error)); // asas opcionais

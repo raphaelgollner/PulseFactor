@@ -1877,6 +1877,42 @@ MonoBehaviour:
     m_Localized: "BELEZA, Z\xC9"
     m_Metadata:
       m_Items: []
+  - m_Id: 1073435356385280
+    m_Localized: "Esta\xE7\xE3o Federal de Aster"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522624
+    m_Localized: Rapid Fire Starter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522625
+    m_Localized: Rapid Fire Cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522626
+    m_Localized: Type A
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522627
+    m_Localized: Type C
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522628
+    m_Localized: Cruise Explorer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522629
+    m_Localized: Cruise Velocity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522630
+    m_Localized: Cruise Combat MK1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522631
+    m_Localized: Cruise Combat MK2
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

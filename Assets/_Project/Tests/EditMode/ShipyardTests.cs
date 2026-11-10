@@ -154,6 +154,24 @@ namespace PulseFactor.Tests
         }
 
         [Test]
+        public void Whole_ship_needs_only_the_body_and_uses_its_hardpoints()
+        {
+            var body = Block(BlockType.Body, ShipClass.Scout, false, Scout(), "cruise_explorer_body");
+            body.wholeShip = true;
+            body.hardpoints = 2;
+            body.price = 9000;
+            var bp = new ShipBlueprint { body = body };
+            Assert.IsTrue(BlockRules.IsValid(bp, out var error), error);
+            Assert.AreEqual(2, ShipSlots.Count(bp));
+            Assert.AreEqual(9000, ShipPricing.ShipPrice(bp));
+            Assert.AreEqual(500, ShipPricing.ModifyPrice(bp, new ShipBlueprint { body = body }, true), "so a cor");
+            var rec = ShipRecord.From(bp, "ship_1", "X");
+            var back = rec.ToBlueprint(id => id == body.id ? body : null);
+            Assert.AreSame(body, back.body);
+            Assert.IsNull(back.cockpit);
+        }
+
+        [Test]
         public void Record_round_trips_the_blueprint()
         {
             var m = Model("cruise", ShipClass.Scout, true);

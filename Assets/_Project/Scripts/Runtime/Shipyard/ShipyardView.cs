@@ -88,11 +88,14 @@ namespace PulseFactor
                         () => { draft = m.ToBlueprint(); refresh(); });
             }
 
-            PartRow(right, "shipyard.part_body", BlockType.Body, Bodies());
-            PartRow(right, "shipyard.part_cockpit", BlockType.Cockpit, Parts(BlockType.Cockpit));
-            var wings = Parts(BlockType.Wing).ToList();
-            if (wings.Count > 0) PartRow(right, "shipyard.part_wing", BlockType.Wing, wings);
-            PartRow(right, "shipyard.part_tail", BlockType.Tail, Parts(BlockType.Tail));
+            if (!draft.body.wholeShip)
+            {
+                PartRow(right, "shipyard.part_body", BlockType.Body, Bodies());
+                PartRow(right, "shipyard.part_cockpit", BlockType.Cockpit, Parts(BlockType.Cockpit));
+                var wings = Parts(BlockType.Wing).ToList();
+                if (wings.Count > 0) PartRow(right, "shipyard.part_wing", BlockType.Wing, wings);
+                PartRow(right, "shipyard.part_tail", BlockType.Tail, Parts(BlockType.Tail));
+            }
             PaintRow(right);
 
             if (mode == Mode.Buy)
@@ -241,7 +244,9 @@ namespace PulseFactor
             Btn(toggle, Loc.T("shipyard.paint_factory"), () => { customPaint = false; refresh(); }, "tab" + (!customPaint ? " tab-active" : ""));
             Btn(toggle, Loc.T("shipyard.paint_custom"), () => { customPaint = true; refresh(); }, "tab" + (customPaint ? " tab-active" : ""));
             if (!customPaint) return;
-            for (int slot = 0; slot < 3; slot++)
+            // Nave inteira: uma cor so, multiplicando a textura do casco.
+            int slots = draft.body.wholeShip ? 1 : 3;
+            for (int slot = 0; slot < slots; slot++)
             {
                 var row = Row(parent, "swatch-row");
                 Lbl(row, "swatch-label").text = Loc.T(PaintSlots[slot]);
@@ -397,6 +402,7 @@ namespace PulseFactor
                 GameMessages.Post("msg.weapon_installed", def ? Loc.T("weapon." + def.id) : Loc.T("panel.weapon_mining"), def ? def.price : 0);
             }
             pendingWeapons.Clear();
+            player.Weapons.RefreshVisuals();
             refresh();
         }
 

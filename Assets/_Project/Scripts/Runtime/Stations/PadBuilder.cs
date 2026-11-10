@@ -68,6 +68,34 @@ namespace PulseFactor
             return dock;
         }
 
+        // Plataforma ja modelada: so os pontos de pouso, o numero e a seta azul da doca concedida.
+        public static Dock BuildOnSurface(Transform parent, int index, DockSize size, Vector3 localPos, float yaw, float padSize, Material baseMat)
+        {
+            CreateMaterials(baseMat);
+            var go = new GameObject($"Dock{index + 1:00}_{size}");
+            var t = go.transform;
+            t.SetParent(parent, false);
+            t.localPosition = localPos;
+            t.localRotation = Quaternion.Euler(0, yaw, 0);
+            AddLight(t, new Vector3(0, padSize * 0.6f, 0), new Color(1f, 0.85f, 0.65f), padSize * 2.2f, 2f);
+
+            var dock = go.AddComponent<Dock>();
+            dock.index = index;
+            dock.size = size;
+            dock.padSize = padSize;
+            dock.LandingPoint = Point(t, "LandingPoint", new Vector3(0, 3f, 0));
+            dock.ApproachPoint = Point(t, "ApproachPoint", new Vector3(0, 150f, 0));
+
+            var marker = new GameObject("Marker");
+            marker.transform.SetParent(t, false);
+            BuildArrow(marker.transform, padSize);
+            var holoText = Text(marker.transform, "Hologram", (index + 1).ToString("00"), new Vector3(0, padSize + 70f, 0), padSize * 0.035f, holo.color);
+            holoText.gameObject.AddComponent<Billboard>();
+            marker.SetActive(false);
+            dock.Marker = marker;
+            return dock;
+        }
+
         // Luz pontual leve para destacar estruturas (precisa do URP em Forward+ para muitas luzes).
         public static Light AddLight(Transform parent, Vector3 localPos, Color color, float range, float intensity)
         {

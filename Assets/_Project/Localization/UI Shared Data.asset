@@ -1831,6 +1831,42 @@ MonoBehaviour:
     m_Key: menu.prealpha_ok
     m_Metadata:
       m_Items: []
+  - m_Id: 1073435356385280
+    m_Key: target.federal_aster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522624
+    m_Key: model.rapidfire_starter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522625
+    m_Key: model.rapidfire_cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522626
+    m_Key: model.type_a
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522627
+    m_Key: model.type_c
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522628
+    m_Key: model.cruise_explorer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522629
+    m_Key: model.cruise_velocity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522630
+    m_Key: model.cruise_combat_mk1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 1073435402522631
+    m_Key: model.cruise_combat_mk2
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

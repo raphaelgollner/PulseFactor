@@ -24,8 +24,8 @@ namespace PulseFactor.Tests
         {
             ship.Input = new FlightInput { throttle = 1, aimDirection = Vector3.forward };
             yield return new WaitForSeconds(1f);
-            Assert.AreEqual(40f, ship.Velocity.z, 3f);
-            Assert.Greater(ship.transform.position.z, 15f);
+            Assert.AreEqual(40f * 0.4f, ship.Velocity.z, 3f); // 1o nivel da aceleracao (ThrustStages)
+            Assert.Greater(ship.transform.position.z, 5f);
         }
 
         [UnityTest]

@@ -25,6 +25,7 @@ MonoBehaviour:
   corporationId: magna
   corporation: {fileID: 11400000, guid: 5e204ea595e22684db9459e1f3250a25, type: 2}
   style: 3
+  prefab: {fileID: 0}
   hasShipyard: 0
   shipyardModels: []
   dockSizes: 000000000100000002000000

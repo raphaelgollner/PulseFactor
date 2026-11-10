@@ -38,6 +38,7 @@ namespace PulseFactor
         public void Attach(GameObject shipObject)
         {
             Init();
+            if (ship) ship.HideGlass(false);
             ship = shipObject.GetComponent<AssembledShip>();
             shipSize = ship.LocalBounds().size.magnitude;
             SetMode(CurrentMode);
@@ -52,7 +53,11 @@ namespace PulseFactor
             int layer = LayerMask.NameToLayer(ExteriorCockpitLayer);
             cam.cullingMask = mode == Mode.Cockpit && layer >= 0 ? fullMask & ~(1 << layer) : fullMask;
             cam.nearClipPlane = mode == Mode.Cockpit ? 0.05f : 0.3f;
-            if (ship) followRotation = ship.transform.rotation;
+            if (ship)
+            {
+                followRotation = ship.transform.rotation;
+                ship.HideGlass(mode == Mode.Cockpit);
+            }
             Snap();
         }
 
@@ -85,7 +90,7 @@ namespace PulseFactor
             {
                 case Mode.Cockpit:
                     var eye = ship.EyePoint ? ship.EyePoint : ship.transform;
-                    transform.SetPositionAndRotation(eye.position, ship.transform.rotation * Look);
+                    transform.SetPositionAndRotation(eye.position, ship.transform.rotation * Quaternion.Euler(ship.EyePitchDeg, 0f, 0f) * Look);
                     break;
                 case Mode.ThirdPerson:
                     followRotation = ship.transform.rotation;

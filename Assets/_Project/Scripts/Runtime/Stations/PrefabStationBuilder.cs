@@ -1,0 +1,96 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PulseFactor
+{
+    // Estacao montada a mao (StationDef.prefab). Plataformas pelos nomes do prefab:
+    // Landing_Area_P / Landing_Area_M_G sao usadas direto. Landing_Bay_* sem area marcada usa o piso:
+    // bay P = o P_Floor_05_B mais longe do centro (onde as areas marcadas estao); bay M_G = o maior piso.
+    // Plataformas M_G servem M e G: como a doca tem um tamanho so, elas alternam M e G.
+    public static class PrefabStationBuilder
+    {
+        const string AreaP = "Landing_Area_P", AreaMG = "Landing_Area_M_G", BayP = "Landing_Bay_P", BayMG = "Landing_Bay_M_G", Floor = "P_Floor_05_B";
+        const float MinPadSize = 40f; // area em que o pouso automatico engata (pisos do kit sao estreitos)
+
+        public static List<DockSize> PadSizes(GameObject prefab)
+        {
+            var sizes = new List<DockSize>();
+            int big = 0;
+            foreach (var (_, large) in FindPads(prefab.transform))
+                sizes.Add(!large ? DockSize.P : big++ % 2 == 0 ? DockSize.M : DockSize.G);
+            return sizes;
+        }
+
+        public static Station Build(StationDef def, GameConfig config, Reputation reputation, WorldPosition position, Material hull, Economy economy = null)
+        {
+            var go = UnityEngine.Object.Instantiate(def.prefab);
+            go.name = "Station_" + def.id;
+            // Muitos colisores: um corpo cinematico evita recalcular tudo a cada mudanca da origem flutuante.
+            var rb = go.AddComponent<Rigidbody>();
+            rb.isKinematic = true;
+            var anchor = go.AddComponent<WorldAnchor>();
+            var station = go.AddComponent<Station>();
+            foreach (var audio in go.GetComponentsInChildren<AudioSource>(true)) audio.mute = true;
+
+            var docks = new List<Dock>();
+            int big = 0;
+            foreach (var (pad, large) in FindPads(go.transform))
+            {
+                var size = !large ? DockSize.P : big++ % 2 == 0 ? DockSize.M : DockSize.G;
+                var bounds = PadBounds(pad);
+                var local = go.transform.InverseTransformPoint(new Vector3(bounds.center.x, bounds.max.y, bounds.center.z));
+                float yaw = (Quaternion.Inverse(go.transform.rotation) * pad.rotation).eulerAngles.y;
+                float padSize = Mathf.Max(Mathf.Max(bounds.size.x, bounds.size.z), MinPadSize);
+                docks.Add(PadBuilder.BuildOnSurface(go.transform, docks.Count, size, local, yaw, padSize, hull));
+            }
+            station.Initialize(def, config, docks.ToArray(), reputation, economy);
+            anchor.SetWorld(position);
+            return station;
+        }
+
+        static Bounds PadBounds(Transform pad)
+        {
+            // A area marcada fica dentro do piso: o tamanho vem do piso inteiro.
+            var source = pad.parent && pad.parent.name == Floor ? pad.parent : pad;
+            var renderers = source.GetComponentsInChildren<MeshRenderer>(true);
+            if (renderers.Length == 0) return new Bounds(pad.position, Vector3.zero);
+            var b = renderers[0].bounds;
+            foreach (var r in renderers) b.Encapsulate(r.bounds);
+            return b;
+        }
+
+        static IEnumerable<(Transform pad, bool large)> FindPads(Transform root)
+        {
+            var bays = new List<Transform>();
+            var areas = new List<(Transform, bool)>();
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name == AreaP) areas.Add((t, false));
+                else if (t.name == AreaMG) areas.Add((t, true));
+                else if (t.name == BayP || t.name == BayMG) bays.Add(t);
+            }
+            foreach (var a in areas) yield return a;
+            foreach (var bay in bays)
+            {
+                bool marked = false;
+                foreach (var t in bay.GetComponentsInChildren<Transform>(true))
+                    if (t.name == AreaP || t.name == AreaMG) { marked = true; break; }
+                if (marked) continue;
+
+                bool large = bay.name == BayMG;
+                Transform best = null;
+                float score = float.MinValue;
+                foreach (var t in bay.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t.name != Floor) continue;
+                    float s = large ? t.lossyScale.x : Vector3.Distance(Flat(t.position), Flat(root.position));
+                    if (s > score) { score = s; best = t; }
+                }
+                if (best) yield return (best, large);
+            }
+        }
+
+        static Vector3 Flat(Vector3 v) => new(v.x, 0f, v.z);
+    }
+}

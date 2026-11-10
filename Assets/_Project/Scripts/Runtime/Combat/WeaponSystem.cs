@@ -20,6 +20,11 @@ namespace PulseFactor
 
         public event Action Fired;
 
+        // Modelo 3D das armas nos encaixes (jogador; os NPCs ficam sem, por desempenho).
+        public bool ShowVisuals;
+        readonly List<GameObject> weaponModels = new();
+        readonly Dictionary<int, Transform> muzzles = new();
+
         ShipController ship;
         ShipHealth health;
         AssembledShip visual;
@@ -103,8 +108,55 @@ namespace PulseFactor
             if (fired) Fired?.Invoke();
         }
 
+        public void RefreshVisuals()
+        {
+            foreach (var m in weaponModels) if (m) Destroy(m);
+            weaponModels.Clear();
+            muzzles.Clear();
+            if (!ShowVisuals || !visual || Loadout == null || !visual.Body) return;
+            for (int i = 0; i < Loadout.slots.Length && i < visual.WeaponMounts.Count; i++)
+            {
+                var def = WeaponCatalog.Get(Loadout.slots[i].kind);
+                if (!def || !def.visualPrefab || !visual.WeaponMounts[i]) continue;
+                PlaceModel(i, def.visualPrefab, visual.WeaponMounts[i]);
+            }
+        }
+
+        // Ajusta qualquer modelo: o eixo horizontal mais comprido, do lado mais longe do pivo, e o cano.
+        void PlaceModel(int slot, GameObject prefab, Transform mount)
+        {
+            var go = ShipModelSetup.SpawnClean(prefab, visual.Body);
+            go.name = "Weapon" + slot;
+            var t = go.transform;
+            t.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            t.localScale = Vector3.one;
+            var renderers = go.GetComponentsInChildren<MeshRenderer>(true);
+            if (renderers.Length == 0) { Destroy(go); return; }
+            var b = renderers[0].bounds;
+            foreach (var r in renderers) b.Encapsulate(r.bounds);
+
+            bool alongX = b.size.x > b.size.z;
+            float near = alongX ? b.min.x : b.min.z, far = alongX ? b.max.x : b.max.z;
+            float reach = Mathf.Abs(far) >= Mathf.Abs(near) ? far : near;
+            var barrel = (alongX ? Vector3.right : Vector3.forward) * Mathf.Sign(reach);
+            float length = alongX ? b.size.x : b.size.z;
+            float target = ship.ClassDef && ship.ClassDef.dockSize != DockSize.P ? 6f : 3.2f;
+            float scale = target / Mathf.Max(length, 0.01f);
+
+            t.localScale = Vector3.one * scale;
+            t.rotation = Quaternion.LookRotation(transform.forward, mount.up) * Quaternion.Inverse(Quaternion.LookRotation(barrel, Vector3.up));
+            t.position = mount.position;
+
+            var muzzle = new GameObject("Muzzle").transform;
+            muzzle.SetParent(t, false);
+            muzzle.localPosition = alongX ? new Vector3(reach, b.center.y, b.center.z) : new Vector3(b.center.x, b.center.y, reach);
+            muzzles[slot] = muzzle;
+            weaponModels.Add(go);
+        }
+
         Vector3 Mount(int index)
         {
+            if (muzzles.TryGetValue(index, out var muzzle) && muzzle) return muzzle.position;
             if (visual && visual.WeaponMounts.Count > 0)
             {
                 var m = visual.WeaponMounts[index % visual.WeaponMounts.Count];

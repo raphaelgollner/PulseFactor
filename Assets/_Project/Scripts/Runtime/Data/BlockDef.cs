@@ -12,6 +12,8 @@ namespace PulseFactor
         public bool multiclass;
         public DockSize size = DockSize.P;   // peca M so monta em corpo M
         public int price;                    // 0 = preco padrao (ShipPricing)
+        public bool wholeShip;               // corpo = nave inteira (prefab em Prefabs/Ships); sem outras pecas
+        public int hardpoints;               // encaixes de arma da nave inteira (marcadores Hardpoint*)
         public GameObject prefab;
         [Tooltip("Somente corpos: define a classe e os atributos da nave.")]
         public ShipClassDef classDef;

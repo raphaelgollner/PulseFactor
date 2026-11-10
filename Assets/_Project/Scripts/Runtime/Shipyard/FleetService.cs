@@ -45,7 +45,11 @@ namespace PulseFactor
                 active = ShipRecord.From(ActiveBlueprint, Fleet.NewId(), Player.ShipName);
                 active.customPaint = ActiveBlueprint.paint != null;
             }
-            Fleet.Restore(active, stored);
+            // Saves antigos: naves com pecas que nao existem mais saem da frota.
+            var valid = new List<ShipRecord>();
+            if (stored != null)
+                foreach (var s in stored) if (Block(s.body)) valid.Add(s);
+            Fleet.Restore(active, valid);
         }
 
         // ---------- Compra ----------
@@ -258,6 +262,7 @@ namespace PulseFactor
                 Player.Weapons.Configure(bp.body.classDef);
                 Player.Weapons.Armed = false;
             }
+            if (Player.Visual) Player.Weapons?.RefreshVisuals();
             if (Player.Health) Player.Health.Setup(bp.body.classDef);
             Player.CameraRig.Attach(go);
             if (go.TryGetComponent<EngineTrails>(out var trails)) trails.Refresh(); // propulsores das pecas novas

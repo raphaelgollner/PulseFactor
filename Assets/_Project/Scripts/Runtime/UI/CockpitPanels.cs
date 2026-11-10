@@ -70,17 +70,18 @@ namespace PulseFactor
 
         static string KindOf(Transform mount) => mount.name.Replace("ScreenMount_", "");
 
-        static Vector2Int SizeFor(string kind) => kind switch
+        // Altura fixa por tela; a largura segue a proporcao da tela da nave (sem esticar o painel).
+        static Vector2Int SizeFor(string kind, Transform mount)
         {
-            "Center" => new Vector2Int(900, 600),
-            "Left" or "Right" => new Vector2Int(640, 480),
-            _ => new Vector2Int(512, 192),
-        };
+            int height = kind switch { "Center" => 600, "Left" or "Right" => 480, _ => 192 };
+            float aspect = mount.localScale.y > 1e-4f ? mount.localScale.x / mount.localScale.y : 1.5f;
+            return new Vector2Int(Mathf.Clamp(Mathf.RoundToInt(height * aspect), 256, 1400), height);
+        }
 
         Panel Create(Transform mount)
         {
             var kind = KindOf(mount);
-            var size = SizeFor(kind);
+            var size = SizeFor(kind, mount);
             var rt = new RenderTexture(size.x, size.y, 0) { name = mount.name };
             var settings = Instantiate(BaseSettings);
             settings.targetTexture = rt;

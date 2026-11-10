@@ -32,6 +32,7 @@ MonoBehaviour:
   range: 900
   spreadDeg: 0
   color: {r: 1, g: 0.3, b: 0.3, a: 1}
+  visualPrefab: {fileID: 1679354523459356, guid: 2c5f2fa089e4e3b4aba28619657fb1b7, type: 3}
   price: 3500
   ammoPrice: 0
   references:

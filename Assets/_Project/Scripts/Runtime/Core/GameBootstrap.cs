@@ -22,6 +22,7 @@ namespace PulseFactor
         public ShipModelDef mediumTrader;
         public List<CorporationDef> corporations = new();
         public List<WeaponDef> weapons = new();
+        public GameObject gatePrefab, thrusterFlameSmall, thrusterFlameBig;
 
         [Header("Materiais")]
         public Material planetMaterial, sunMaterial, hullMaterial, lightMaterial, asteroidMaterial;
@@ -44,6 +45,8 @@ namespace PulseFactor
             var save = SkipSave ? null : SaveSystem.Load(SaveSystem.DefaultPath);
             loaded = save;
             WeaponCatalog.Register(weapons);
+            EngineTrails.FlameSmall = thrusterFlameSmall;
+            EngineTrails.FlameBig = thrusterFlameBig;
             origin = new GameObject("FloatingOrigin").AddComponent<FloatingOrigin>();
             var cam = SetupCamera();
             new GameObject("StarField").AddComponent<StarField>().Material = starMaterial;
@@ -73,7 +76,7 @@ namespace PulseFactor
                 PlanetMaterial = planetMaterial, SunMaterial = sunMaterial, HullMaterial = hullMaterial,
                 LightMaterial = lightMaterial, AsteroidMaterial = asteroidMaterial,
                 GateMaterial = gateMaterial, PortalMaterial = portalMaterial,
-                Reputation = contracts.Reputation, Economy = contracts.Economy,
+                Reputation = contracts.Reputation, Economy = contracts.Economy, GatePrefab = gatePrefab,
                 SmallTraders = smallTraders, MediumTrader = mediumTrader, Corporations = corporations,
             };
             Player.Sectors = sectors;
@@ -356,7 +359,8 @@ namespace PulseFactor
             laser.BeamMaterial = beamMaterial;
             int slots = ShipSlots.Count(bp);
             var savedWeapons = save?.activeShip?.weapons;
-            laser.Loadout = savedWeapons != null && savedWeapons.Count > 0
+            bool sameShip = save?.activeShip != null && bp.body && save.activeShip.body == bp.body.id;
+            laser.Loadout = sameShip && savedWeapons != null && savedWeapons.Count > 0
                 ? WeaponLoadout.From(savedWeapons, slots) : WeaponLoadout.PlayerDefault(slots);
 
             // Combate: escudo/casco, armas (travadas ate o jogador liberar com U) e morte.
@@ -371,6 +375,8 @@ namespace PulseFactor
             weaponSystem.AimPoint = def => cam.transform.position + input.AimDirection * def.range;
             weaponSystem.Suppressed = () => docking.Current != DockingAutopilot.Phase.Free && docking.Current != DockingAutopilot.Phase.Authorized
                                             || warp.Drive.State != WarpState.Idle;
+            weaponSystem.ShowVisuals = true;
+            weaponSystem.RefreshVisuals();
             var combat = go.AddComponent<PlayerCombat>();
             var trails = go.AddComponent<EngineTrails>();
             trails.Suppressed = () => docking.Current != DockingAutopilot.Phase.Free && docking.Current != DockingAutopilot.Phase.Authorized

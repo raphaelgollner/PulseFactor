@@ -39,3 +39,6 @@ Referência: print de "PAD 04" do Elite Dangerous (enviado no chat).
 - Estações piratas em setores sem controle de corporação nem da Federação.
 - Smoosh: droga ilegal, comprada e vendida a preço alto em estações piratas.
 - Painel central como chat da história (a abertura da Sable já usa esse espaço; o radar volta ao terminar).
+- Remover do `PrimitiveBlockFactory` os construtores das naves antigas de blocos (hoje sem uso) e os testes de troca de peças, se a decisão de modelos inteiros ficar.
+- Mapa de rugosidade dos planetas/luas (hoje só cor e normal); usar o modelo de asteroide de `Prefabs/Asteroids`.
+- Usar `Outposts/Science_Outpost_01` no jogo (o construtor de prefab já suporta `Landing_Area_P`).

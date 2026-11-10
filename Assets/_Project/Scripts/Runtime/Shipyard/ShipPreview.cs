@@ -99,17 +99,19 @@ namespace PulseFactor
             if (!block || !block.prefab) return null;
             if (thumbs.TryGetValue(block, out var tex) && tex) return tex;
 
-            var go = Instantiate(block.prefab, pivot, false);
+            var go = block.wholeShip ? ShipModelSetup.SpawnClean(block.prefab, pivot) : Instantiate(block.prefab, pivot, false);
             go.SetActive(true);
+            if (block.wholeShip) go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             go.name = block.type.ToString(); // ApplyPaint procura por nome
             if (block.type == BlockType.Wing) go.name = "WingL";
             var holder = new GameObject("Holder");
             holder.transform.SetParent(pivot, false);
             go.transform.SetParent(holder.transform, false);
-            ShipAssembler.ApplyPaint(holder, PaintScheme.FromManufacturers(new ShipBlueprint
-            {
-                cockpit = block, body = block, tail = block, wing = block,
-            }));
+            if (!block.wholeShip)
+                ShipAssembler.ApplyPaint(holder, PaintScheme.FromManufacturers(new ShipBlueprint
+                {
+                    cockpit = block, body = block, tail = block, wing = block,
+                }));
             Prepare(holder);
 
             var savedRotation = pivot.localRotation;

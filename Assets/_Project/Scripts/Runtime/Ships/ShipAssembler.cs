@@ -33,6 +33,7 @@ namespace PulseFactor
             ship.Thrusters.Clear();
             ship.ScreenMounts.Clear();
             ship.WeaponMounts.Clear();
+            ship.CockpitGlass.Clear();
             ship.EyePoint = null;
             var rotation = ship.transform.rotation;
             var position = ship.transform.position;
@@ -45,6 +46,11 @@ namespace PulseFactor
         {
             var root = ship.gameObject;
             ship.Blueprint = bp;
+            if (bp.body.wholeShip)
+            {
+                ShipModelSetup.Build(ship, bp);
+                return;
+            }
 
             ship.Body = Spawn(bp.body, "Body", root.transform);
             ship.Cockpit = Attach(bp.cockpit, "Cockpit", root.transform, Socket(ship.Body, "Socket_Front"), false);

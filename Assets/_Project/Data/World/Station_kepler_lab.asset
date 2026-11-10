@@ -25,6 +25,7 @@ MonoBehaviour:
   corporationId: nova
   corporation: {fileID: 11400000, guid: 1204066adbcbcab448fc45b819f5467d, type: 2}
   style: 4
+  prefab: {fileID: 0}
   hasShipyard: 0
   shipyardModels: []
   dockSizes: 000000000000000001000000

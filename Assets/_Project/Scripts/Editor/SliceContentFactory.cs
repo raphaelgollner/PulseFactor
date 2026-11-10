@@ -73,6 +73,8 @@ namespace PulseFactor.EditorTools
                 dict[r.id] = r;
             }
             if (dict.Count < Goods.Length) throw new System.InvalidOperationException("Rode 'PulseFactor/Generate Primitive Blocks' antes.");
+            if (!AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_rapidfire_starter.asset"))
+                throw new System.InvalidOperationException("Naves novas ainda nao geradas: rode 'PulseFactor/Generate Primitive Blocks' antes (depois que o Unity terminar de compilar).");
             return dict;
         }
 
@@ -97,6 +99,9 @@ namespace PulseFactor.EditorTools
                 Buy("ice", 1.35f), Buy("coal", 1.3f), Buy("iron", 1.2f),
                 Buy("rations", 1.3f), Buy("medical", 1.3f), Buy("energy_cells", 1.3f), Buy("solid_fuel", 1.3f));
             PlaceApolloFacingGollner(aster);
+            FederalStation(aster, r);
+            BodyModel(aster, "aster", "Planets/earthlike01.obj", "Planets/earthlike_texture.png", "Planets/earthlike_normal.png", "Planets/earthlike01_ring.png");
+            BodyModel(aster, "aster_i", "Moons/moon1.obj", "Moons/moon1_texture.png", "Moons/moon1_normal.png", null);
             Station(aster, "kepler_lab", "nova", StationStyle.ScienceOutpost, ScienceDocks, "aster", 2.6e7, 60, r,
                 Sell("medical", 0.9f), Sell("processors", 0.95f), Sell("water", 0.95f),
                 Buy("energy_cells", 1.3f), Buy("copper", 1.3f), Buy("cobalt", 1.35f), Buy("ice", 1.25f), Buy("rations", 1.25f));
@@ -210,13 +215,14 @@ namespace PulseFactor.EditorTools
         static readonly DockSize[] MilitaryDocks = { DockSize.P, DockSize.P, DockSize.M };
 
         // Estaleiros (fase 3): naves vendidas em cada um. Outposts militares: so Assault P.
-        static readonly string[] AllShips = { "cruise", "crusader", "rapidfire", "typea", "typec", "horder", "hulker" };
-        static readonly string[] MilitaryShips = { "rapidfire", "typea" };
+        static readonly string[] AllShips = { "rapidfire_starter", "rapidfire_cargo", "type_a", "type_c", "cruise_explorer", "cruise_velocity", "cruise_combat_mk1", "cruise_combat_mk2", "hulker" };
+        static readonly string[] MilitaryShips = { "rapidfire_cargo", "type_a" };
 
         static string[] ShipyardModels(string id, StationStyle style) => id switch
         {
             "gollner" or "cinturao_central" => AllShips,
-            "centaurus_ii_yard" => new[] { "cruise", "crusader", "rapidfire", "typea" },
+            "centaurus_ii_yard" => new[] { "cruise_explorer", "cruise_velocity", "cruise_combat_mk1", "cruise_combat_mk2", "type_a" },
+            FederalStationId => AllShips,
             _ => style == StationStyle.MilitaryOutpost ? MilitaryShips : new string[0],
         };
 
@@ -267,6 +273,61 @@ namespace PulseFactor.EditorTools
                 foreach (var c in s) h = h * 31 + c;
                 return h & 0x7fffffff;
             }
+        }
+
+        const string PrefabsDir = Root + "/Prefabs";
+        const string FederalStationId = "federal_aster";
+
+        // Estacao grande montada a mao, em orbita de Aster. As docas vem das plataformas do prefab.
+        static void FederalStation(SectorDef aster, Dictionary<string, ResourceDef> r)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsDir}/Stations/Large_Station_Federation.prefab");
+            if (!prefab) { Debug.LogError("[PulseFactor] Prefab da estacao grande nao encontrado."); return; }
+            var docks = PrefabStationBuilder.PadSizes(prefab).ToArray();
+            Station(aster, FederalStationId, "federation", StationStyle.Prefab, docks, "aster", 2.3e7, 300, r,
+                Sell("rations", 0.95f), Sell("medical", 1f), Sell("energy_cells", 0.95f), Sell("solid_fuel", 1f),
+                Buy("ship_parts", 1.35f), Buy("alloys", 1.3f), Buy("processors", 1.3f), Buy("construction", 1.3f), Buy("iron", 1.25f), Buy("water", 1.25f));
+            var def = aster.stations.Find(p => p.def.id == FederalStationId).def;
+            def.prefab = prefab;
+            EditorUtility.SetDirty(def);
+            Debug.Log($"[PulseFactor] Estacao federal: {docks.Length} plataformas.");
+        }
+
+        // Modelo proprio de um corpo celeste: malha + textura de cor e normal (mapa de rugosidade fica para depois).
+        static void BodyModel(SectorDef s, string id, string meshFile, string colorFile, string normalFile, string ringFile)
+        {
+            var body = s.bodies.Find(b => b.id == id);
+            var mesh = AssetDatabase.LoadAllAssetsAtPath($"{PrefabsDir}/{meshFile}").OfType<Mesh>().FirstOrDefault();
+            var color = AssetDatabase.LoadAssetAtPath<Texture2D>($"{PrefabsDir}/{colorFile}");
+            if (body == null || !mesh || !color) { Debug.LogWarning("[PulseFactor] Modelo de corpo celeste incompleto: " + meshFile); return; }
+
+            string normalPath = $"{PrefabsDir}/{normalFile}";
+            if (AssetImporter.GetAtPath(normalPath) is TextureImporter importer && importer.textureType != TextureImporterType.NormalMap)
+            {
+                importer.textureType = TextureImporterType.NormalMap;
+                importer.SaveAndReimport();
+            }
+            var mat = Asset<Material>($"{MatDir}/M_Body_{id}.mat", () => new Material(Shader.Find("Universal Render Pipeline/Lit")));
+            mat.SetTexture("_BaseMap", color);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath));
+            mat.EnableKeyword("_NORMALMAP");
+            mat.SetFloat("_Smoothness", 0.15f);
+            EditorUtility.SetDirty(mat);
+
+            body.mesh = mesh;
+            body.material = mat;
+            body.ring = ringFile != null ? AssetDatabase.LoadAssetAtPath<Texture2D>($"{PrefabsDir}/{ringFile}") : null;
+            EditorUtility.SetDirty(s);
+        }
+
+        static T Asset<T>(string path, System.Func<T> create) where T : Object
+        {
+            var a = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (a) return a;
+            a = create();
+            AssetDatabase.CreateAsset(a, path);
+            return a;
         }
 
         static void Field(SectorDef s, string id, string parent, double dist, float angle, int count, float radius, int seed, bool pirates,
@@ -482,13 +543,17 @@ namespace PulseFactor.EditorTools
             var boot = new GameObject("GameBootstrap").AddComponent<GameBootstrap>();
             boot.galaxy = galaxy;
             boot.config = config;
-            boot.startingShip = AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_cruise.asset");
+            boot.startingShip = AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_rapidfire_starter.asset");
             boot.catalog = AssetDatabase.FindAssets("t:BlockDef", new[] { Root + "/Data/Ships/Blocks" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<BlockDef>(AssetDatabase.GUIDToAssetPath(g))).ToList();
             boot.resources = Goods.Select(k => res[k]).ToList();
+            boot.gatePrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsDir}/JumpGate/JumpGate_01.prefab");
+            const string KitFx = "Assets/_Creepy_Cat/_3D Scifi Kit Vol 3/Prefabs/Fx";
+            boot.thrusterFlameSmall = AssetDatabase.LoadAssetAtPath<GameObject>($"{KitFx}/Particle_Afterburner_Small.prefab");
+            boot.thrusterFlameBig = AssetDatabase.LoadAssetAtPath<GameObject>($"{KitFx}/Particle_Afterburner.prefab");
             boot.weapons = AssetDatabase.FindAssets("t:WeaponDef", new[] { Root + "/Data/Weapons" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<WeaponDef>(AssetDatabase.GUIDToAssetPath(g))).ToList();
-            boot.smallTraders = new[] { "typec", "horder" }
+            boot.smallTraders = new[] { "type_c", "rapidfire_cargo" }
                 .Select(id => AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_{id}.asset")).Where(m => m).ToList();
             boot.mediumTrader = AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_hulker.asset");
             boot.corporations = new[] { "nova", "magna", "atlas", "federation" }

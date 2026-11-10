@@ -41,12 +41,19 @@ namespace PulseFactor.EditorTools
             var cyber = Manufacturer("cybertech", new Color(0.15f, 0.16f, 0.18f), new Color(0.85f, 0.90f, 0.95f), new Color(0f, 0.9f, 1f));
             var hauling = Manufacturer("masterhauling", new Color(0.92f, 0.92f, 0.90f), new Color(0.12f, 0.20f, 0.35f), new Color(1f, 0.8f, 0.1f));
 
-            Model("crusader", hauling, scout, false, BuildCrusader);
-            Model("cruise", razzor, scout, true, BuildCruise);
-            Model("rapidfire", razzor, assault, false, BuildRapidFire);
-            Model("typea", cyber, assault, false, BuildTypeA);
-            Model("typec", cyber, cargo, true, BuildTypeC);
-            Model("horder", hauling, cargo, true, BuildHorder);
+            // Naves de modelo inteiro (Prefabs/Ships). Numeros para balancear aqui.
+            var std = standard; var mil = military;
+            var reinforcedHull = Hull("hull_reinforced", 200);
+            WholeShip("rapidfire_starter", "Small/Assault/RapidFire/RapidFire_Starter", razzor, ShipClass.Assault, DockSize.P, 60, 190, 32, 78, std, 90, 130, 30, 5000, 150, 6000);
+            WholeShip("rapidfire_cargo", "Small/Assault/RapidFire/RapidFire_Cargo", razzor, ShipClass.Assault, DockSize.P, 180, 165, 26, 70, std, 110, 140, 30, 5000, 150, 11000);
+            WholeShip("type_a", "Small/Assault/Type-A", cyber, ShipClass.Assault, DockSize.P, 30, 180, 30, 75, mil, 150, 200, 45, 5000, 150, 19000);
+            WholeShip("type_c", "Small/Cargo/Type-C", cyber, ShipClass.Cargo, DockSize.P, 500, 130, 15, 45, std, 120, 150, 32, 5000, 150, 15000);
+            WholeShip("cruise_explorer", "Small/Scout/Cruise/Cruise_Explorer", razzor, ShipClass.Scout, DockSize.P, 80, 235, 42, 92, std, 80, 150, 35, 8000, 150, 9000);
+            WholeShip("cruise_velocity", "Small/Scout/Cruise/Cruise_Velocity", razzor, ShipClass.Scout, DockSize.P, 50, 280, 50, 95, std, 70, 150, 35, 5000, 200, 11000);
+            WholeShip("cruise_combat_mk1", "Small/Scout/Cruise/Cruise_Combat_MK1", razzor, ShipClass.Scout, DockSize.P, 40, 215, 40, 88, std, 100, 170, 40, 5000, 150, 13000);
+            WholeShip("cruise_combat_mk2", "Small/Scout/Cruise/Cruise_Combat_MK2", razzor, ShipClass.Scout, DockSize.P, 30, 205, 38, 85, mil, 120, 180, 42, 5000, 150, 18000);
+            WholeShip("hulker", "Medium/Hulker", hauling, ShipClass.Cargo, DockSize.M, 600, 300, 40, 35, reinforcedHull, 250, 200, 40, 6000, 200, 87000);
+            RemoveOldShips();
 
             // Primeira nave M: Hulker (Master Hauling), cargueira pesada sem asas. So NPC por enquanto.
             var reinforced = Hull("hull_reinforced", 200);
@@ -55,7 +62,6 @@ namespace PulseFactor.EditorTools
             cargoM.boostCapacity = 200f;
             cargoM.scannerRange = 6000;
             EditorUtility.SetDirty(cargoM);
-            Model("hulker", hauling, cargoM, false, BuildHulker, withWings: false);
 
             Resource("iron", 10); Resource("ice", 8); Resource("coal", 12);
             Resource("copper", 25); Resource("titanium", 60); Resource("cobalt", 80);
@@ -71,6 +77,10 @@ namespace PulseFactor.EditorTools
             Weapon("beam_laser", WeaponKind.BeamLaser, beam: true, damage: 30, rate: 1, energy: 12, ammo: 0, speed: 0, range: 900, spread: 0, price: 3500, ammoPrice: 0, new Color(1f, 0.3f, 0.3f));
             Weapon("autocannon", WeaponKind.Autocannon, beam: false, damage: 30, rate: 1.5f, energy: 0, ammo: 400, speed: 900, range: 1800, spread: 0.3f, price: 2500, ammoPrice: 1, new Color(1f, 0.75f, 0.3f));
             Weapon("gatling", WeaponKind.Gatling, beam: false, damage: 5, rate: 12, energy: 0, ammo: 2400, speed: 1000, range: 1100, spread: 1.5f, price: 2000, ammoPrice: 1, new Color(1f, 0.9f, 0.5f));
+            WeaponModel("pulse_laser", "LaserPulse_Weapon.prefab");
+            WeaponModel("beam_laser", "LaserPulse_Weapon.prefab");
+            WeaponModel("autocannon", "PlasmaCanon_Weapon.FBX");
+            WeaponModel("gatling", "Gatling_Weapon.prefab");
             // Produtos de comercio entre estacoes (fase 2E).
             Resource("medical", 45); Resource("construction", 30); Resource("ship_parts", 90);
             Resource("scrap", 6); Resource("rations", 20); Resource("processors", 120);
@@ -564,6 +574,69 @@ namespace PulseFactor.EditorTools
             m.id = id; m.primary = primary; m.secondary = secondary; m.accent = accent;
             EditorUtility.SetDirty(m);
             return m;
+        }
+
+        const string ShipPrefabs = "Assets/_Project/Prefabs/Ships";
+
+        // Nave inteira: classe propria (para balancear uma a uma), bloco de corpo e modelo.
+        static void WholeShip(string id, string prefabPath, ManufacturerDef maker, ShipClass shipClass, DockSize size, int cargo, float maxSpeed,
+            float accel, float turn, HullTypeDef hull, float shield, float energy, float recharge, double scanner, float boost, int price)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{ShipPrefabs}/{prefabPath}.prefab");
+            if (!prefab) { Debug.LogError("[PulseFactor] Prefab de nave nao encontrado: " + prefabPath); return; }
+            int hardpoints = ShipModelSetup.CountHardpoints(prefab);
+
+            var c = Class(shipClass, accel, maxSpeed, turn, cargo, hardpoints, hull, id);
+            c.dockSize = size;
+            c.scannerRange = scanner;
+            c.boostCapacity = boost;
+            Combat(c, shield, shipClass == ShipClass.Assault ? 14 : 10, energy, recharge);
+
+            var def = Asset<BlockDef>($"{BlocksData}/Block_{id}_body.asset");
+            def.id = id + "_body";
+            def.type = BlockType.Body;
+            def.manufacturer = maker;
+            def.originClass = shipClass;
+            def.multiclass = false;
+            def.size = size;
+            def.prefab = prefab;
+            def.classDef = c;
+            def.wholeShip = true;
+            def.hardpoints = hardpoints;
+            def.price = price;
+            EditorUtility.SetDirty(def);
+
+            var model = Asset<ShipModelDef>($"{ShipsData}/Model_{id}.asset");
+            model.id = id;
+            model.body = def;
+            model.cockpit = model.tail = model.wing = null;
+            EditorUtility.SetDirty(model);
+        }
+
+        // Tira do jogo as naves antigas de blocos (assets gerados; os prefabs novos nao sao tocados).
+        static void RemoveOldShips()
+        {
+            foreach (var guid in AssetDatabase.FindAssets("t:BlockDef", new[] { BlocksData }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!AssetDatabase.LoadAssetAtPath<BlockDef>(path).wholeShip) AssetDatabase.DeleteAsset(path);
+            }
+            foreach (var guid in AssetDatabase.FindAssets("t:ShipModelDef", new[] { ShipsData }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var model = AssetDatabase.LoadAssetAtPath<ShipModelDef>(path);
+                if (!model.body || !model.body.wholeShip) AssetDatabase.DeleteAsset(path);
+            }
+            AssetDatabase.DeleteAsset(PrefabRoot);
+        }
+
+        static void WeaponModel(string id, string file)
+        {
+            var w = AssetDatabase.LoadAssetAtPath<WeaponDef>($"{WeaponsData}/Weapon_{id}.asset");
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Hardpoints/" + file);
+            if (!w || !model) { Debug.LogWarning("[PulseFactor] Modelo de arma nao encontrado: " + file); return; }
+            w.visualPrefab = model;
+            EditorUtility.SetDirty(w);
         }
 
         static void Combat(ShipClassDef c, float shield, float regen, float energy, float recharge)

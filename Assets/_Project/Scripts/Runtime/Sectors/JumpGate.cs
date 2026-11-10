@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace PulseFactor
@@ -27,6 +28,10 @@ namespace PulseFactor
         public GatePlacement Placement { get; private set; }
         public SectorManager Manager;
 
+        // Modelo do kit (JumpGate_01): raio de ~280 m na escala 1.
+        public const float ModelScale = 4f;
+
+        float opening = InnerRadius; // raio de abertura real (o modelo novo mede o proprio centro)
         WorldAnchor anchor;
         Vector3 prevLocal;
         bool hasPrev;
@@ -39,11 +44,16 @@ namespace PulseFactor
         void OnEnable() => TargetRegistry.Register(this);
         void OnDisable() => TargetRegistry.Unregister(this);
 
-        public void Initialize(GatePlacement placement, SectorManager manager, Material ringMaterial, Material portalMaterial)
+        public void Initialize(GatePlacement placement, SectorManager manager, Material ringMaterial, Material portalMaterial, GameObject prefab = null)
         {
             Placement = placement;
             Manager = manager;
             name = "Gate_" + placement.id;
+            if (prefab)
+            {
+                BuildFromPrefab(prefab);
+                return;
+            }
 
             var frame = PadBuilder.Tint(ringMaterial, new Color(0.32f, 0.34f, 0.38f));
             var dark = PadBuilder.Tint(ringMaterial, new Color(0.18f, 0.19f, 0.22f));
@@ -104,6 +114,44 @@ namespace PulseFactor
             veil.AddComponent<Spin>().degreesPerSecond = 6f;
         }
 
+        // Portal novo: a estrutura mantem os colisores; o centro (Stargate_Warp) fica livre pelos dois lados,
+        // gira nos dois sentidos e ganha uma copia espelhada para aparecer de qualquer lado.
+        void BuildFromPrefab(GameObject prefab)
+        {
+            var model = Instantiate(prefab, transform, false);
+            model.name = "Model";
+            model.transform.localScale = Vector3.one * ModelScale;
+            foreach (var audio in model.GetComponentsInChildren<AudioSource>(true)) audio.mute = true;
+
+            var warps = new List<Transform>();
+            foreach (var t in model.GetComponentsInChildren<Transform>(true))
+                if (t.name == "P_Stargate_Warp_01") warps.Add(t);
+
+            float radius = 0f;
+            for (int i = 0; i < warps.Count; i++)
+            {
+                var w = warps[i];
+                foreach (var c in w.GetComponentsInChildren<Collider>(true)) DestroyImmediate(c);
+                foreach (var s in w.GetComponentsInChildren<MonoBehaviour>(true)) if (s) DestroyImmediate(s);
+                foreach (var f in w.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (!f.sharedMesh) continue;
+                    var e = f.sharedMesh.bounds.extents;
+                    var s = f.transform.lossyScale;
+                    radius = Mathf.Max(radius, Mathf.Max(e.x * s.x, e.y * s.y)); // anel no plano XY
+                }
+                w.gameObject.AddComponent<Spin>().degreesPerSecond = i % 2 == 0 ? 8f : -5f;
+
+                var mirror = Instantiate(w.gameObject, w.parent, false);
+                mirror.name = w.name + "_Mirror";
+                mirror.transform.localRotation = w.localRotation * Quaternion.Euler(0f, 180f, 0f);
+                mirror.GetComponent<Spin>().degreesPerSecond = i % 2 == 0 ? -8f : 5f;
+            }
+            if (radius > 1f) opening = radius;
+            else opening = 200f * ModelScale;
+            PadBuilder.AddLight(transform, Vector3.zero, new Color(0.6f, 0.85f, 1f), opening * 3f, 3f);
+        }
+
         static Transform Part(Transform parent, PrimitiveType type, string name, Vector3 pos, Vector3 scale, Quaternion rot, Material m)
         {
             var go = GameObject.CreatePrimitive(type);
@@ -158,7 +206,7 @@ namespace PulseFactor
         {
             if (!Manager || !Manager.Player || Placement == null || !Placement.target) return;
             var local = transform.InverseTransformPoint(Manager.Player.position);
-            if (hasPrev && GateTransit.Crossed(prevLocal, local, InnerRadius))
+            if (hasPrev && GateTransit.Crossed(prevLocal, local, opening))
             {
                 hasPrev = false;
                 Manager.Jump(Placement.target, Placement.targetGateId);

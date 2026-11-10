@@ -18,6 +18,9 @@ namespace PulseFactor
             public float orbitAngleDeg;
             public Color color = Color.gray;
             public bool isStar;
+            public Mesh mesh;              // modelo proprio (senao, esfera com a cor)
+            public Material material;
+            public Texture2D ring;         // faixa radial do anel (opcional)
         }
 
         public List<Body> bodies = new();

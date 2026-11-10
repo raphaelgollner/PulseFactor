@@ -34,6 +34,9 @@ MonoBehaviour:
     orbitAngleDeg: 0
     color: {r: 0.88, g: 0.76, b: 0.55, a: 1}
     isStar: 0
+    mesh: {fileID: 0}
+    material: {fileID: 0}
+    ring: {fileID: 0}
   - id: centaurus_i
     parentId: centaurus
     radius: 1000000
@@ -41,6 +44,9 @@ MonoBehaviour:
     orbitAngleDeg: 0
     color: {r: 0.7, g: 0.68, b: 0.6, a: 1}
     isStar: 0
+    mesh: {fileID: 0}
+    material: {fileID: 0}
+    ring: {fileID: 0}
   - id: centaurus_ii
     parentId: centaurus
     radius: 2000000
@@ -48,6 +54,9 @@ MonoBehaviour:
     orbitAngleDeg: 80
     color: {r: 0.5, g: 0.55, b: 0.6, a: 1}
     isStar: 0
+    mesh: {fileID: 0}
+    material: {fileID: 0}
+    ring: {fileID: 0}
   - id: centaurus_iii
     parentId: centaurus
     radius: 1500000
@@ -55,6 +64,9 @@ MonoBehaviour:
     orbitAngleDeg: 170
     color: {r: 0.65, g: 0.55, b: 0.5, a: 1}
     isStar: 0
+    mesh: {fileID: 0}
+    material: {fileID: 0}
+    ring: {fileID: 0}
   - id: centaurus_iv
     parentId: centaurus
     radius: 2500000
@@ -62,6 +74,9 @@ MonoBehaviour:
     orbitAngleDeg: 260
     color: {r: 0.8, g: 0.82, b: 0.85, a: 1}
     isStar: 0
+    mesh: {fileID: 0}
+    material: {fileID: 0}
+    ring: {fileID: 0}
   stations:
   - def: {fileID: 11400000, guid: 268b71db1f45f3d49b195ac7b6a034de, type: 2}
     at:

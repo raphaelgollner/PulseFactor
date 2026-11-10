@@ -18,6 +18,8 @@ MonoBehaviour:
   originClass: 1
   multiclass: 0
   size: 1
-  price: 60000
-  prefab: {fileID: 7403400910187237573, guid: 7a3cd9c3a19e62d46bf8664945701535, type: 3}
-  classDef: {fileID: 11400000, guid: a43f82209f31c9845b755e2bb4f60917, type: 2}
+  price: 87000
+  wholeShip: 1
+  hardpoints: 0
+  prefab: {fileID: 3198018136977382735, guid: ae0e70631a07b134b8511026921e1315, type: 3}
+  classDef: {fileID: 11400000, guid: 3e3ff56084450d44db868230b5676c3e, type: 2}

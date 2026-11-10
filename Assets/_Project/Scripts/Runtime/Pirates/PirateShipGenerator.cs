@@ -22,9 +22,11 @@ namespace PulseFactor
 
         public ShipBlueprint Generate(System.Random rng)
         {
+            var body = Pick(bodies, "Assault body", rng);
+            if (body.wholeShip) return new ShipBlueprint { body = body, paint = PiratePalette.Generate(rng) };
             return new ShipBlueprint
             {
-                body = Pick(bodies, "Assault body", rng),
+                body = body,
                 cockpit = Pick(parts[BlockType.Cockpit], "cockpit", rng),
                 tail = Pick(parts[BlockType.Tail], "tail", rng),
                 wing = Pick(parts[BlockType.Wing], "wing", rng),

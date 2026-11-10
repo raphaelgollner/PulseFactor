@@ -237,7 +237,10 @@ namespace PulseFactor
 
         void UpdateReticle()
         {
-            Place(centerDot, ToPanel(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f)));
+            // Ponto central = para onde o nariz aponta (a camera do cockpit pode estar inclinada).
+            var view = Camera.main;
+            var nose = view && Player.Ship ? view.WorldToScreenPoint(view.transform.position + Player.Ship.transform.forward * 1000f) : Vector3.zero;
+            Place(centerDot, ToPanel(nose.z > 0f ? (Vector2)nose : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f)));
             var r = Player.Input ? Player.Input.ReticleScreenPosition : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
             Place(reticle, ToPanel(r));
             Place(weaponRing, ToPanel(r));

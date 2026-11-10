@@ -19,6 +19,10 @@ namespace PulseFactor
         ShipController ship;
         AssembledShip visual;
         readonly List<(TrailRenderer trail, float width)> trails = new();
+        readonly List<ParticleSystem> flames = new();
+
+        // Efeito de propulsor do kit (Particle_Afterburner); sem o kit, ficam so os rastros.
+        public static GameObject FlameSmall, FlameBig;
 
         void Awake()
         {
@@ -35,6 +39,8 @@ namespace PulseFactor
         {
             foreach (var (t, _) in trails) if (t) Destroy(t.gameObject);
             trails.Clear();
+            foreach (var f in flames) if (f) Destroy(f.gameObject);
+            flames.Clear();
             if (!visual) return;
             foreach (var thruster in visual.Thrusters)
             {
@@ -54,6 +60,23 @@ namespace PulseFactor
                 t.emitting = false;
                 float width = Mathf.Max(0.3f, Mathf.Abs(thruster.lossyScale.x) * 0.9f);
                 trails.Add((t, width));
+
+                var flame = ship && ship.ClassDef && ship.ClassDef.dockSize != DockSize.P ? FlameBig : FlameSmall;
+                if (flame)
+                {
+                    var fx = Instantiate(flame, thruster, false);
+                    fx.transform.localPosition = Vector3.zero;
+                    fx.transform.localRotation = Quaternion.identity;
+                    foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>(true))
+                    {
+                        // O material do kit mostrava o quadrado de cada particula, enorme: disco suave e bem menor.
+                        var main = ps.main;
+                        main.startSizeMultiplier *= FlameSizeScale;
+                        main.startColor = new Color(0.35f, 0.7f, 1f, 0.55f);
+                        if (ps.TryGetComponent<ParticleSystemRenderer>(out var pr) && FlameMaterial()) pr.sharedMaterial = FlameMaterial();
+                        flames.Add(ps);
+                    }
+                }
             }
         }
 
@@ -66,6 +89,12 @@ namespace PulseFactor
             float max = ship.Flight.EffectiveMaxSpeed(ship.Cargo != null ? ship.Cargo.LoadFraction : 0f);
             float k = Mathf.Clamp01(forward / Mathf.Max(1f, max));
             bool emit = !off && forward > 6f;
+            foreach (var flame in flames)
+            {
+                if (!flame) continue;
+                var emission = flame.emission;
+                emission.enabled = emit;
+            }
             foreach (var (t, width) in trails)
             {
                 if (!t) continue;
@@ -74,6 +103,17 @@ namespace PulseFactor
                 t.time = Mathf.Lerp(0.1f, 0.55f, k) * (boost ? 1.7f : 1f);
                 t.widthMultiplier = width * (boost ? 1.35f : 1f);
             }
+        }
+
+        const float FlameSizeScale = 0.25f;
+        static Material flameMaterial;
+
+        static Material FlameMaterial()
+        {
+            if (flameMaterial) return flameMaterial;
+            var shader = Resources.Load<Shader>("EngineGlow");
+            if (shader) flameMaterial = new Material(shader);
+            return flameMaterial;
         }
 
         static Gradient Gradient()

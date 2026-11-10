@@ -19,7 +19,7 @@ namespace PulseFactor
         public float ratePerHour;
     }
 
-    public enum StationStyle { Ring, Outpost, Industrial, IndustrialOutpost, ScienceOutpost, MilitaryOutpost }
+    public enum StationStyle { Ring, Outpost, Industrial, IndustrialOutpost, ScienceOutpost, MilitaryOutpost, Prefab }
 
     [CreateAssetMenu(menuName = "PulseFactor/Station")]
     public class StationDef : ScriptableObject
@@ -29,6 +29,7 @@ namespace PulseFactor
         public string corporationId;
         public CorporationDef corporation;
         public StationStyle style = StationStyle.Ring;
+        public GameObject prefab;              // StationStyle.Prefab: estacao montada a mao
         public bool hasShipyard;
         public List<ShipModelDef> shipyardModels = new(); // naves vendidas no estaleiro (e as pecas delas)
         public DockSize[] dockSizes = { DockSize.P, DockSize.P, DockSize.P, DockSize.P, DockSize.M, DockSize.M, DockSize.G };

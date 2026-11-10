@@ -15,7 +15,7 @@ namespace PulseFactor
             _ => 0,
         };
 
-        public static int MountsOf(BlockDef b) => b ? MountsOf(b.type, b.originClass, b.size) : 0;
+        public static int MountsOf(BlockDef b) => !b ? 0 : b.wholeShip ? b.hardpoints : MountsOf(b.type, b.originClass, b.size);
 
         // Total da nave: a asa conta em dobro (esquerda e direita).
         public static int Count(ShipBlueprint bp) => bp == null ? 0

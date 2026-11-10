@@ -53,3 +53,7 @@ desktop.ini
 /[Aa]ssets/_Recovery/
 /[Aa]ssets/_Recovery.meta
 .superpowers/
+
+# Kit pago da Asset Store (licenca nao permite redistribuir; importar pelo Package Manager)
+/[Aa]ssets/_Creepy_Cat/
+/[Aa]ssets/_Creepy_Cat.meta

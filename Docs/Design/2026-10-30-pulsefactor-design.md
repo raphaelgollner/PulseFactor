@@ -512,3 +512,9 @@ Dividida em 3 entregas jogáveis: **4A** combate e piratas · **4B** lei, filia�
 - O radar (painel central) apaga e aparece "MENSAGEM RECEBIDA" em verde; depois a conversa da Sable, uma linha a cada ~5,7 s (75% mais rápido que os 10 s iniciais), subindo como o feed; +5,7 s no fim. Entram 1.000 cr (a Sable pagando o empréstimo), o radar volta e abre a tela de CONTROLES; ao fechar (COMEÇAR), o jogador recebe o controle.
 - Menu do Esc: CONTROLES com os comandos do mapa e a página COMO JOGAR (ir aos lugares, bloqueio de massa, docagem, comércio, mineração, combate, naves).
 - Ao abrir o jogo, o menu principal mostra o aviso de pré-alpha com o botão "BELEZA, ZÉ".
+
+## 19. Naves de modelo inteiro e conteúdo do kit (decisão do autor, 2026-11-02)
+- O kit não separa cabine, corpo e cauda, então **as naves passam a ser modelos inteiros** (`Prefabs/Ships`). Saem as naves antigas de blocos e a troca de peças; ficam cor, armas e nome. Mudar de modelo é comprar outra nave.
+- Marcadores nos prefabs: `Hardpoint*` (encaixes de arma; a quantidade vem deles), `Thruster*` (propulsores), telas `Painel_*`/`Screen` e `EyePoint` opcional. **[decisões do Claude]** O modelo entra girado 180° (o kit usa o nariz em -Z). Sem `Thruster`, usa a traseira dos reatores. Sem `EyePoint`, o olho fica acima da cadeira mais próxima do painel central. Hulker com 4 telas: sem o painel de sistema.
+- **[decisões do Claude]** Nave inicial: Rapid Fire Starter. Atributos por modelo na tabela do `PrimitiveBlockFactory` (para balancear). Cor: multiplica a textura do casco. Modelos 3D de arma só na nave do jogador, por desempenho.
+- Aster e Aster I usam os modelos novos (planeta com anel). Estação Federal de Aster (Federação) em órbita de Aster: 16 plataformas P e 4 M/G (metade M, metade G); plataformas sem `Landing_Area` são derivadas do piso. Portais usam `JumpGate_01` com o centro girando e copiado nos dois lados.

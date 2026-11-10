@@ -58,5 +58,40 @@ namespace PulseFactor.Tests
             var eye = ship.GetComponent<AssembledShip>().EyePoint;
             Assert.Less(Vector3.Distance(eye.position, rig.transform.position), 0.01f);
         }
+
+        [UnityTest]
+        public IEnumerator Cockpit_mode_hides_glass_of_the_attached_ship_only()
+        {
+            var assembled = ship.GetComponent<AssembledShip>();
+            var glass = GameObject.CreatePrimitive(PrimitiveType.Quad).GetComponent<Renderer>();
+            glass.transform.SetParent(ship.transform, false);
+            assembled.AddGlass(glass);
+
+            var other = ShipAssembler.Build(PlayModeFixtures.Blueprint(ShipClass.Scout), null).GetComponent<AssembledShip>();
+            var otherGlass = GameObject.CreatePrimitive(PrimitiveType.Quad).GetComponent<Renderer>();
+            otherGlass.transform.SetParent(other.transform, false);
+            other.AddGlass(otherGlass);
+
+            rig.SetMode(CameraRig.Mode.Cockpit);
+            yield return null;
+            Assert.IsFalse(glass.enabled);
+            Assert.IsTrue(otherGlass.enabled);
+
+            // Remontada no estaleiro com a camera no cockpit: o vidro novo ja nasce escondido.
+            var rebuilt = GameObject.CreatePrimitive(PrimitiveType.Quad).GetComponent<Renderer>();
+            rebuilt.transform.SetParent(ship.transform, false);
+            assembled.AddGlass(rebuilt);
+            Assert.IsFalse(rebuilt.enabled);
+
+            // Trocou de nave: a anterior volta a mostrar o vidro.
+            rig.Attach(other.gameObject);
+            Assert.IsTrue(glass.enabled);
+            Assert.IsFalse(otherGlass.enabled);
+
+            rig.SetMode(CameraRig.Mode.ThirdPerson);
+            yield return null;
+            Assert.IsTrue(otherGlass.enabled);
+            Object.Destroy(other.gameObject);
+        }
     }
 }

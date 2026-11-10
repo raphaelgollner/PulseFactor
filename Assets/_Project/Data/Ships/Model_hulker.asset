@@ -22,9 +22,9 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  cockpit: {fileID: 11400000, guid: ff4f062d2152350499022cfec789435e, type: 2}
+  cockpit: {fileID: 0}
   body: {fileID: 11400000, guid: bacda63a800073a44912f58ec42f7418, type: 2}
-  tail: {fileID: 11400000, guid: c30f987786444664f8b1c08409121634, type: 2}
+  tail: {fileID: 0}
   wing: {fileID: 0}
   references:
     version: 2

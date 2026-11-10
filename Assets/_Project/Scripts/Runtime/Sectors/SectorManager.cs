@@ -14,6 +14,7 @@ namespace PulseFactor
         public Camera Camera;
         public Reputation Reputation;
         public Economy Economy;
+        public GameObject GatePrefab;
         public List<ShipModelDef> SmallTraders = new();
         public ShipModelDef MediumTrader;
         public List<CorporationDef> Corporations = new();
@@ -50,6 +51,7 @@ namespace PulseFactor
                 var pos = SectorDef.Resolve(s.at, bodies);
                 var station = s.def.style switch
                 {
+                    StationStyle.Prefab => PrefabStationBuilder.Build(s.def, Context.Config, Context.Reputation, pos, Context.HullMaterial, Context.Economy),
                     StationStyle.Outpost => OutpostBuilder.Build(s.def, Context.Config, Context.Reputation, pos, Context.HullMaterial, Context.AsteroidMaterial, Context.Economy),
                     StationStyle.Industrial => IndustrialStationBuilder.Build(s.def, Context.Config, Context.Reputation, pos, Context.HullMaterial, Context.Economy),
                     StationStyle.IndustrialOutpost or StationStyle.ScienceOutpost or StationStyle.MilitaryOutpost =>
@@ -160,7 +162,8 @@ namespace PulseFactor
             body.Configure(b.id, b.radius, new WorldPosition(pos), b.isStar);
             var proxy = go.AddComponent<ScaledProxy>();
             proxy.Camera = Context.Camera;
-            if (Context.PlanetMaterial)
+            if (b.mesh && b.material) proxy.SetModel(b.mesh, b.material, b.ring);
+            else if (Context.PlanetMaterial)
             {
                 var m = new Material(Context.PlanetMaterial) { color = b.color };
                 m.SetColor("_BaseColor", b.color);
@@ -192,7 +195,7 @@ namespace PulseFactor
             var toPlanet = planetPos - pos.value;
             if (math.lengthsq(toPlanet) > 1) go.transform.rotation = Quaternion.LookRotation((float3)math.normalize(toPlanet), Vector3.up);
             go.GetComponent<WorldAnchor>().SetWorld(pos);
-            gate.Initialize(g, this, Context.GateMaterial, Context.PortalMaterial);
+            gate.Initialize(g, this, Context.GateMaterial, Context.PortalMaterial, Context.GatePrefab);
             Gates.Add(gate);
         }
     }

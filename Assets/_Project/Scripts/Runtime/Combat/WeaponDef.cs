@@ -22,6 +22,9 @@ namespace PulseFactor
         public float spreadDeg;           // dispersao (gatling)
         public Color color = new(1f, 0.6f, 0.2f);
 
+        [Header("Visual")]
+        public GameObject visualPrefab;   // modelo 3D montado no encaixe
+
         [Header("Loja")]
         public int price = 3000;
         public int ammoPrice = 2;         // por unidade
