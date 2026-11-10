@@ -23,8 +23,12 @@ namespace PulseFactor
             Object.Destroy(go.GetComponent<Collider>());
             go.name = "Projectile";
             go.transform.SetPositionAndRotation(position, Quaternion.LookRotation(velocity));
-            go.transform.localScale = new Vector3(0.35f, 0.35f, 6f) * size;
-            go.GetComponent<Renderer>().sharedMaterial = Material(color);
+            // Com o shader de brilho a borda e macia, entao o cubo e mais largo do que o tiro parece.
+            go.transform.localScale = (BoltShader() ? new Vector3(1.1f, 1.1f, 11f) : new Vector3(0.35f, 0.35f, 6f)) * size;
+            var renderer = go.GetComponent<Renderer>();
+            renderer.sharedMaterial = Material(color);
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
             var p = go.AddComponent<Projectile>();
             p.velocity = velocity;
             p.life = lifetime;
@@ -32,9 +36,27 @@ namespace PulseFactor
             p.owner = owner;
         }
 
+        static Shader boltShader;
+        static bool boltLooked;
+
+        public static Shader BoltShader()
+        {
+            if (!boltLooked) { boltLooked = true; boltShader = Resources.Load<Shader>("Bolt"); }
+            return boltShader;
+        }
+
+        // Material aditivo de brilho na cor dada (tiros e claroes); sem o shader, o emissivo simples.
+        public static Material Glow(Color c, float intensity)
+        {
+            if (!BoltShader()) return PadBuilder.Emissive(c, intensity);
+            var m = new Material(boltShader);
+            m.SetColor("_Color", new Color(c.r, c.g, c.b, 1f) * intensity);
+            return m;
+        }
+
         static Material Material(Color c)
         {
-            if (!materials.TryGetValue(c, out var m) || !m) materials[c] = m = PadBuilder.Emissive(c, 3f);
+            if (!materials.TryGetValue(c, out var m) || !m) materials[c] = m = Glow(c, 2.2f);
             return m;
         }
 
@@ -86,34 +108,88 @@ namespace PulseFactor
         }
     }
 
-    // Clarao curto no ponto de impacto / explosao (esfera que cresce e some).
+    // Clarao curto no ponto de impacto / explosao: disco de brilho que cresce e apaga; explosoes grandes
+    // ganham onda de choque e uma luz que ilumina o que esta em volta.
     public class Impact : MonoBehaviour
     {
-        static Material flash;
+        const float BigSize = 20f;
+        static readonly int FadeId = Shader.PropertyToID("_Fade"), RadiusId = Shader.PropertyToID("_Radius");
+        static readonly Dictionary<Color, Material> flashes = new();
+        static Shader ringShader;
+        static bool ringLooked;
+
         float t, duration, size;
+        Renderer body, ring;
+        Light glow;
+        float glowIntensity;
+        MaterialPropertyBlock block;
+
+        static Material Flash(Color c)
+        {
+            if (!flashes.TryGetValue(c, out var m) || !m) flashes[c] = m = Projectile.Glow(c, 3f);
+            return m;
+        }
 
         public static void Spawn(Vector3 position, Vector3 normal, float size, float duration = 0.25f, Color? color = null)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            // Quad virado para a camera: o brilho do shader e calculado pelo UV (numa esfera nao funcionaria).
+            var go = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Object.Destroy(go.GetComponent<Collider>());
             go.name = "Impact";
             go.transform.position = position;
-            if (color.HasValue) go.GetComponent<Renderer>().material = PadBuilder.Emissive(color.Value, 3f);
-            else go.GetComponent<Renderer>().sharedMaterial = flash ? flash : flash = PadBuilder.Emissive(new Color(1f, 0.7f, 0.35f), 3f);
+            go.AddComponent<Billboard>();
+            var tint = color ?? new Color(1f, 0.7f, 0.35f);
             var i = go.AddComponent<Impact>();
+            i.body = go.GetComponent<Renderer>();
+            i.body.sharedMaterial = Flash(tint);
+            i.body.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             i.size = size;
             i.duration = duration;
-            go.transform.localScale = Vector3.one * size * 0.3f;
+            i.block = new MaterialPropertyBlock();
+            go.transform.localScale = Vector3.one * size * 0.6f;
+            if (size >= BigSize) i.AddBlast(tint);
             // Explosoes maiores acompanham a origem flutuante.
             go.AddComponent<WorldAnchor>(); // registra a posicao atual no mundo ao ser ativado
+        }
+
+        void AddBlast(Color tint)
+        {
+            if (!ringLooked) { ringLooked = true; ringShader = Resources.Load<Shader>("Shockwave"); }
+            if (ringShader)
+            {
+                var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                Destroy(quad.GetComponent<Collider>());
+                quad.name = "Shockwave";
+                quad.transform.SetParent(transform, false);
+                quad.transform.localScale = Vector3.one * 5f; // em vezes o clarao (ja virado para a camera pelo pai)
+                ring = quad.GetComponent<Renderer>();
+                ring.sharedMaterial = new Material(ringShader);
+                ring.sharedMaterial.SetColor("_Color", Color.Lerp(tint, Color.white, 0.4f) * 2f);
+                ring.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            glow = gameObject.AddComponent<Light>();
+            glow.type = LightType.Point;
+            glow.color = tint;
+            glow.range = size * 8f;
+            glow.intensity = glowIntensity = 60f;
+            glow.shadows = LightShadows.None;
         }
 
         void Update()
         {
             t += Time.deltaTime;
-            float k = t / duration;
-            transform.localScale = Vector3.one * size * Mathf.Lerp(0.3f, 1f, k);
-            if (k >= 1f) Destroy(gameObject);
+            float k = Mathf.Clamp01(t / duration);
+            float fade = (1f - k) * (1f - k);
+            transform.localScale = Vector3.one * size * 2f * Mathf.Lerp(0.3f, 1f, Mathf.Sqrt(k)); // disco: diametro
+            block.SetFloat(FadeId, fade);
+            body.SetPropertyBlock(block);
+            if (ring)
+            {
+                block.SetFloat(RadiusId, Mathf.Lerp(0.1f, 0.95f, Mathf.Sqrt(k)));
+                ring.SetPropertyBlock(block);
+            }
+            if (glow) glow.intensity = glowIntensity * fade;
+            if (t >= duration) Destroy(gameObject);
         }
     }
 }
