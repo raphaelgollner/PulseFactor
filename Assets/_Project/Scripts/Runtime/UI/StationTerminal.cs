@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace PulseFactor
 {
-    // Terminal da estacao (primeira pessoa): mercado, contratos, servicos, estaleiro, armazenamento e decolagem.
+    // Terminal da estacao (painel a esquerda, nave pousada em cena a direita): mercado, contratos, servicos, estaleiro, armazenamento e decolagem.
     [RequireComponent(typeof(UIDocument))]
     public class StationTerminal : MonoBehaviour
     {
@@ -31,6 +31,7 @@ namespace PulseFactor
             root.Clear();
             var sheet = UnityEngine.Resources.Load<StyleSheet>("PulseUI");
             if (sheet) root.styleSheets.Add(sheet);
+            UiSounds.Attach(root);
 
             welcome = new VisualElement();
             welcome.AddToClassList("welcome");
@@ -112,6 +113,7 @@ namespace PulseFactor
             root.style.display = DisplayStyle.Flex;
             welcome.style.display = DisplayStyle.None;
             window.style.display = DisplayStyle.Flex;
+            Sfx.Ui("ui_open");
             tab = Tab.Market;
             Refresh();
         }
@@ -165,6 +167,8 @@ namespace PulseFactor
             cargoLabel.text = Loc.T("hud.cargo", ship.Cargo.Used, ship.Cargo.Capacity);
             cargoFill.style.width = Length.Percent(ship.Cargo.LoadFraction * 100f);
 
+            // Estaleiro e armazenamento usam a tela toda; as outras abas deixam a nave a vista.
+            window.EnableInClassList("terminal-wide", tab == Tab.Shipyard || tab == Tab.Storage);
             content.Clear();
             fixedContent.Clear();
             bool fixedTab = tab == Tab.Shipyard;

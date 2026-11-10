@@ -15,6 +15,8 @@ namespace PulseFactor
         public static string T(string key, params object[] args)
         {
             Hook();
+            if (LocExtra.TryGet(key, English, out var extra))
+                return args != null && args.Length > 0 ? string.Format(extra, args) : extra;
             try
             {
                 var s = LocalizationSettings.StringDatabase.GetLocalizedString(Table, key, args);
@@ -32,6 +34,15 @@ namespace PulseFactor
 
         public static string CurrentLanguage =>
             LocalizationSettings.SelectedLocale ? LocalizationSettings.SelectedLocale.Identifier.Code : "pt-BR";
+
+        static bool English
+        {
+            get
+            {
+                try { return CurrentLanguage.StartsWith("en"); }
+                catch (Exception) { return false; } // localizacao ainda nao inicializada
+            }
+        }
 
         static void Hook()
         {

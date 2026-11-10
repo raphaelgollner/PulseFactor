@@ -1,47 +1,74 @@
-/* PulseFactor HUD: cores frias com acentos quentes, sem esconder o espaco. */
+/* PulseFactor: paineis escuros translucidos, texto claro, ciano para informacao e laranja para acao/selecao.
+   Tudo em caixa alta com letras espacadas nos titulos; nada cobre o espaco sem necessidade. */
 
 .hud-root {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0;
     -unity-font-style: bold;
-    color: rgb(200, 235, 245);
+    color: rgb(226, 238, 245);
 }
+.hud-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 
-.label { font-size: 15px; color: rgb(200, 235, 245); -unity-text-outline-width: 0.5px; -unity-text-outline-color: rgba(0, 0, 0, 0.6); }
-.label-small { font-size: 12px; color: rgb(150, 190, 205); }
-.label-big { font-size: 26px; color: rgb(230, 250, 255); }
-.label-warn { color: rgb(255, 170, 60); }
-.label-bad { color: rgb(255, 90, 80); }
+.label { font-size: 15px; color: rgb(226, 238, 245); -unity-text-outline-width: 0.5px; -unity-text-outline-color: rgba(0, 0, 0, 0.6); }
+.label-small { font-size: 12px; color: rgb(140, 172, 188); letter-spacing: 1px; }
+.label-big { font-size: 26px; color: rgb(240, 250, 255); letter-spacing: 2px; }
+.label-warn { color: rgb(255, 158, 44); }
+.label-bad { color: rgb(255, 85, 70); }
 
-/* Barras de escudo / casco / combustivel */
-.bars { position: absolute; left: 28px; top: 24px; width: 300px; }
-.bar { height: 10px; margin-bottom: 6px; background-color: rgba(10, 20, 30, 0.55); border-width: 1px; border-color: rgba(120, 200, 230, 0.35); }
+/* Barras genericas */
+.bar { height: 10px; margin-bottom: 6px; background-color: rgba(8, 16, 24, 0.6); border-width: 1px; border-color: rgba(120, 190, 220, 0.3); }
+.bar-thin { height: 6px; margin-bottom: 3px; width: 100%; }
 .bar-fill { height: 100%; }
 .bar-shield { background-color: rgb(70, 170, 255); }
-.bar-hull { background-color: rgb(240, 80, 70); }
+.bar-hull { background-color: rgb(255, 160, 64); }
 .bar-fuel { background-color: rgb(255, 160, 40); }
 .bar-boost { background-color: rgb(120, 255, 210); }
+.bar-cargo-track { width: 220px; height: 5px; margin-top: 4px; margin-bottom: 6px; }
+.bar-cargo { background-color: rgb(110, 215, 250); }
 
-.credits { position: absolute; right: 28px; top: 24px; -unity-text-align: upper-right; }
-.test-mode { position: absolute; right: 28px; top: 50px; color: rgb(255, 200, 60); font-size: 12px; }
-.sector { position: absolute; left: 0; right: 0; top: 18px; -unity-text-align: upper-center; font-size: 14px; color: rgb(150, 210, 230); }
+/* HUD da terceira pessoa: arcos em volta da mira */
+.hud-gauges { position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin-left: -210px; margin-top: -210px; }
+.gauge-label { position: absolute; left: 50%; top: 50%; width: 190px; margin-top: 94px; font-size: 12px; letter-spacing: 1px; -unity-text-outline-width: 0.5px; -unity-text-outline-color: rgba(0, 0, 0, 0.7); }
+.gauge-label-left { margin-left: -345px; -unity-text-align: upper-right; }
+.gauge-label-right { margin-left: 155px; -unity-text-align: upper-left; }
 
-.alert { position: absolute; left: 0; right: 0; top: 44px; -unity-text-align: upper-center; font-size: 22px; color: rgb(255, 255, 255); background-color: rgba(190, 20, 20, 0.75); padding: 6px; }
-.contracts { position: absolute; right: 28px; top: 90px; width: 460px; align-items: flex-end; }
-.contract-line { font-size: 14px; color: rgb(220, 240, 250); background-color: rgba(10, 30, 40, 0.55); padding: 3px 8px; margin-bottom: 3px; border-right-width: 3px; border-color: rgb(255, 170, 60); -unity-text-align: middle-right; }
-.welcome { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(2, 8, 12, 0.85); }
-.welcome-text { font-size: 42px; color: rgb(150, 230, 255); -unity-font-style: bold; }
-.section-title { font-size: 17px; color: rgb(110, 220, 250); margin-top: 10px; margin-bottom: 4px; }
-.contract-row { flex-direction: row; align-items: center; padding: 6px 4px; border-bottom-width: 1px; border-color: rgba(80, 160, 190, 0.25); }
-.btn-danger { background-color: rgb(150, 50, 40); }
-.btn-deliver { background-color: rgb(40, 150, 80); padding: 8px 18px; margin-top: 6px; align-self: flex-start; }
+/* Alvo marcado, no alto */
+.target-panel { position: absolute; left: 50%; top: 22px; width: 380px; margin-left: -190px; align-items: center; padding: 8px 18px 6px 18px; background-color: rgba(7, 13, 20, 0.62); border-top-width: 2px; border-color: rgba(255, 158, 44, 0.85); }
+.target-panel-name { font-size: 17px; letter-spacing: 2px; -unity-text-align: middle-center; }
+.target-panel-info { font-size: 13px; color: rgb(170, 200, 214); letter-spacing: 1px; margin-bottom: 4px; -unity-text-align: middle-center; }
+.target-panel-bars { width: 100%; }
+
+.credits { position: absolute; right: 30px; top: 24px; font-size: 20px; letter-spacing: 1px; color: rgb(255, 210, 120); -unity-text-align: upper-right; }
+.test-mode { position: absolute; right: 30px; top: 54px; color: rgb(255, 200, 60); font-size: 12px; letter-spacing: 2px; }
+.sector { position: absolute; left: 30px; top: 22px; font-size: 22px; letter-spacing: 4px; color: rgb(226, 238, 245); padding-left: 12px; border-left-width: 3px; border-color: rgb(255, 158, 44); }
+
+.alert { position: absolute; left: 0; right: 0; top: 104px; -unity-text-align: upper-center; font-size: 22px; letter-spacing: 2px; color: rgb(255, 255, 255); background-color: rgba(190, 20, 20, 0.75); padding: 6px; }
+.notice { position: absolute; left: 50%; width: 760px; margin-left: -380px; top: 104px; -unity-text-align: upper-center; font-size: 18px; letter-spacing: 1px; color: rgb(16, 14, 10); background-color: rgba(255, 170, 50, 0.9); padding: 5px; }
+.contracts { position: absolute; left: 30px; top: 66px; width: 520px; align-items: flex-start; }
+.contract-line { font-size: 14px; color: rgb(226, 238, 245); background-color: rgba(7, 13, 20, 0.55); padding: 3px 10px; margin-bottom: 3px; border-left-width: 3px; border-color: rgba(110, 215, 250, 0.9); -unity-text-align: middle-left; }
+
+/* Faixas de cinema durante o pouso */
+.cine-bar { position: absolute; left: 0; right: 0; height: 0%; background-color: rgb(0, 0, 0); transition-property: height; transition-duration: 0.8s; }
+.cine-bar-top { top: 0; }
+.cine-bar-bottom { bottom: 0; }
+.cine-on { height: 11%; }
+.cine-label { position: absolute; left: 0; right: 0; bottom: 4.2%; -unity-text-align: middle-center; font-size: 16px; letter-spacing: 8px; color: rgb(170, 200, 214); }
+
+/* Boas-vindas da estacao: faixa na parte de baixo, sem cobrir a cena */
+.welcome { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: flex-end; padding-bottom: 13%; }
+.welcome-text { font-size: 38px; letter-spacing: 6px; color: rgb(240, 250, 255); -unity-font-style: bold; padding: 14px 70px; background-color: rgba(6, 12, 18, 0.72); border-top-width: 2px; border-bottom-width: 2px; border-color: rgb(255, 158, 44); }
+
+.section-title { font-size: 16px; letter-spacing: 3px; color: rgb(110, 215, 250); margin-top: 12px; margin-bottom: 6px; padding-bottom: 3px; border-bottom-width: 1px; border-color: rgba(110, 215, 250, 0.3); }
+.contract-row { flex-direction: row; align-items: center; padding: 7px 6px; border-bottom-width: 1px; border-color: rgba(120, 190, 220, 0.16); }
+.contract-row:hover { background-color: rgba(110, 215, 250, 0.06); }
 .route-marker { position: absolute; width: 16px; height: 16px; margin-left: -8px; margin-top: -8px; rotate: 45deg; background-color: rgba(170, 90, 255, 0.35); border-width: 2px; border-color: rgb(190, 110, 255); }
 .route-label { color: rgb(205, 150, 255); }
 .route-arrow { border-bottom-color: rgb(190, 110, 255); }
 
-.map { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(2, 6, 12, 0.94); }
-.map-title { position: absolute; left: 30px; top: 20px; font-size: 26px; color: rgb(150, 220, 250); -unity-font-style: bold; }
-.map-hint { position: absolute; left: 30px; top: 56px; font-size: 14px; color: rgb(130, 170, 190); }
-.map-canvas { position: absolute; left: 0; top: 70px; right: 380px; bottom: 0; }
+/* Mapa */
+.map { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(3, 7, 12, 0.94); }
+.map-title { position: absolute; left: 34px; top: 22px; font-size: 26px; letter-spacing: 5px; color: rgb(240, 250, 255); -unity-font-style: bold; padding-left: 12px; border-left-width: 3px; border-color: rgb(255, 158, 44); }
+.map-hint { position: absolute; left: 34px; top: 62px; font-size: 13px; letter-spacing: 1px; color: rgb(140, 172, 188); }
+.map-canvas { position: absolute; left: 0; top: 80px; right: 380px; bottom: 0; }
 .map-nodes { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .map-node { position: absolute; border-radius: 50%; border-width: 2px; border-color: rgba(200, 230, 255, 0.6); }
 .map-node:hover { border-color: rgb(255, 255, 255); }
@@ -51,12 +78,12 @@
 .map-node-field { border-radius: 30%; background-color: rgb(230, 170, 70); }
 .map-node-gate { background-color: rgba(0, 0, 0, 0); border-width: 4px; border-color: rgb(150, 170, 255); }
 .map-node-here { border-width: 3px; border-color: rgb(90, 255, 140); }
-.map-node-selected { border-width: 3px; border-color: rgb(255, 230, 120); }
+.map-node-selected { border-width: 3px; border-color: rgb(255, 158, 44); }
 .map-label { position: absolute; width: 180px; -unity-text-align: upper-center; font-size: 13px; color: rgb(210, 235, 245); }
 .map-route { position: absolute; width: 16px; height: 16px; rotate: 45deg; background-color: rgba(170, 90, 255, 0.6); border-width: 2px; border-color: rgb(200, 130, 255); }
-.map-info { position: absolute; right: 24px; top: 90px; width: 340px; padding: 16px; background-color: rgba(6, 18, 26, 0.95); border-width: 1px; border-color: rgb(60, 150, 190); }
+.map-info { position: absolute; right: 24px; top: 90px; width: 340px; padding: 18px; background-color: rgba(7, 13, 20, 0.92); border-left-width: 3px; border-color: rgb(255, 158, 44); }
 .map-desc { font-size: 14px; color: rgb(185, 210, 220); white-space: normal; margin-top: 6px; margin-bottom: 8px; }
-.btn-route { margin-top: 12px; padding: 8px 14px; background-color: rgb(120, 60, 200); }
+.btn.btn-route { margin-top: 12px; padding: 9px 14px; border-left-color: rgb(190, 110, 255); }
 
 /* Icones padronizados (HUD e mapa) */
 .icon { position: absolute; width: 16px; height: 16px; margin-left: -8px; margin-top: -8px; border-width: 2px; border-color: rgb(230, 230, 230); }
@@ -104,33 +131,34 @@
 .name-field { width: 260px; font-size: 15px; }
 
 /* Estaleiro e armazenamento */
-.shipyard-modes { flex-direction: row; margin-bottom: 8px; flex-shrink: 0; }
+.shipyard-modes { flex-direction: row; margin-bottom: 10px; flex-shrink: 0; }
 .shipyard-layout { flex-direction: row; align-items: stretch; flex-grow: 1; flex-shrink: 1; min-height: 0; }
-.shipyard-left { width: 42%; margin-right: 16px; flex-shrink: 0; }
+.shipyard-left { width: 42%; margin-right: 18px; flex-shrink: 0; }
 .shipyard-right { flex-grow: 1; flex-shrink: 1; min-height: 0; }
-.shipyard-preview { height: 340px; border-width: 1px; border-color: rgba(80, 160, 190, 0.5); background-color: rgb(8, 18, 26); }
-.shipyard-stat-title { font-size: 18px; color: rgb(150, 230, 255); -unity-font-style: bold; margin-top: 8px; }
-.shipyard-stat { font-size: 15px; color: rgb(200, 235, 245); white-space: normal; }
+.shipyard-preview { height: 340px; border-width: 1px; border-color: rgba(120, 190, 220, 0.3); background-color: rgb(6, 12, 18); }
+.shipyard-stat-title { font-size: 18px; letter-spacing: 2px; color: rgb(240, 250, 255); -unity-font-style: bold; margin-top: 10px; }
+.shipyard-stat { font-size: 15px; color: rgb(200, 225, 238); white-space: normal; }
 .shipyard-warning { font-size: 15px; color: rgb(255, 140, 110); white-space: normal; }
-.shipyard-section { font-size: 15px; color: rgb(150, 230, 255); -unity-font-style: bold; margin-top: 10px; margin-bottom: 4px; }
+.shipyard-section { font-size: 14px; letter-spacing: 3px; color: rgb(110, 215, 250); -unity-font-style: bold; margin-top: 12px; margin-bottom: 5px; }
 .card-row { flex-direction: row; flex-wrap: wrap; }
-.part-card { width: 132px; padding: 4px; margin: 0 6px 6px 0; flex-direction: column; align-items: center; background-color: rgba(20, 50, 66, 0.8); border-width: 2px; border-color: rgba(0, 0, 0, 0); border-radius: 4px; }
-.part-card:hover { background-color: rgba(40, 90, 115, 0.9); }
-.part-card-selected { border-color: rgb(90, 220, 255); background-color: rgba(30, 90, 120, 0.95); }
+.part-card { width: 132px; padding: 4px; margin: 0 6px 6px 0; flex-direction: column; align-items: center; background-color: rgba(16, 30, 42, 0.85); border-width: 2px; border-color: rgba(0, 0, 0, 0); border-radius: 0; transition-property: background-color, border-color; transition-duration: 0.12s; }
+.part-card:hover { background-color: rgba(40, 70, 90, 0.95); border-color: rgba(255, 158, 44, 0.5); }
+.part-card-selected { border-color: rgb(255, 158, 44); background-color: rgba(60, 46, 26, 0.95); }
 .part-thumb { width: 120px; height: 80px; }
-.part-name { font-size: 13px; color: rgb(220, 240, 250); -unity-text-align: middle-center; }
-.weapon-swatch { width: 100px; height: 10px; margin: 8px 0; border-radius: 3px; }
+.part-name { font-size: 13px; color: rgb(226, 238, 245); -unity-text-align: middle-center; }
+.weapon-swatch { width: 100px; height: 10px; margin: 8px 0; border-radius: 0; }
 .part-stat { font-size: 11px; color: rgb(170, 200, 215); -unity-text-align: middle-center; white-space: normal; }
 .part-price { font-size: 12px; color: rgb(255, 210, 120); -unity-text-align: middle-center; }
 .swatch-row { flex-direction: row; align-items: center; margin-bottom: 4px; }
-.swatch-label { width: 96px; font-size: 14px; color: rgb(200, 235, 245); }
-.swatch { width: 24px; height: 24px; margin-right: 4px; border-width: 2px; border-color: rgba(0, 0, 0, 0.6); border-radius: 3px; }
+.swatch-label { width: 96px; font-size: 14px; color: rgb(200, 225, 238); }
+.swatch { width: 24px; height: 24px; margin-right: 4px; border-width: 2px; border-color: rgba(0, 0, 0, 0.6); border-radius: 0; }
 .swatch-selected { border-color: rgb(255, 255, 255); }
-.shipyard-footer { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 10px; border-top-width: 1px; border-color: rgba(80, 160, 190, 0.4); }
-.shipyard-price { font-size: 20px; color: rgb(255, 210, 120); -unity-font-style: bold; }
-.preparing { padding: 30px; align-items: center; background-color: rgba(20, 50, 66, 0.8); }
-.preparing-title { font-size: 26px; color: rgb(150, 230, 255); -unity-font-style: bold; margin-bottom: 10px; }
-.storage-row { flex-direction: row; align-items: center; padding: 6px; border-bottom-width: 1px; border-color: rgba(80, 160, 190, 0.25); }
+.shipyard-footer { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 10px; border-top-width: 1px; border-color: rgba(120, 190, 220, 0.25); }
+.shipyard-price { font-size: 22px; letter-spacing: 1px; color: rgb(255, 210, 120); -unity-font-style: bold; }
+.preparing { padding: 30px; align-items: center; background-color: rgba(16, 30, 42, 0.85); }
+.preparing-title { font-size: 26px; letter-spacing: 3px; color: rgb(240, 250, 255); -unity-font-style: bold; margin-bottom: 10px; }
+.storage-row { flex-direction: row; align-items: center; padding: 6px; border-bottom-width: 1px; border-color: rgba(120, 190, 220, 0.16); }
+.storage-row:hover { background-color: rgba(110, 215, 250, 0.06); }
 .storage-thumb { width: 120px; height: 80px; margin-right: 12px; }
 .storage-info { flex-grow: 1; }
 .storage-state { width: 180px; font-size: 15px; color: rgb(255, 210, 120); }
@@ -149,55 +177,64 @@
 .feed-green, .message.feed-green, .panel-feed-small.feed-green { color: rgb(110, 225, 120); }
 .feed-blue, .message.feed-blue, .panel-feed-small.feed-blue { color: rgb(90, 190, 255); }
 
-/* Menu principal e faixa de pre-alpha */
-.menu-screen { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; }
-.menu-logo-image { width: 1100px; height: 275px; margin-bottom: 30px; }
-.menu-logo { font-size: 84px; color: rgb(150, 230, 255); -unity-font-style: bold; letter-spacing: 12px; -unity-text-align: middle-center; }
-.menu-subtitle { font-size: 20px; color: rgb(170, 200, 215); -unity-text-align: middle-center; margin-bottom: 40px; }
-.menu-box { width: 460px; padding: 22px; background-color: rgba(6, 18, 26, 0.9); border-width: 2px; border-color: rgb(60, 170, 210); }
+/* Menu principal: logo e lista a esquerda, ceu ao fundo */
+.menu-screen { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: flex-start; justify-content: center; padding-left: 8%; padding-bottom: 40px; }
+.menu-shade { position: absolute; left: 0; top: 0; bottom: 0; width: 46%; background-color: rgba(3, 7, 12, 0.55); border-right-width: 1px; border-color: rgba(120, 190, 220, 0.18); }
+.menu-logo-image { width: 720px; height: 180px; margin-bottom: 34px; margin-left: -24px; }
+.menu-logo { font-size: 84px; color: rgb(240, 250, 255); -unity-font-style: bold; letter-spacing: 12px; -unity-text-align: middle-left; }
+.menu-subtitle { font-size: 20px; color: rgb(170, 200, 215); -unity-text-align: middle-left; margin-bottom: 40px; }
+.menu-box { width: 440px; padding: 0; }
+.menu-box .btn.pause-button { -unity-text-align: middle-left; font-size: 21px; letter-spacing: 4px; padding: 13px 22px; margin: 5px 0; }
+.menu-box .pause-row > .btn.pause-button { -unity-text-align: middle-center; }
+.menu-box .pause-confirm, .menu-box .pause-note { -unity-text-align: middle-left; }
+.menu-version { position: absolute; right: 26px; bottom: 54px; font-size: 13px; letter-spacing: 2px; color: rgba(170, 200, 214, 0.7); }
 .pause-note { font-size: 14px; color: rgb(170, 200, 215); -unity-text-align: middle-center; margin-bottom: 14px; white-space: normal; }
-.dev-banner { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background-color: rgb(170, 20, 20); align-items: center; justify-content: center; }
-.dev-banner-text { font-size: 18px; color: rgb(255, 255, 255); -unity-font-style: bold; letter-spacing: 3px; -unity-text-align: middle-center; }
+.dev-banner { position: absolute; left: 0; right: 0; bottom: 0; height: 36px; background-color: rgba(170, 20, 20, 0.92); align-items: center; justify-content: center; }
+.dev-banner-text { font-size: 16px; color: rgb(255, 255, 255); -unity-font-style: bold; letter-spacing: 5px; -unity-text-align: middle-center; }
 
 /* Menu do Esc */
-.pause-overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(2, 6, 12, 0.8); }
-.pause-box { width: 560px; padding: 26px; background-color: rgba(6, 18, 26, 0.97); border-width: 2px; border-color: rgb(60, 170, 210); }
-.pause-title { font-size: 30px; color: rgb(150, 230, 255); -unity-font-style: bold; -unity-text-align: middle-center; margin-bottom: 18px; }
-.pause-button { margin: 6px 0; padding: 10px; font-size: 18px; }
+.pause-overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(3, 7, 12, 0.74); }
+.pause-box { width: 580px; padding: 28px 30px; background-color: rgba(7, 13, 20, 0.95); border-left-width: 3px; border-color: rgb(255, 158, 44); }
+.pause-title { font-size: 28px; letter-spacing: 6px; color: rgb(240, 250, 255); -unity-font-style: bold; -unity-text-align: middle-left; margin-bottom: 18px; padding-bottom: 10px; border-bottom-width: 1px; border-bottom-color: rgba(120, 190, 220, 0.25); border-left-width: 0; }
+.btn.pause-button { margin: 5px 0; padding: 11px 18px; font-size: 17px; letter-spacing: 3px; -unity-text-align: middle-left; }
 .pause-row { flex-direction: row; justify-content: space-between; }
-.pause-row > .pause-button { flex-grow: 1; margin: 6px; }
-.pause-confirm { font-size: 18px; color: rgb(220, 235, 245); white-space: normal; -unity-text-align: middle-center; margin-bottom: 12px; }
+.pause-row > .btn.pause-button { flex-grow: 1; margin: 6px; -unity-text-align: middle-center; }
+.pause-confirm { font-size: 18px; color: rgb(226, 238, 245); white-space: normal; -unity-text-align: middle-center; margin-bottom: 12px; }
 .pause-controls { max-height: 520px; }
-.pause-controls-text { font-size: 16px; color: rgb(205, 230, 240); white-space: normal; }
+.pause-controls-text { font-size: 16px; color: rgb(205, 228, 240); white-space: normal; }
+.setting-row { flex-direction: row; align-items: center; margin: 4px 0 10px 0; }
+.setting-label { width: 190px; font-size: 14px; letter-spacing: 2px; color: rgb(170, 200, 214); }
+.setting-slider { flex-grow: 1; }
+.setting-value { width: 54px; font-size: 14px; color: rgb(255, 210, 120); -unity-text-align: middle-right; }
 
-.notice { position: absolute; left: 0; right: 0; top: 44px; -unity-text-align: upper-center; font-size: 18px; color: rgb(20, 20, 20); background-color: rgba(255, 190, 60, 0.85); padding: 5px; }
 .panel-notice { color: rgb(255, 190, 60); }
 .panel-alert { color: rgb(255, 80, 70); font-size: 18px; }
 
-.messages { position: absolute; left: 0; right: 0; top: 70px; align-items: center; }
-.message { font-size: 16px; color: rgb(230, 245, 250); background-color: rgba(5, 20, 30, 0.5); padding: 4px 12px; margin-bottom: 4px; border-radius: 3px; }
+.messages { position: absolute; left: 0; right: 0; top: 150px; align-items: center; }
+.message { font-size: 15px; letter-spacing: 1px; color: rgb(226, 238, 245); background-color: rgba(7, 13, 20, 0.55); padding: 4px 14px; margin-bottom: 4px; border-left-width: 2px; border-color: rgba(110, 215, 250, 0.7); }
 
-/* Faixa inferior */
-.bottom-center { position: absolute; left: 0; right: 0; bottom: 26px; align-items: center; }
-.bottom-left { position: absolute; left: 28px; bottom: 26px; }
-.bottom-right { position: absolute; right: 28px; bottom: 26px; align-items: flex-end; }
-.slot { flex-direction: row; align-items: center; padding: 4px 10px; margin-top: 4px; background-color: rgba(10, 25, 35, 0.55); border-left-width: 3px; border-color: rgb(80, 200, 240); }
-.slot-secondary { border-color: rgb(255, 150, 60); }
+/* Em volta da mira e cantos de baixo */
+.bottom-center { position: absolute; left: 0; right: 0; top: 50%; margin-top: 150px; align-items: center; }
+.bottom-left { position: absolute; left: 30px; bottom: 30px; }
+.bottom-right { position: absolute; right: 30px; bottom: 30px; align-items: flex-end; }
+.weapon-list { font-size: 15px; letter-spacing: 1px; color: rgb(226, 238, 245); padding: 6px 12px; margin-bottom: 4px; background-color: rgba(7, 13, 20, 0.55); border-left-width: 3px; border-color: rgb(255, 158, 44); -unity-text-outline-width: 0.5px; -unity-text-outline-color: rgba(0, 0, 0, 0.6); }
+.slot { flex-direction: row; align-items: center; padding: 4px 12px; margin-top: 4px; background-color: rgba(7, 13, 20, 0.55); border-left-width: 3px; border-color: rgb(110, 215, 250); }
+.slot-secondary { border-color: rgb(255, 158, 44); }
 
 /* Mira e marcadores */
-.reticle { position: absolute; width: 26px; height: 26px; margin-left: -13px; margin-top: -13px; border-width: 2px; border-radius: 13px; border-color: rgba(140, 230, 255, 0.85); }
-.center-dot { position: absolute; width: 6px; height: 6px; margin-left: -3px; margin-top: -3px; border-radius: 3px; background-color: rgba(140, 230, 255, 0.6); }
+.reticle { position: absolute; width: 26px; height: 26px; margin-left: -13px; margin-top: -13px; border-width: 2px; border-radius: 13px; border-color: rgba(240, 250, 255, 0.9); }
+.center-dot { position: absolute; width: 6px; height: 6px; margin-left: -3px; margin-top: -3px; border-radius: 3px; background-color: rgba(240, 250, 255, 0.55); }
 .marker { position: absolute; width: 14px; height: 14px; margin-left: -7px; margin-top: -7px; border-width: 2px; rotate: 45deg; }
 .marker-label { position: absolute; font-size: 12px; margin-left: 12px; margin-top: -8px; }
-.target-bracket { position: absolute; width: 44px; height: 44px; margin-left: -22px; margin-top: -22px; border-width: 2px; border-color: rgb(255, 210, 90); }
+.target-bracket { position: absolute; width: 44px; height: 44px; margin-left: -22px; margin-top: -22px; border-width: 2px; border-color: rgb(255, 158, 44); }
 .arrow { position: absolute; width: 0; height: 0; margin-left: -8px; margin-top: -8px; border-left-width: 8px; border-right-width: 8px; border-bottom-width: 14px; border-left-color: rgba(0,0,0,0); border-right-color: rgba(0,0,0,0); }
 .weapon-ring { position: absolute; width: 40px; height: 40px; margin-left: -20px; margin-top: -20px; }
-.weapon-state { position: absolute; width: 140px; margin-left: -70px; font-size: 11px; -unity-text-align: middle-center; color: rgba(170, 190, 200, 0.75); }
+.weapon-state { position: absolute; width: 180px; margin-left: -90px; font-size: 11px; letter-spacing: 1px; -unity-text-align: middle-center; color: rgba(170, 190, 200, 0.75); }
 .weapon-state-armed { color: rgb(255, 150, 50); -unity-font-style: bold; }
 .lead-marker { position: absolute; width: 10px; height: 10px; margin-left: -5px; margin-top: -5px; border-width: 2px; border-color: rgb(255, 150, 40); rotate: 45deg; }
 .icon-loot { width: 10px; height: 10px; margin-left: -5px; margin-top: -5px; border-radius: 0; border-color: rgb(255, 160, 40); rotate: 45deg; }
 .death-overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(30, 4, 4, 0.75); }
-.death-title { font-size: 34px; color: rgb(255, 110, 80); -unity-font-style: bold; -unity-text-align: middle-center; margin-bottom: 16px; }
+.death-title { font-size: 34px; letter-spacing: 5px; color: rgb(255, 110, 80); -unity-font-style: bold; -unity-text-align: middle-center; margin-bottom: 16px; }
 
 /* Paineis do cockpit (renderizados em textura) */
 .panel { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 14px; background-color: rgb(4, 16, 22); }
@@ -205,16 +242,20 @@
 .panel-row { flex-direction: row; justify-content: space-between; margin-bottom: 4px; }
 .panel .label { font-size: 18px; }
 
-/* Terminal da estacao */
-.terminal { position: absolute; left: 8%; right: 8%; top: 8%; bottom: 8%; background-color: rgba(4, 14, 20, 0.94); border-width: 2px; border-color: rgb(60, 170, 210); padding: 22px; }
-.terminal-header { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-shrink: 0; min-height: 64px; }
-.terminal-tabs { flex-direction: row; margin-bottom: 12px; flex-shrink: 0; height: 36px; }
-.terminal-tabs > .tab { height: 34px; -unity-text-align: middle-center; }
+/* Terminal da estacao: painel a esquerda; a nave pousada aparece a direita (o estaleiro usa a tela toda) */
+.terminal { position: absolute; left: 2.5%; width: 57%; top: 5%; bottom: 8%; background-color: rgba(6, 12, 18, 0.9); border-left-width: 3px; border-color: rgb(255, 158, 44); padding: 22px 26px; transition-property: width; transition-duration: 0.25s; }
+.terminal-wide { width: 95%; }
+.terminal-header { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-shrink: 0; min-height: 60px; }
+.terminal-tabs { flex-direction: row; margin-bottom: 14px; flex-shrink: 0; height: 40px; border-bottom-width: 1px; border-color: rgba(120, 190, 220, 0.25); }
+.terminal-tabs > .tab { height: 39px; -unity-text-align: middle-center; }
 .terminal-fixed { flex-grow: 1; flex-shrink: 1; min-height: 0; }
-.tab { margin-right: 8px; padding: 6px 16px; background-color: rgba(30, 70, 90, 0.6); color: rgb(200, 235, 245); border-width: 0; }
-.tab-active { background-color: rgb(40, 150, 190); color: rgb(5, 15, 20); }
-.market-row { flex-direction: row; align-items: center; padding: 6px 4px; border-bottom-width: 1px; border-color: rgba(80, 160, 190, 0.25); }
-.cell { width: 13%; font-size: 15px; color: rgb(200, 235, 245); }
+.tab { margin: 0 4px 0 0; padding: 6px 18px; font-size: 15px; letter-spacing: 3px; background-color: rgba(0, 0, 0, 0); color: rgb(140, 172, 188); border-width: 0; border-bottom-width: 3px; border-color: rgba(0, 0, 0, 0); border-radius: 0; transition-property: color, border-color, background-color; transition-duration: 0.12s; }
+.tab:hover { color: rgb(240, 250, 255); background-color: rgba(110, 215, 250, 0.08); }
+.tab-active { color: rgb(255, 170, 60); border-bottom-color: rgb(255, 158, 44); background-color: rgba(255, 158, 44, 0.1); }
+.tab-active:hover { color: rgb(255, 190, 90); background-color: rgba(255, 158, 44, 0.14); }
+.market-row { flex-direction: row; align-items: center; padding: 6px 6px; border-bottom-width: 1px; border-color: rgba(120, 190, 220, 0.16); }
+.market-row:hover { background-color: rgba(110, 215, 250, 0.06); }
+.cell { width: 13%; font-size: 15px; color: rgb(214, 230, 240); }
 .cell-wide { width: 18%; }
 .market-row > .cell { width: 11%; }
 .market-row > .cell-wide { width: 18%; }
@@ -222,10 +263,17 @@
 .demand-high { color: rgb(120, 230, 120); -unity-font-style: bold; }
 .demand-medium { color: rgb(235, 210, 110); }
 .demand-low { color: rgb(150, 160, 170); }
-.btn { padding: 4px 12px; margin-left: 4px; background-color: rgb(30, 110, 140); color: rgb(230, 250, 255); border-width: 0; -unity-font-style: bold; }
-.btn:hover { background-color: rgb(50, 160, 200); }
-.btn:disabled { background-color: rgba(60, 70, 80, 0.6); color: rgb(120, 130, 140); }
-.btn-launch { background-color: rgb(200, 120, 30); padding: 8px 22px; }
-.cargo-bar { height: 12px; margin-top: 14px; background-color: rgba(10, 30, 40, 0.8); }
-.cargo-fill { height: 100%; background-color: rgb(80, 200, 240); }
-.qty { width: 60px; font-size: 15px; -unity-text-align: middle-center; color: rgb(230, 250, 255); }
+
+/* Botoes: barra de acento a esquerda; ao passar o mouse viram laranja */
+.btn { padding: 5px 14px; margin-left: 4px; background-color: rgba(20, 40, 54, 0.92); color: rgb(226, 238, 245); border-width: 0; border-left-width: 3px; border-color: rgba(110, 215, 250, 0.75); border-radius: 0; -unity-font-style: bold; transition-property: background-color, color, border-color; transition-duration: 0.1s; }
+.btn:hover { background-color: rgb(255, 158, 44); color: rgb(12, 14, 16); border-color: rgb(255, 235, 200); }
+.btn:active { background-color: rgb(255, 200, 120); color: rgb(12, 14, 16); }
+.btn:disabled { background-color: rgba(40, 48, 56, 0.6); color: rgb(105, 118, 128); border-color: rgba(105, 118, 128, 0.5); }
+.btn-danger { border-color: rgb(255, 85, 70); }
+.btn-danger:hover { background-color: rgb(225, 70, 55); color: rgb(255, 255, 255); border-color: rgb(255, 200, 190); }
+.btn-deliver { border-color: rgb(110, 225, 120); padding: 8px 18px; margin-top: 8px; align-self: flex-start; }
+.btn-launch { background-color: rgb(255, 158, 44); color: rgb(12, 14, 16); border-color: rgb(255, 235, 200); padding: 10px 34px; font-size: 18px; letter-spacing: 5px; }
+.btn-launch:hover { background-color: rgb(255, 205, 130); }
+.cargo-bar { height: 6px; margin-top: 8px; background-color: rgba(8, 16, 24, 0.8); border-width: 1px; border-color: rgba(120, 190, 220, 0.25); }
+.cargo-fill { height: 100%; background-color: rgb(110, 215, 250); }
+.qty { width: 60px; font-size: 15px; -unity-text-align: middle-center; color: rgb(240, 250, 255); }

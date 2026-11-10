@@ -42,6 +42,7 @@ namespace PulseFactor
         WarpController warp;
         Quaternion followRotation = Quaternion.identity;
         float shipSize = 10f;
+        Vector3 shipCenter; // centro da nave, no referencial dela
         float showcaseAngle;
         int fullMask = ~0;
 
@@ -73,7 +74,9 @@ namespace PulseFactor
             controller = shipObject.GetComponent<ShipController>();
             boost = shipObject.GetComponent<BoostController>();
             warp = shipObject.GetComponent<WarpController>();
-            shipSize = ship.LocalBounds().size.magnitude;
+            var bounds = ship.LocalBounds();
+            shipSize = bounds.size.magnitude;
+            shipCenter = bounds.center;
             SetMode(CurrentMode);
         }
 
@@ -227,7 +230,7 @@ namespace PulseFactor
         void PlaceDock()
         {
             var t = ship.transform;
-            var center = t.TransformPoint(ship.LocalBounds().center);
+            var center = t.TransformPoint(shipCenter);
             float az = dockAzimuth + Mathf.Sin(dockTime * 0.17f) * dockSway;
             var dir = Quaternion.AngleAxis(az, t.up) * Quaternion.AngleAxis(-dockElevation, t.right) * t.forward;
             float d = Mathf.Max(11f, shipSize * 1.45f);

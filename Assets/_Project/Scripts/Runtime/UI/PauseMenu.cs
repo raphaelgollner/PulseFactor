@@ -24,6 +24,7 @@ namespace PulseFactor
 
         public bool IsOpen { get; private set; }
         bool lockPending;
+        Action refreshVolumes;
 
         static readonly string[] ControlKeys =
         {
@@ -39,6 +40,7 @@ namespace PulseFactor
             root.Clear();
             var sheet = Resources.Load<StyleSheet>("PulseUI");
             if (sheet) root.styleSheets.Add(sheet);
+            UiSounds.Attach(root);
 
             var overlay = new VisualElement();
             overlay.AddToClassList("pause-overlay");
@@ -81,6 +83,7 @@ namespace PulseFactor
             settings.Add(langs);
             Btn(langs, () => Loc.SetLanguage("pt-BR")).text = "Português";
             Btn(langs, () => Loc.SetLanguage("en")).text = "English";
+            refreshVolumes = UiSounds.AddVolumeRows(settings);
             settingsBack = Btn(settings, () => Show(main));
 
             // Pergunta, aviso de que o progresso sera salvo (centralizado) e SIM / NAO.
@@ -119,6 +122,7 @@ namespace PulseFactor
         public void Open()
         {
             closeOnBack = false;
+            if (!IsOpen) Sfx.Ui("ui_open");
             IsOpen = true;
             lockPending = false;
             Time.timeScale = 0f;
@@ -130,6 +134,7 @@ namespace PulseFactor
 
         public void Close()
         {
+            if (IsOpen) Sfx.Ui("ui_close");
             IsOpen = false;
             Time.timeScale = 1f;
             root.style.display = DisplayStyle.None;
@@ -176,6 +181,7 @@ namespace PulseFactor
             back.text = Loc.T(closeOnBack ? "pause.start" : "pause.back");
             settingsBack.text = Loc.T("pause.back");
             languageLabel.text = Loc.T("pause.language");
+            refreshVolumes?.Invoke();
             yes.text = Loc.T("pause.yes");
             no.text = Loc.T("pause.no");
             confirmText.text = Loc.T(confirmMenu ? "pause.menu_confirm" : "pause.quit_confirm");

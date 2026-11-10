@@ -28,6 +28,7 @@ namespace PulseFactor
             root.Clear();
             var sheet = Resources.Load<StyleSheet>("PulseUI");
             if (sheet) root.styleSheets.Add(sheet);
+            UiSounds.Attach(root);
 
             var box = new VisualElement();
             box.AddToClassList("debug-box");

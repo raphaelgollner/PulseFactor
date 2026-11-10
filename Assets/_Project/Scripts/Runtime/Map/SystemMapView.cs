@@ -39,6 +39,7 @@ namespace PulseFactor
             root.Clear();
             var sheet = Resources.Load<StyleSheet>("PulseUI");
             if (sheet) root.styleSheets.Add(sheet);
+            UiSounds.Attach(root);
 
             var frame = new VisualElement();
             frame.AddToClassList("map");
@@ -82,6 +83,7 @@ namespace PulseFactor
 
         public void Open()
         {
+            if (!IsOpen) Sfx.Ui("ui_open");
             IsOpen = true;
             root.style.display = DisplayStyle.Flex;
             zoom = null;
@@ -94,6 +96,7 @@ namespace PulseFactor
 
         public void Close()
         {
+            if (IsOpen) Sfx.Ui("ui_close");
             IsOpen = false;
             dragging = false;
             root.style.display = DisplayStyle.None;

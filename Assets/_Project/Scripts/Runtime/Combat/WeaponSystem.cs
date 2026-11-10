@@ -74,7 +74,7 @@ namespace PulseFactor
             Energy.Tick(dt);
             if (Loadout == null) return;
             bool blocked = !Armed || Suppressed();
-            bool fired = false;
+            bool fired = false, beaming = false;
             for (int i = 0; i < Loadout.slots.Length; i++)
             {
                 var slot = Loadout.slots[i];
@@ -93,6 +93,7 @@ namespace PulseFactor
                     bool on = WeaponLogic.Beam(def, Energy, dt);
                     Beam(i, on, mount, dir, def, dt);
                     fired |= on;
+                    beaming |= on;
                 }
                 else if (WeaponLogic.Fire(def, slot, Energy, dt) > 0)
                 {
@@ -102,10 +103,40 @@ namespace PulseFactor
                     var velocity = dir * def.projectileSpeed + ship.Velocity;
                     Projectile.Spawn(mount + dir * 2f, velocity, def.damage * DamageScale, def.Lifetime, def.color, health,
                         def.kind == WeaponKind.Autocannon ? 1.6f : def.kind == WeaponKind.Gatling ? 0.6f : 1f);
+                    ShotSound(def.kind, mount);
                     fired = true;
                 }
             }
+            BeamSound(beaming, dt);
             if (fired) Fired?.Invoke();
+        }
+
+        // ---------- Som ----------
+
+        AudioSource beamLoop;
+        float beamLevel;
+        bool IsPlayer => health && health.IsPlayer;
+
+        // Jogador: som sem posicao; NPC: som no espaco, na posicao do encaixe.
+        void ShotSound(WeaponKind kind, Vector3 at)
+        {
+            string name = kind switch
+            {
+                WeaponKind.Autocannon => "autocannon",
+                WeaponKind.Gatling => "gatling",
+                _ => "laser_pulse",
+            };
+            float pitch = UnityEngine.Random.Range(0.94f, 1.06f);
+            if (IsPlayer) Sfx.Play(name, 0.55f, pitch);
+            else Sfx.PlayAt(name, at, 0.6f, pitch);
+        }
+
+        void BeamSound(bool on, float dt)
+        {
+            if (!on && !beamLoop) return;
+            if (!beamLoop) beamLoop = Sfx.Loop(gameObject, "laser_beam_loop", !IsPlayer);
+            beamLevel = Mathf.Lerp(beamLevel, on ? 0.45f : 0f, 1f - Mathf.Exp(-18f * dt));
+            Sfx.SetLoop(beamLoop, beamLevel);
         }
 
         public void RefreshVisuals()
@@ -212,6 +243,8 @@ namespace PulseFactor
         void OnDisable()
         {
             foreach (var b in beams.Values) if (b) b.enabled = false;
+            beamLevel = 0f;
+            Sfx.SetLoop(beamLoop, 0f);
         }
     }
 }

@@ -13,11 +13,15 @@ namespace PulseFactor
 
         public PlayerContext Player;
 
-        VisualElement root, bars, bottomLeft, bottomRight, bottomCenter;
+        VisualElement root, flight, bottomLeft, bottomRight, bottomCenter;
+        HudGauges gauges;
+        Label gaugeLeft, gaugeRight, weaponList;
+        VisualElement targetPanel, targetShield, targetHull, targetBars, cargoFill, cineTop, cineBottom;
+        Label targetName, targetInfo, landing;
+        float weaponListTimer;
         WeaponChargeRing weaponRing;
         VisualElement leadMarker;
         Label weaponState;
-        VisualElement shieldFill, hullFill, fuelFill, boostFill;
         VisualElement reticle, centerDot, bracket, messages, targetIcon, targetTriangle;
         Label alert, notice;
         VisualElement contractList, routeMarker, routeArrow;
@@ -37,20 +41,32 @@ namespace PulseFactor
             if (sheet) root.styleSheets.Add(sheet);
             root.pickingMode = PickingMode.Ignore;
 
-            var hud = Add(root, "hud-root");
+            // "top" fica sempre visivel (mensagens, avisos, faixas de cinema); "hud" e a camada de voo.
+            var top = Add(root, "hud-root");
+            var hud = flight = Add(top, "hud-layer");
 
-            bars = Add(hud, "bars");
-            shieldFill = Bar(bars, "bar-shield");
-            hullFill = Bar(bars, "bar-hull");
-            fuelFill = Bar(bars, "bar-fuel");
-            boostFill = Bar(bars, "bar-boost");
+            gauges = new HudGauges();
+            hud.Add(gauges);
+            gaugeLeft = Text(hud, "gauge-label gauge-label-left");
+            gaugeRight = Text(hud, "gauge-label gauge-label-right");
 
             credits = Text(hud, "label credits");
             testMode = Text(hud, "test-mode");
             sector = Text(hud, "sector");
-            messages = Add(hud, "messages");
-            alert = Text(hud, "alert");
-            notice = Text(hud, "notice");
+            messages = Add(top, "messages");
+            alert = Text(top, "alert");
+            notice = Text(top, "notice");
+            cineTop = Add(top, "cine-bar cine-bar-top");
+            cineBottom = Add(top, "cine-bar cine-bar-bottom");
+            landing = Text(top, "cine-label");
+
+            targetPanel = Add(hud, "target-panel");
+            targetName = Text(targetPanel, "target-panel-name");
+            targetInfo = Text(targetPanel, "target-panel-info");
+            targetBars = Add(targetPanel, "target-panel-bars");
+            targetShield = Bar(targetBars, "bar-shield", "bar bar-thin");
+            targetHull = Bar(targetBars, "bar-hull", "bar bar-thin");
+
             contractList = Add(hud, "contracts");
             for (int i = 0; i < 3; i++) contractLabels.Add(Text(contractList, "contract-line"));
 
@@ -60,11 +76,13 @@ namespace PulseFactor
             warp = Text(bottomCenter, "label");
 
             bottomLeft = Add(hud, "bottom-left");
+            weaponList = Text(bottomLeft, "weapon-list");
             var slot = Add(bottomLeft, "slot");
             slotLabel = Text(slot, "label");
 
             bottomRight = Add(hud, "bottom-right");
             cargo = Text(bottomRight, "label");
+            cargoFill = Bar(bottomRight, "bar-cargo", "bar bar-cargo-track");
             var skill = Add(bottomRight, "slot slot-secondary");
             skillLabel = Text(skill, "label");
 
@@ -136,24 +154,33 @@ namespace PulseFactor
             bool docked = docking && docking.Current != DockingAutopilot.Phase.Free && docking.Current != DockingAutopilot.Phase.Authorized;
             root.style.display = docked && docking.Current == DockingAutopilot.Phase.Docked ? DisplayStyle.None : DisplayStyle.Flex;
 
+            // Camera de fora (pouso): some o HUD de voo e entram as faixas de cinema.
+            bool cinematic = Player.CameraRig && Player.CameraRig.CurrentMode == CameraRig.Mode.Dock;
+            flight.style.display = cinematic ? DisplayStyle.None : DisplayStyle.Flex;
+            cineTop.EnableInClassList("cine-on", cinematic);
+            cineBottom.EnableInClassList("cine-on", cinematic);
+            landing.style.display = cinematic ? DisplayStyle.Flex : DisplayStyle.None;
+            if (cinematic) landing.text = Loc.T("hud.landing");
+
             bool cockpit = Player.CameraRig && Player.CameraRig.CurrentMode == CameraRig.Mode.Cockpit;
             // No cockpit as informacoes vao para os paineis fisicos; no vidro so o essencial.
             var full = cockpit ? DisplayStyle.None : DisplayStyle.Flex;
-            bars.style.display = full; bottomLeft.style.display = full; bottomRight.style.display = full; bottomCenter.style.display = full;
+            gauges.style.display = full; gaugeLeft.style.display = full; gaugeRight.style.display = full;
+            bottomLeft.style.display = full; bottomRight.style.display = full; bottomCenter.style.display = full;
             credits.style.display = full;
             sector.style.display = full; // no cockpit o setor fica so no painel superior direito
 
             // Alerta de proximidade: no topo em terceira pessoa; no cockpit vai para o painel central.
             var prox = Player.Proximity;
-            bool alertOn = prox && prox.AlertActive && !cockpit;
+            bool alertOn = prox && prox.AlertActive && !cockpit && !cinematic;
             alert.style.display = alertOn ? DisplayStyle.Flex : DisplayStyle.None;
             if (alertOn) alert.text = Loc.T("hud.proximity_alert", Loc.T("target." + prox.AlertBodyId));
-            bool noticeOn = HudNotice.Active && !cockpit && !alertOn;
+            bool noticeOn = HudNotice.Active && !cockpit && !alertOn && !cinematic;
             notice.style.display = noticeOn ? DisplayStyle.Flex : DisplayStyle.None;
             if (noticeOn) notice.text = HudNotice.Text;
 
             contractList.style.display = full;
-            messages.style.display = full; // no cockpit as mensagens ficam so no feed do painel
+            messages.style.display = cinematic ? DisplayStyle.None : full; // no cockpit as mensagens ficam so no feed do painel
             UpdateContracts();
             UpdateBars();
             UpdateTexts();
@@ -187,11 +214,15 @@ namespace PulseFactor
         void UpdateBars()
         {
             var hp = Player.Health ? Player.Health.State : null;
-            SetFill(shieldFill, hp != null ? hp.ShieldFraction : 1f);
-            SetFill(hullFill, hp != null ? hp.HullFraction : 1f);
-            SetFill(fuelFill, 1f);
-            SetFill(boostFill, Player.Boost && Player.Boost.Tank != null ? Player.Boost.Tank.Fraction : 1f);
             var weapons = Player.Weapons;
+            float shield = hp != null ? hp.ShieldFraction : 1f, hull = hp != null ? hp.HullFraction : 1f;
+            float boost = Player.Boost && Player.Boost.Tank != null ? Player.Boost.Tank.Fraction : 1f;
+            float energy = weapons ? weapons.Energy.Fraction : 1f;
+            gauges.Set(shield, hull, boost, energy);
+            gaugeLeft.text = $"<color=#46AAFF>{Loc.T("hud.g_shield")} {Pct(shield)}</color>\n<color=#FFA040>{Loc.T("hud.g_hull")} {Pct(hull)}</color>";
+            gaugeRight.text = $"<color=#78FFD2>{Loc.T("hud.g_boost")} {Pct(boost)}</color>\n<color=#FFAA3C>{Loc.T("hud.g_energy")} {Pct(energy)}</color>";
+            SetFill(cargoFill, Player.Ship.Cargo != null ? Player.Ship.Cargo.LoadFraction : 0f);
+            UpdateWeaponList();
             weaponRing.Fraction = weapons ? weapons.Energy.Fraction : 1f;
             bool hasWeapons = weapons && weapons.HasCombatWeapon();
             weaponRing.style.opacity = hasWeapons && weapons.Armed ? 1f : 0.35f;
@@ -201,12 +232,44 @@ namespace PulseFactor
             weaponState.EnableInClassList("weapon-state-armed", weapons && weapons.Armed);
         }
 
+        static string Pct(float f) => Mathf.RoundToInt(Mathf.Clamp01(f) * 100f).ToString();
+
+        // Armas por grupo de disparo: "LMB  2x Laser de Pulso" (municao quando a arma usa).
+        void UpdateWeaponList()
+        {
+            weaponListTimer -= Time.unscaledDeltaTime;
+            if (weaponListTimer > 0f) return;
+            weaponListTimer = 0.2f;
+            var loadout = Player.Weapons ? Player.Weapons.Loadout : null;
+            var text = new System.Text.StringBuilder();
+            if (loadout != null)
+                foreach (var group in new[] { FireGroup.Primary, FireGroup.Secondary })
+                {
+                    string hint = Loc.T(group == FireGroup.Primary ? "hud.group_primary" : "hud.group_secondary");
+                    foreach (WeaponKind kind in System.Enum.GetValues(typeof(WeaponKind)))
+                    {
+                        if (kind == WeaponKind.None) continue;
+                        int count = 0, ammo = 0;
+                        foreach (var s in loadout.slots)
+                            if (s.kind == kind && s.group == group) { count++; ammo += s.ammo; }
+                        if (count == 0) continue;
+                        var def = WeaponCatalog.Get(kind);
+                        string name = kind == WeaponKind.MiningLaser ? Loc.T("panel.weapon_mining") : def ? Loc.T("weapon." + def.id) : kind.ToString();
+                        if (text.Length > 0) text.Append('\n');
+                        text.Append($"<color=#7FB4C8>{hint}</color>  {(count > 1 ? count + "× " : "")}{name}");
+                        if (def && def.UsesAmmo) text.Append($"  <color=#FFD278>{ammo}</color>");
+                    }
+                }
+            weaponList.text = text.ToString();
+            weaponList.style.display = text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
         static void SetFill(VisualElement fill, float f) => fill.style.width = Length.Percent(Mathf.Clamp01(f) * 100f);
 
         void UpdateTexts()
         {
             var ship = Player.Ship;
-            credits.text = Loc.T("hud.credits", Player.Wallet.Credits.ToString("N0"));
+            credits.text = Loc.T("hud.credits_short", Player.Wallet.Credits.ToString("N0"));
             testMode.text = Player.Config && Player.Config.testMode ? Loc.T("hud.test_mode") : "";
             sector.text = Player.SectorName;
 
@@ -343,6 +406,7 @@ namespace PulseFactor
             targetTriangle.style.display = DisplayStyle.None;
             arrow.style.display = DisplayStyle.None;
             leadMarker.style.display = DisplayStyle.None;
+            UpdateTargetPanel(current, camWorld);
             if (current == null) return;
             UpdateLead(cam, current);
 
@@ -384,6 +448,23 @@ namespace PulseFactor
                 Place(arrow, ToPanel(edge));
                 arrow.style.rotate = new Rotate(new Angle(Mathf.Atan2(v.x, v.y) * Mathf.Rad2Deg));
             }
+        }
+
+        // Painel do alvo no alto da tela (terceira pessoa): nome, distancia e, se for nave, escudo e casco.
+        void UpdateTargetPanel(ITargetable current, WorldPosition camWorld)
+        {
+            bool cockpit = Player.CameraRig && Player.CameraRig.CurrentMode == CameraRig.Mode.Cockpit;
+            bool show = current != null && !cockpit;
+            targetPanel.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!show) return;
+            targetName.text = TargetNames.WithKind(current);
+            targetName.style.color = KindColor(current.Kind);
+            targetInfo.text = HudModel.FormatDistance(Unity.Mathematics.math.length(current.Position - camWorld));
+            var health = current is Component c && c ? c.GetComponent<ShipHealth>() : null;
+            targetBars.style.display = health ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!health) return;
+            SetFill(targetShield, health.State.ShieldFraction);
+            SetFill(targetHull, health.State.HullFraction);
         }
 
         // Ponto de antecipacao: alvo nave + arma de projetil equipada.

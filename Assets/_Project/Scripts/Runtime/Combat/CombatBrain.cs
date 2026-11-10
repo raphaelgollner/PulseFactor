@@ -136,6 +136,7 @@ namespace PulseFactor
             var health = GetComponent<ShipHealth>();
             var pos = transform.position;
             Impact.Spawn(pos, Vector3.up, 40f, 0.9f, new Color(1f, 0.55f, 0.2f));
+            Sfx.PlayAt("explosion", pos, 1f, UnityEngine.Random.Range(0.9f, 1.1f), 6000f);
             if (health.Faction == ShipHealth.PirateFaction)
             {
                 LootCrate.Spawn(pos, LootTable.Pirate(new System.Random(LootSeed)));

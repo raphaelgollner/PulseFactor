@@ -14,6 +14,7 @@ namespace PulseFactor
             key = textKey;
             args = arguments;
             until = Time.unscaledTime + seconds;
+            Sfx.Ui("ui_notice", 0.8f);
             MessageLog.Add(Loc.T(textKey, arguments), FeedTones.For(textKey));
         }
 

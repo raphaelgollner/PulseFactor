@@ -53,6 +53,7 @@ namespace PulseFactor
 
             Player = BuildPlayer(cam, save);
             origin.Focus = Player.Ship.transform;
+            Player.Ship.gameObject.AddComponent<ShipAudio>().Player = Player;
 
             var contracts = new GameObject("Contracts").AddComponent<ContractService>();
             contracts.Galaxy = galaxy;

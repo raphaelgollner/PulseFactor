@@ -21,6 +21,8 @@ namespace PulseFactor
         VisualElement notice;
         Label noticeText;
         Button noticeOk;
+        Action refreshVolumes;
+        static readonly Vector3 SunDirection = new(0.55f, 0.25f, 1f);
 
         void OnEnable()
         {
@@ -32,6 +34,16 @@ namespace PulseFactor
             root.Clear();
             var sheet = Resources.Load<StyleSheet>("PulseUI");
             if (sheet) root.styleSheets.Add(sheet);
+            UiSounds.Attach(root);
+            BuildBackdrop();
+
+            // Faixa escura a esquerda (atras do logo e da lista) e versao no canto.
+            var shade = new VisualElement();
+            shade.AddToClassList("menu-shade");
+            root.Add(shade);
+            var version = new Label("v" + Application.version);
+            version.AddToClassList("menu-version");
+            root.Add(version);
 
             var screen = new VisualElement();
             screen.AddToClassList("menu-screen");
@@ -72,6 +84,7 @@ namespace PulseFactor
             var langs = Row(options);
             Btn(langs, () => Loc.SetLanguage("pt-BR")).text = "Português";
             Btn(langs, () => Loc.SetLanguage("en")).text = "English";
+            refreshVolumes = UiSounds.AddVolumeRows(options);
             optionsBack = Btn(options, () => Show(main));
 
             confirm = new VisualElement();
@@ -117,6 +130,7 @@ namespace PulseFactor
             quit.text = Loc.T("pause.quit");
             optionsBack.text = Loc.T("pause.back");
             languageLabel.text = Loc.T("pause.language");
+            refreshVolumes?.Invoke();
             confirmText.text = Loc.T(confirmNewGame ? "menu.new_game_confirm" : "menu.quit_confirm");
             confirmNote.text = Loc.T(confirmNewGame ? "menu.new_game_note" : "");
             confirmNote.style.display = confirmNewGame ? DisplayStyle.Flex : DisplayStyle.None;
@@ -128,6 +142,17 @@ namespace PulseFactor
             main.style.display = p == main ? DisplayStyle.Flex : DisplayStyle.None;
             options.style.display = p == options ? DisplayStyle.Flex : DisplayStyle.None;
             confirm.style.display = p == confirm ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        // Fundo do menu: a mesma nebulosa do jogo, com a camera girando bem devagar.
+        static void BuildBackdrop()
+        {
+            var cam = Camera.main;
+            if (!cam || cam.GetComponent<SlowTurn>()) return;
+            PostFx.Create(cam);
+            SkyDirector.Create(cam).Apply("aster", SunDirection);
+            cam.transform.rotation = Quaternion.LookRotation(new Vector3(-0.4f, 0.1f, 1f));
+            cam.gameObject.AddComponent<SlowTurn>();
         }
 
         void Continue()

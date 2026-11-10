@@ -41,7 +41,10 @@ namespace PulseFactor
         {
             if (!Alive || Invulnerable || amount <= 0f) return;
             if (attacker && attacker != this) LastAttacker = attacker;
+            bool shielded = State.Shield > 0f;
             State.Apply(amount);
+            // Impacto em outras naves (o do jogador toca no ShipAudio); raio continuo da dano miudo por quadro e fica sem som.
+            if (!IsPlayer && amount >= 2f) Sfx.PlayAt(shielded ? "hit_shield" : "hit_hull", transform.position, 0.55f, UnityEngine.Random.Range(0.92f, 1.08f));
             Damaged?.Invoke(amount, attacker);
             if (State.Dead) Destroyed?.Invoke(attacker);
         }

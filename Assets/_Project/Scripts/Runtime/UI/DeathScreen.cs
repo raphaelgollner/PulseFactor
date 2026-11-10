@@ -21,6 +21,7 @@ namespace PulseFactor
             root.Clear();
             var sheet = Resources.Load<StyleSheet>("PulseUI");
             if (sheet) root.styleSheets.Add(sheet);
+            UiSounds.Attach(root);
             var overlay = new VisualElement();
             overlay.AddToClassList("death-overlay");
             root.Add(overlay);
