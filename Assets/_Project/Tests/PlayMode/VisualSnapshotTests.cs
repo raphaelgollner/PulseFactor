@@ -194,6 +194,10 @@ namespace PulseFactor.Tests
             yield return Shot("17_guided_aligning", hud);
             yield return new WaitForSeconds(6f);
             yield return Shot("18_guided_charging", hud);
+            player.CameraRig.SetMode(CameraRig.Mode.Cockpit);
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("18b_guided_cockpit", hud);
+            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
             yield return new WaitForSeconds(12f);
             yield return Shot("19_guided_travel", hud);
         }

@@ -212,7 +212,9 @@ namespace PulseFactor
             var warp = Player.Warp;
             bool cancelled = warp && Time.unscaledTime - warp.GuidedCancelledAt < 2.5f;
             bool busy = warp && warp.GuidedBusy;
-            guided.style.display = !cinematic && (busy || cancelled) ? DisplayStyle.Flex : DisplayStyle.None;
+            // No cockpit a dobra vai para o painel central; em terceira pessoa, faixa compacta no topo.
+            bool cockpit = Player.CameraRig && Player.CameraRig.CurrentMode == CameraRig.Mode.Cockpit;
+            guided.style.display = !cinematic && !cockpit && (busy || cancelled) ? DisplayStyle.Flex : DisplayStyle.None;
             if (!busy && !cancelled) return;
             guided.EnableInClassList("guided-cancelled", cancelled && !busy);
             if (!busy)

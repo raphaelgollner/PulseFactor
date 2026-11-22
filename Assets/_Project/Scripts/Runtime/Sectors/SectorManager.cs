@@ -59,6 +59,7 @@ namespace PulseFactor
                     _ => StationBuilder.Build(s.def, Context.Config, Context.Reputation, pos, Context.HullMaterial, Context.LightMaterial, Context.Economy),
                 };
                 station.transform.SetParent(root.transform, true);
+                station.gameObject.AddComponent<ColliderSleep>();
                 Stations.Add(station);
             }
             OrientStations(sector);
@@ -182,6 +183,9 @@ namespace PulseFactor
             var field = go.AddComponent<AsteroidField>();
             field.Build(f.def, center, Context.AsteroidMaterial);
             Fields.Add(field);
+            var sleep = go.AddComponent<ColliderSleep>();
+            sleep.WakeDistance = f.def.radius + 20000f;
+            sleep.CenterOf = () => FloatingOrigin.Instance ? field.Center.ToLocal(FloatingOrigin.Instance.Origin) : Vector3.zero;
             if (!f.pirates || Context.Catalog.Count == 0) return;
             var spawner = go.AddComponent<PirateSpawner>();
             spawner.Field = field;

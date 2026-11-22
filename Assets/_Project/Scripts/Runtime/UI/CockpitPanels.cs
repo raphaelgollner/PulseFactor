@@ -56,7 +56,8 @@ namespace PulseFactor
             public UIDocument doc;
             public RenderTexture texture;
             public Transform mount;
-            public VisualElement root, tabs, body, radar, chat, standby;
+            public VisualElement root, tabs, body, radar, chat, standby, guided, alignFill, chargeFill, cancelFill;
+            public Label guidedTitle, alignLabel, chargeLabel, guidedInfo;
             public Label header, footerLeft, footerRight, standbyLabel, title;
             public readonly List<Button> tabButtons = new();
             public string signature;
@@ -160,7 +161,7 @@ namespace PulseFactor
         {
             var host = ScreenHost ?? (Hud ? Hud.HudLayer : null);
             if (screenPanels.Count > 0 || host == null) return;
-            foreach (var kind in new[] { "Center", "Left", "Right" })
+            foreach (var kind in new[] { "Left", "Right" })
             {
                 var p = new Panel { kind = kind };
                 p.root = new VisualElement();
@@ -188,6 +189,17 @@ namespace PulseFactor
                     p.chat = new VisualElement();
                     p.chat.AddToClassList("panel-chat");
                     p.root.Add(p.chat);
+                    // Dobra guiada: ocupa a tela central enquanto alinha, carrega e viaja.
+                    p.guided = new VisualElement { pickingMode = PickingMode.Ignore };
+                    p.guided.AddToClassList("cp-guided");
+                    p.root.Add(p.guided);
+                    p.guidedTitle = Lbl(p.guided, "cp-guided-title");
+                    p.alignLabel = Lbl(p.guided, "cp-guided-label");
+                    p.alignFill = GuidedBar(p.guided, "cp-guided-fill-align");
+                    p.chargeLabel = Lbl(p.guided, "cp-guided-label");
+                    p.chargeFill = GuidedBar(p.guided, "cp-guided-fill-charge");
+                    p.guidedInfo = Lbl(p.guided, "cp-guided-info");
+                    p.cancelFill = GuidedBar(p.guided, "cp-guided-fill-cancel", "cp-guided-cancel");
                     var footer = new VisualElement();
                     footer.AddToClassList("cp-footer");
                     p.root.Add(footer);
@@ -228,6 +240,17 @@ namespace PulseFactor
                     p.footerLeft = Lbl(p.root, "cp-top-line");
                     break;
             }
+        }
+
+        static VisualElement GuidedBar(VisualElement parent, string fillClass, string barClass = "cp-guided-bar")
+        {
+            var bar = new VisualElement { pickingMode = PickingMode.Ignore };
+            bar.AddToClassList(barClass);
+            var fill = new VisualElement { pickingMode = PickingMode.Ignore };
+            fill.AddToClassList(fillClass);
+            bar.Add(fill);
+            parent.Add(bar);
+            return fill;
         }
 
         static Label Lbl(VisualElement parent, string classes)
@@ -456,9 +479,11 @@ namespace PulseFactor
         void UpdateCenter(Panel p)
         {
             p.header.text = Loc.T("cp.header", Loc.T("system.name"), SectorShortName());
-            bool chat = Comms.Active;
-            p.radar.style.display = chat ? DisplayStyle.None : DisplayStyle.Flex;
+            bool guided = UpdateGuided(p);
+            bool chat = Comms.Active && !guided;
+            p.radar.style.display = chat || guided ? DisplayStyle.None : DisplayStyle.Flex;
             p.chat.style.display = chat ? DisplayStyle.Flex : DisplayStyle.None;
+            if (guided) { p.chat.style.display = DisplayStyle.None; return; }
             if (!chat)
             {
                 BuildBlips(p);
@@ -496,6 +521,47 @@ namespace PulseFactor
                 if (i == Comms.Lines.Count - 1) l.AddToClassList("panel-chat-new");
                 p.chat.Add(l);
             }
+        }
+
+        // Tela da dobra guiada no painel central; devolve se ela esta na tela.
+        bool UpdateGuided(Panel p)
+        {
+            var warp = Player.Warp;
+            bool cancelled = warp && Time.unscaledTime - warp.GuidedCancelledAt < 2.5f;
+            bool busy = warp && warp.GuidedBusy;
+            bool show = busy || cancelled;
+            p.guided.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!show) return false;
+            p.guided.EnableInClassList("cp-guided-cancelled", !busy);
+            var drive = warp.Drive;
+            bool travelling = drive.State is WarpState.Active or WarpState.Exiting;
+            var rows = busy && !travelling ? DisplayStyle.Flex : DisplayStyle.None;
+            p.alignLabel.style.display = p.alignFill.parent.style.display = rows;
+            p.chargeLabel.style.display = p.chargeFill.parent.style.display = rows;
+            if (!busy)
+            {
+                p.guidedTitle.text = Loc.T("hud.guided_cancelled");
+                p.guidedInfo.text = "";
+                p.cancelFill.style.width = 0;
+                p.footerLeft.text = "";
+                p.footerRight.text = "";
+                return true;
+            }
+            var target = warp.LockedTarget;
+            p.guidedTitle.text = Loc.T("hud.guided_title", target != null ? TargetNames.Of(target) : "");
+            bool off = drive.State == WarpState.Aligning && !warp.Aligned;
+            p.alignLabel.text = Loc.T(off ? "hud.guided_align_off" : "hud.guided_align");
+            p.alignLabel.EnableInClassList("cp-guided-warn", off);
+            p.alignFill.style.width = Length.Percent(100f * (drive.State == WarpState.Aligning ? drive.AlignProgress : 1f));
+            p.chargeLabel.text = Loc.T("hud.guided_charge");
+            p.chargeFill.style.width = Length.Percent(100f * (drive.State == WarpState.Charging ? drive.ChargeProgress : drive.State == WarpState.Aligning ? 0f : 1f));
+            p.guidedInfo.text = travelling
+                ? Loc.T("hud.guided_info_travel", HudModel.FormatDistance(warp.RemainingDistance), HudModel.FormatSpeed(drive.Speed))
+                : Loc.T("hud.guided_info_hold");
+            p.cancelFill.style.width = Length.Percent(100f * warp.CancelHoldProgress);
+            p.footerLeft.text = Loc.T("cp.footer_target", target != null ? TargetNames.Of(target) : "—", HudModel.FormatDistance(warp.DistanceToTarget));
+            p.footerRight.text = "";
+            return true;
         }
 
         string SectorShortName()

@@ -61,6 +61,28 @@ namespace PulseFactor.Tests
             Place(boot, field.Center + new Unity.Mathematics.double3(0, 300, -2500), Vector3.zero, field);
             yield return Measure("dentro de um campo do Cinturao");
             Debug.Log($"[perf] rochas soltas em volta da camera: {Object.FindAnyObjectByType<AsteroidScatter>().RockCount}");
+
+            // Em dobra: guiada de um portal de Centaurus ate a lua Nesso (rebase da origem a cada quadro).
+            sectors.Jump(centaurus, centaurus.gates[0].id);
+            yield return null;
+            var nesso = Object.FindObjectsByType<CelestialBody>(FindObjectsSortMode.None).First(b => b.Id == "nesso");
+            var warp = boot.Player.Warp;
+            boot.Player.Ship.transform.rotation = Quaternion.LookRotation(nesso.Position.ToLocal(FloatingOrigin.Instance.Origin) - boot.Player.Ship.transform.position);
+            boot.Player.Targets.Select(nesso);
+            warp.StartGuided();
+            float wait = 0f;
+            var shipT = boot.Player.Ship.transform;
+            while (warp.Drive.State != WarpState.Active && wait < 25f)
+            {
+                // "O jogador mira": mantem o nariz no alvo enquanto alinha.
+                if (warp.Drive.State == WarpState.Aligning)
+                    shipT.rotation = Quaternion.LookRotation(nesso.Position.ToLocal(FloatingOrigin.Instance.Origin) - shipT.position);
+                wait += Time.deltaTime;
+                yield return null;
+            }
+            Debug.Log($"[perf] dobra: estado {warp.Drive.State}, alinhado {warp.Aligned}, bloqueio {warp.MassLocked}, {wait:0.0} s");
+            yield return Measure("centaurus em dobra guiada (" + warp.Drive.State + ")", 40);
+            if (warp.GuidedBusy) warp.CancelGuided(false);
             Debug.Log($"[perf] objetos ativos: {Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).Length}, renderers: {Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Length}, alvos: {TargetRegistry.All.Count()}");
             foreach (var r in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None).Where(f => f.sharedMesh).OrderByDescending(f => f.sharedMesh.vertexCount).Take(8))
                 Debug.Log($"[perf] malha grande: {r.name} {r.sharedMesh.vertexCount} vertices");
