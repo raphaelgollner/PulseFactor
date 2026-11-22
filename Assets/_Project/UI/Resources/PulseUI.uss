@@ -422,3 +422,6 @@
 .tcm-contract-btn { align-self: flex-start; margin: 6px 0 0 0; font-size: 12px; padding: 4px 10px; }
 .tcm .map-label { width: auto; translate: -50% 0; font-size: 13px; color: rgb(226, 236, 244); background-color: rgba(7, 11, 16, 0.8); padding: 1px 6px; -unity-text-align: upper-center; }
 .tcm-gate-label { color: rgb(160, 180, 255); background-color: rgba(0, 0, 0, 0); font-size: 12px; }
+
+/* Botao escolhido numa linha de opcoes (tema classico). */
+.btn-selected { background-color: rgb(255, 158, 44); color: rgb(12, 14, 16); }

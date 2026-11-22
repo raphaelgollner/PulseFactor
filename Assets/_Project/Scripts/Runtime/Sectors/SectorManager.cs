@@ -154,6 +154,7 @@ namespace PulseFactor
             TargetRegistry.Unregister(body); // o sol nao e alvo de dobra
             proxy.AddGlow(new Color(1f, 0.86f, 0.62f) * 2.5f);
             go.AddComponent<SunLight>();
+            SunFlare.Attach(proxy.Visual);
         }
 
         void BuildBody(SolarSystemDef.Body b, double3 pos)

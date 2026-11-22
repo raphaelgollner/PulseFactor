@@ -11,12 +11,12 @@ namespace PulseFactor
         const float Span = 58f, Gap = 1.3f, Width = 7f;
         const float OuterRadius = 172f, InnerRadius = 158f;
 
-        static readonly Color Track = new(0.55f, 0.75f, 0.85f, 0.14f);
-        static readonly Color ShieldColor = new(0.27f, 0.67f, 1f, 0.95f);
-        static readonly Color HullColor = new(1f, 0.62f, 0.25f, 0.95f);
-        static readonly Color HullLow = new(1f, 0.24f, 0.2f, 1f);
-        static readonly Color BoostColor = new(0.47f, 1f, 0.82f, 0.95f);
-        static readonly Color EnergyColor = new(1f, 0.67f, 0.24f, 0.95f);
+        static Color Track => UiTheme.T(new Color(0.55f, 0.75f, 0.85f, 0.14f));
+        static Color ShieldColor => UiTheme.T(new Color(0.27f, 0.67f, 1f, 0.95f));
+        static Color HullColor => UiTheme.T(new Color(1f, 0.62f, 0.25f, 0.95f));
+        static Color HullLow => UiTheme.T(new Color(1f, 0.24f, 0.2f, 1f));
+        static Color BoostColor => UiTheme.T(new Color(0.47f, 1f, 0.82f, 0.95f));
+        static Color EnergyColor => UiTheme.T(new Color(1f, 0.67f, 0.24f, 0.95f));
 
         float shield = 1f, hull = 1f, boost = 1f, energy = 1f;
 

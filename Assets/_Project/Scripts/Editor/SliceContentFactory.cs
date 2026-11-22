@@ -207,11 +207,17 @@ namespace PulseFactor.EditorTools
             Field(nulus, "nulus_field", "sulun", 5e6, 200, 180, 4000, 707, true,
                 (r["cobalt"], 30), (r["titanium"], 30), (r["iron"], 25), (r["copper"], 15));
 
-            // Luas com o modelo de lua do projeto, tingido com a cor de cada uma.
-            foreach (var s in new[] { venera, nymora, aster, centaurus, nulus })
+            // Planetas e luas com as texturas geradas (Docs/Art/make_planets.py); sem textura, a lua do projeto tingida.
+            const string Gen = "Planets/Generated";
+            foreach (var s in new[] { venera, nymora, aster, centaurus, glacio, nulus })
                 foreach (var b in s.bodies)
-                    if (!string.IsNullOrEmpty(b.parentId))
+                {
+                    if (b.id == "aster") continue; // textura propria
+                    if (File.Exists($"{PrefabsDir}/{Gen}/{b.id}_color.png"))
+                        BodyModel(s, b.id, "Moons/moon1.obj", $"{Gen}/{b.id}_color.png", $"{Gen}/{b.id}_normal.png", null);
+                    else if (!string.IsNullOrEmpty(b.parentId))
                         BodyModel(s, b.id, "Moons/moon1.obj", "Moons/moon1_texture.png", "Moons/moon1_normal.png", null, b.color);
+                }
 
             venera.dominantCorporationId = "magna";
             nymora.dominantCorporationId = "nova";

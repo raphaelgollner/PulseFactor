@@ -1,0 +1,220 @@
+/* Tema "Terminal CRT" (cassette futurism): fosforo sobre preto, contorno fino, abas invertidas,
+   linhas de varredura nas telas grandes e fonte monoespacada (Cascadia Mono, licenca OFL).
+   Variaveis no elemento raiz de cada documento: .theme-crt + .phosphor-green / .phosphor-amber.
+   Legibilidade: texto principal no fosforo cheio, secundario no fosforo medio (nunca abaixo de ~50%),
+   perigo sempre em vermelho. */
+
+.theme-crt {
+    --p: rgb(121, 255, 142);
+    --pm: rgb(86, 190, 104);
+    --pd: rgb(42, 122, 56);
+    --pf: rgba(121, 255, 142, 0.13);
+    --bg: rgb(3, 9, 5);
+    --bgp: rgba(3, 10, 6, 0.9);
+    --bgh: rgba(3, 10, 6, 0.62);
+    --hi: rgb(222, 255, 228);
+    --warn: rgb(255, 84, 64);
+    -unity-font: resource("Fonts/CascadiaMono");
+    -unity-font-definition: initial;
+    color: var(--p);
+    text-shadow: 0 0 4px rgba(121, 255, 142, 0.35);
+}
+.theme-crt.phosphor-amber {
+    --p: rgb(255, 179, 71);
+    --pm: rgb(204, 138, 52);
+    --pd: rgb(138, 84, 24);
+    --pf: rgba(255, 179, 71, 0.13);
+    --bg: rgb(8, 5, 2);
+    --bgp: rgba(10, 6, 2, 0.9);
+    --bgh: rgba(10, 6, 2, 0.62);
+    --hi: rgb(255, 238, 206);
+    text-shadow: 0 0 4px rgba(255, 179, 71, 0.35);
+}
+
+/* ---------- Texto ---------- */
+.theme-crt .label, .theme-crt .label-big, .theme-crt .target-panel-name, .theme-crt .credits, .theme-crt .sector,
+.theme-crt .contract-line, .theme-crt .cine-label, .theme-crt .welcome-text, .theme-crt .map-title, .theme-crt .map-label,
+.theme-crt .panel-title, .theme-crt .panel-bar-label, .theme-crt .panel-feed, .theme-crt .panel-small, .theme-crt .panel-feed-small,
+.theme-crt .panel-ship-header, .theme-crt .panel-ship-name, .theme-crt .panel-chat-new, .theme-crt .panel-clock,
+.theme-crt .part-name, .theme-crt .shipyard-stat-title, .theme-crt .shipyard-price, .theme-crt .preparing-title, .theme-crt .storage-state,
+.theme-crt .notice-text, .theme-crt .menu-logo, .theme-crt .pause-title, .theme-crt .setting-label, .theme-crt .setting-value,
+.theme-crt .message, .theme-crt .weapon-list, .theme-crt .marker-label, .theme-crt .weapon-state, .theme-crt .death-title,
+.theme-crt .cell, .theme-crt .qty, .theme-crt .section-title, .theme-crt .shipyard-section, .theme-crt .part-price, .theme-crt .swatch-label,
+.theme-crt .gauge-label, .theme-crt .dev-banner-text, .theme-crt .test-mode, .theme-crt .pause-confirm, .theme-crt .pause-controls-text,
+.theme-crt .cp-header, .theme-crt .cp-footer-text, .theme-crt .cp-text, .theme-crt .cp-top-system, .theme-crt .cp-top-line, .theme-crt .cp-top-feed,
+.theme-crt .guided-title, .theme-crt .guided-label, .theme-crt .cp-guided-title, .theme-crt .cp-guided-label,
+.theme-crt .tcm-title, .theme-crt .tcm-stat-value, .theme-crt .tcm-side-title, .theme-crt .tcm-result-name, .theme-crt .tcm-info-name,
+.theme-crt .tcm-contract-text, .theme-crt .tcm-contract-type, .theme-crt .route-label, .theme-crt .cp-edge-label {
+    color: var(--p);
+}
+.theme-crt .label-small, .theme-crt .target-panel-info, .theme-crt .map-hint, .theme-crt .map-desc, .theme-crt .cp-right, .theme-crt .cp-footer-right,
+.theme-crt .cp-muted .cp-text, .theme-crt .tcm-hint, .theme-crt .tcm-stat-caption, .theme-crt .tcm-result-sector, .theme-crt .tcm-muted,
+.theme-crt .tcm-info-line, .theme-crt .tcm-contract-where, .theme-crt .guided-info, .theme-crt .cp-guided-info, .theme-crt .part-stat,
+.theme-crt .pause-note, .theme-crt .menu-version, .theme-crt .panel-chat-line, .theme-crt .shipyard-stat, .theme-crt .menu-subtitle,
+.theme-crt .panel-ship-sub {
+    color: var(--pm);
+}
+.theme-crt .cp-standby-text { color: var(--pd); }
+.theme-crt .label-warn, .theme-crt .label-bad, .theme-crt .panel-hostile, .theme-crt .shipyard-warning, .theme-crt .guided-warn, .theme-crt .cp-guided-warn,
+.theme-crt .cp-hostile .cp-text, .theme-crt .feed-red, .theme-crt .message.feed-red, .theme-crt .panel-feed-small.feed-red, .theme-crt .cp-feed.feed-red .cp-text {
+    color: var(--warn);
+}
+.theme-crt .feed-orange, .theme-crt .message.feed-orange, .theme-crt .panel-feed-small.feed-orange, .theme-crt .cp-feed.feed-orange .cp-text,
+.theme-crt .feed-green, .theme-crt .message.feed-green, .theme-crt .panel-feed-small.feed-green, .theme-crt .cp-feed.feed-green .cp-text,
+.theme-crt .cp-title-row .cp-text, .theme-crt .cp-ally .cp-text {
+    color: var(--hi);
+}
+.theme-crt .feed-blue, .theme-crt .message.feed-blue, .theme-crt .panel-feed-small.feed-blue, .theme-crt .cp-feed.feed-blue .cp-text,
+.theme-crt .cp-station .cp-text, .theme-crt .cp-gate .cp-text {
+    color: var(--p);
+}
+
+/* ---------- Caixas: fundo escuro e contorno fino de fosforo ---------- */
+.theme-crt .target-panel, .theme-crt .contract-line, .theme-crt .weapon-list, .theme-crt .slot, .theme-crt .message,
+.theme-crt .map-info, .theme-crt .guided, .theme-crt .welcome-text, .theme-crt .route-label {
+    background-color: var(--bgh);
+    border-width: 1px;
+    border-color: var(--p);
+    border-radius: 0;
+}
+.theme-crt .slot-secondary { border-color: var(--pm); }
+.theme-crt .sector { border-left-width: 0; padding-left: 0; }
+.theme-crt .credits { color: var(--hi); }
+
+.theme-crt .pause-box, .theme-crt .terminal, .theme-crt .debug-box {
+    background-color: var(--bgp);
+    border-width: 1px;
+    border-color: var(--p);
+    border-radius: 0;
+    background-image: resource("Scanlines");
+    background-repeat: repeat repeat;
+    background-size: 4px 3px;
+}
+.theme-crt .pause-overlay { background-color: rgba(0, 0, 0, 0.7); }
+.theme-crt .death-overlay { background-color: rgba(30, 0, 0, 0.78); }
+.theme-crt .menu-box { background-color: var(--bgp); border-width: 1px; border-color: var(--p); padding: 18px 20px; }
+.theme-crt .pause-title { border-bottom-color: var(--pd); }
+
+/* Alerta e aviso: faixas cheias, sem ambiguidade. */
+.theme-crt .alert { background-color: var(--warn); color: rgb(10, 4, 2); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.theme-crt .notice { background-color: var(--p); color: var(--bg); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+
+/* ---------- Botoes e abas: contorno; ativo = invertido ---------- */
+.theme-crt .btn, .theme-crt .btn.pause-button {
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--p);
+    border-width: 1px;
+    border-color: var(--p);
+    border-radius: 0;
+    -unity-font-style: normal;
+}
+.theme-crt .btn:hover, .theme-crt .btn-selected, .theme-crt .btn-launch {
+    background-color: var(--p);
+    color: var(--bg);
+    border-color: var(--p);
+    text-shadow: 0 0 0 rgba(0, 0, 0, 0);
+}
+.theme-crt .btn:active { background-color: var(--hi); color: var(--bg); }
+.theme-crt .btn:disabled { color: var(--pd); border-color: var(--pd); background-color: rgba(0, 0, 0, 0); }
+.theme-crt .btn-danger { border-color: var(--warn); color: var(--warn); }
+.theme-crt .btn-danger:hover { background-color: var(--warn); color: rgb(10, 4, 2); }
+.theme-crt .btn-deliver { border-color: var(--hi); color: var(--hi); }
+
+.theme-crt .tab { color: var(--pm); border-bottom-color: rgba(0, 0, 0, 0); }
+.theme-crt .tab:hover { color: var(--p); background-color: var(--pf); }
+.theme-crt .tab-active, .theme-crt .tab-active:hover { background-color: var(--p); color: var(--bg); border-bottom-color: var(--p); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.theme-crt .terminal-tabs { border-color: var(--pd); }
+
+.theme-crt .market-row, .theme-crt .contract-row, .theme-crt .storage-row { border-color: var(--pd); }
+.theme-crt .market-row:hover, .theme-crt .contract-row:hover, .theme-crt .storage-row:hover { background-color: var(--pf); }
+.theme-crt .demand-high { color: var(--hi); }
+.theme-crt .demand-medium { color: var(--p); }
+.theme-crt .demand-low { color: var(--pm); }
+
+.theme-crt .part-card { background-color: var(--bgh); border-width: 1px; border-color: var(--pd); }
+.theme-crt .part-card:hover { background-color: var(--pf); border-color: var(--p); }
+.theme-crt .part-card-selected { border-color: var(--p); background-color: var(--pf); }
+
+/* ---------- Barras: blocos de fosforo ---------- */
+.theme-crt .bar, .theme-crt .panel-bar, .theme-crt .cargo-bar, .theme-crt .cp-bar, .theme-crt .guided-bar, .theme-crt .cp-guided-bar {
+    background-color: var(--bg);
+    border-width: 1px;
+    border-color: var(--pm);
+    border-radius: 0;
+}
+.theme-crt .bar-fill, .theme-crt .cargo-fill, .theme-crt .cp-bar-fill, .theme-crt .bar-shield, .theme-crt .bar-boost, .theme-crt .bar-cargo, .theme-crt .bar-fuel,
+.theme-crt .cp-fill-shield, .theme-crt .cp-fill-energy, .theme-crt .cp-fill-boost, .theme-crt .cp-fill-cargo, .theme-crt .cp-fill-neutral,
+.theme-crt .guided-fill-align, .theme-crt .guided-fill-charge, .theme-crt .cp-guided-fill-align, .theme-crt .cp-guided-fill-charge {
+    background-color: var(--p);
+    border-radius: 0;
+}
+.theme-crt .bar-hull, .theme-crt .cp-fill-hull, .theme-crt .cp-fill-ally { background-color: var(--hi); }
+.theme-crt .cp-fill-hostile, .theme-crt .guided-fill-cancel, .theme-crt .cp-guided-fill-cancel { background-color: var(--warn); }
+.theme-crt .guided-fill-charge, .theme-crt .cp-guided-fill-charge { background-color: var(--hi); }
+
+/* ---------- Icones e marcadores ---------- */
+.theme-crt .icon { border-color: var(--p); }
+.theme-crt .icon-planet, .theme-crt .icon-moon, .theme-crt .icon-gate, .theme-crt .icon-ship { border-color: var(--p); background-color: rgba(0, 0, 0, 0); }
+.theme-crt .icon-station { background-color: var(--p); border-color: var(--p); }
+.theme-crt .icon-station > .icon-dollar { color: var(--bg); }
+.theme-crt .icon-asteroid, .theme-crt .icon-field, .theme-crt .icon-dot { border-color: var(--pm); }
+.theme-crt .icon-pirate { border-color: var(--warn); background-color: rgba(0, 0, 0, 0); }
+.theme-crt .icon-loot { border-color: var(--hi); }
+.theme-crt .icon-inner { border-color: var(--p); }
+.theme-crt .target-bracket { border-color: var(--hi); }
+.theme-crt .route-marker { border-color: var(--hi); background-color: var(--pf); }
+.theme-crt .route-arrow { border-bottom-color: var(--hi); }
+.theme-crt .reticle { border-color: var(--p); }
+.theme-crt .center-dot { background-color: var(--p); }
+.theme-crt .lead-marker { border-color: var(--hi); }
+.theme-crt .tri-neutral { border-top-color: var(--hi); }
+.theme-crt .tri-ally { border-top-color: var(--p); }
+.theme-crt .tri-enemy { border-bottom-color: var(--warn); }
+
+/* ---------- Telas da cabine e paineis de terceira pessoa ---------- */
+.theme-crt .cp-physical, .theme-crt .cp-screen {
+    background-color: var(--bg);
+    border-width: 2px;
+    border-color: var(--pd);
+    background-image: resource("Scanlines");
+    background-repeat: repeat repeat;
+    background-size: 4px 3px;
+}
+.theme-crt .cp-screen { background-color: var(--bgp); border-width: 1px; border-color: var(--p); }
+.theme-crt .cp-header { background-color: rgba(0, 0, 0, 0); border-bottom-width: 1px; border-color: var(--p); color: var(--p); }
+.theme-crt .cp-footer { background-color: rgba(0, 0, 0, 0); border-top-width: 1px; border-color: var(--p); }
+.theme-crt .cp-tabs { background-color: rgba(0, 0, 0, 0); border-bottom-width: 1px; border-color: var(--pd); }
+.theme-crt .cp-tab { color: var(--pm); border-width: 1px; border-color: var(--pd); border-radius: 0; -unity-font-style: normal; }
+.theme-crt .cp-tab:hover { color: var(--p); border-color: var(--p); background-color: var(--pf); }
+.theme-crt .cp-tab-active, .theme-crt .cp-tab-active:hover { background-color: var(--p); color: var(--bg); border-color: var(--p); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.theme-crt .cp-row { border-color: var(--pd); }
+.theme-crt .cp-button { color: var(--p); border-width: 1px; border-color: var(--p); border-radius: 0; -unity-font-style: normal; }
+.theme-crt .cp-button:hover { background-color: var(--pf); color: var(--hi); border-color: var(--hi); }
+.theme-crt .cp-button-active, .theme-crt .cp-button-active:hover { background-color: var(--p); color: var(--bg); border-color: var(--p); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.theme-crt .cp-standby { background-color: var(--bg); }
+.theme-crt .cp-title-row .cp-text { -unity-font-style: normal; }
+.theme-crt .cp-guided-title { color: var(--hi); -unity-font-style: normal; }
+
+/* ---------- Mapa ---------- */
+.theme-crt .tcm, .theme-crt .map { background-color: var(--bg); }
+.theme-crt .tcm-top { background-color: rgba(0, 0, 0, 0); border-color: var(--p); border-bottom-width: 1px; }
+.theme-crt .tcm-title { color: var(--p); -unity-font-style: normal; }
+.theme-crt .tcm-side, .theme-crt .tcm-left, .theme-crt .tcm-right { background-color: var(--bg); border-color: var(--pd); }
+.theme-crt .tcm-side-title { color: var(--hi); -unity-font-style: normal; }
+.theme-crt .tcm-info, .theme-crt .tcm-contract { background-color: var(--bgh); border-width: 1px; border-left-width: 3px; border-color: var(--p); }
+.theme-crt .tcm-result { border-color: var(--pd); }
+.theme-crt .tcm .map-label { background-color: var(--bg); color: var(--p); border-width: 1px; border-color: var(--pd); }
+.theme-crt .tcm-gate-label { color: var(--pm); background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.theme-crt .map-node { border-color: var(--p); }
+.theme-crt .map-node:hover { border-color: var(--hi); }
+.theme-crt .map-node-here { border-color: var(--hi); }
+.theme-crt .map-node-selected { border-color: var(--hi); border-width: 3px; }
+.theme-crt .map-route { background-color: var(--pf); border-color: var(--hi); }
+
+/* ---------- Cinema e menu ---------- */
+.theme-crt .cine-bar { background-color: rgb(0, 0, 0); }
+.theme-crt .menu-logo { -unity-font-style: normal; letter-spacing: 14px; }
+.theme-crt .welcome-text { -unity-font-style: normal; }
+
+/* Fonte do terminal em todos os elementos (o tema padrao da Unity define a fonte por elemento). */
+.theme-crt * { -unity-font: resource("Fonts/CascadiaMono"); -unity-font-definition: initial; }

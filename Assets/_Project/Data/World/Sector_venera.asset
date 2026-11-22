@@ -36,8 +36,8 @@ MonoBehaviour:
     orbitAngleDeg: 0
     color: {r: 0.85, g: 0.65, b: 0.35, a: 1}
     isStar: 0
-    mesh: {fileID: 0}
-    material: {fileID: 0}
+    mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
+    material: {fileID: 2100000, guid: d6a1de9a359c55d4f98e6a47056598bb, type: 2}
     ring: {fileID: 0}
   - id: calico
     parentId: venera

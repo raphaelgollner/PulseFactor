@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -229,6 +230,89 @@ namespace PulseFactor.Tests
             FloatingOrigin.Instance.Rebase(open);
             yield return new WaitForSeconds(0.5f);
             yield return Shot("21_loose_asteroids", hud);
+        }
+
+        // Tema Terminal CRT: HUD, mapa, terminal docado e cabine, em fosforo verde e ambar.
+        [UnityTest]
+        public IEnumerator Capture_crt_theme()
+        {
+            string theme = PlayerPrefs.GetString("pulse.ui_theme", ""), phosphor = PlayerPrefs.GetString("pulse.ui_phosphor", "");
+            UiTheme.Set("crt");
+            foreach (var ph in UiTheme.Phosphors)
+            {
+                UiTheme.SetPhosphor(ph);
+                yield return LoadSlice();
+                var boot = Object.FindAnyObjectByType<GameBootstrap>();
+                var player = boot.Player;
+                var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
+                GameMessages.Post("msg.route_set", "Magna");
+                player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+                yield return new WaitForSeconds(0.5f);
+                yield return Shot($"30_crt_{ph}_hud", hud);
+                var panels = Object.FindAnyObjectByType<CockpitPanels>();
+                player.CameraRig.SetMode(CameraRig.Mode.Cockpit);
+                yield return new WaitForSeconds(0.4f);
+                yield return Shot($"31_crt_{ph}_cockpit", hud);
+                panels.SetTab(CockpitPanels.Side.Right, (int)CockpitPanels.RightTab.Status);
+                yield return new WaitForSeconds(0.8f);
+                yield return Shot($"32_crt_{ph}_cockpit_panel", hud);
+                panels.Close();
+                var map = Object.FindAnyObjectByType<SystemMapView>();
+                player.Route.SetDestination("centaurus", "ptolemy_ring");
+                map.Open();
+                yield return new WaitForSeconds(0.5f);
+                yield return Shot($"33_crt_{ph}_map", map.GetComponent<UIDocument>());
+                map.ShowSector(boot.galaxy.sectors.Find(s => s.id == "aster"));
+                yield return new WaitForSeconds(0.8f);
+                yield return Shot($"34_crt_{ph}_map_sector", map.GetComponent<UIDocument>());
+                map.Close();
+                player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+                Assert.IsTrue(player.Docking.RestoreDocked(player.Sectors.Stations[0], -1), "doca livre");
+                yield return new WaitForSeconds(3f);
+                yield return Shot($"35_crt_{ph}_terminal", Object.FindAnyObjectByType<StationTerminal>().GetComponent<UIDocument>());
+            }
+            if (File.Exists(MenuPath))
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(MenuPath, new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                yield return null;
+                yield return Shot("36_crt_amber_menu", Object.FindAnyObjectByType<MainMenu>().GetComponent<UIDocument>());
+            }
+            PlayerPrefs.SetString("pulse.ui_theme", theme);
+            PlayerPrefs.SetString("pulse.ui_phosphor", phosphor);
+        }
+
+        // Planetas com as texturas geradas, vistos do lado do sol; e o sol de frente (reflexo de lente).
+        [UnityTest]
+        public IEnumerator Capture_planets()
+        {
+            yield return LoadSlice();
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+            foreach (var id in new[] { "venera", "nymora", "centaurus", "glacio", "nulus" })
+            {
+                var sector = boot.galaxy.sectors.Find(s => s.id == id);
+                player.Sectors.Jump(sector, sector.gates[0].id);
+                yield return null;
+                var body = Object.FindObjectsByType<CelestialBody>(FindObjectsSortMode.None).First(b => b.Id == id);
+                var sun = ((Vector3)sector.sunDirection).normalized;
+                var dir = (sun + Vector3.Cross(sun, Vector3.up).normalized * 0.8f).normalized;
+                var pos = body.Position + (Unity.Mathematics.double3)(Unity.Mathematics.float3)(dir * (float)(body.Radius * 3.2));
+                player.Ship.GetComponent<WorldAnchor>().SetWorld(pos);
+                FloatingOrigin.Instance.Rebase(pos);
+                yield return null;
+                var ship = player.Ship.transform;
+                ship.rotation = Quaternion.LookRotation(body.Position.ToLocal(FloatingOrigin.Instance.Origin) - ship.position);
+                yield return new WaitForSeconds(0.4f);
+                yield return Shot("40_planet_" + id, null);
+                if (id == "centaurus")
+                {
+                    ship.rotation = Quaternion.LookRotation(sun + Vector3.up * 0.05f);
+                    yield return new WaitForSeconds(0.4f);
+                    yield return Shot("41_sun_flare", null);
+                }
+            }
         }
 
         static IEnumerator LoadSlice()

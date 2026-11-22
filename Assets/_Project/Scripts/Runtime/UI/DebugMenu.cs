@@ -26,8 +26,7 @@ namespace PulseFactor
         {
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
-            var sheet = Resources.Load<StyleSheet>("PulseUI");
-            if (sheet) root.styleSheets.Add(sheet);
+            UiTheme.Apply(root);
             UiSounds.Attach(root);
 
             var box = new VisualElement();

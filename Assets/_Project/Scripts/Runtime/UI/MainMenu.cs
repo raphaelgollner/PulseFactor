@@ -33,8 +33,7 @@ namespace PulseFactor
 
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
-            var sheet = Resources.Load<StyleSheet>("PulseUI");
-            if (sheet) root.styleSheets.Add(sheet);
+            UiTheme.Apply(root);
             UiSounds.Attach(root);
             BuildBackdrop();
 
@@ -86,6 +85,7 @@ namespace PulseFactor
             Btn(langs, () => Loc.SetLanguage("pt-BR")).text = "Português";
             Btn(langs, () => Loc.SetLanguage("en")).text = "English";
             refreshVolumes = UiSounds.AddVolumeRows(options);
+            UiTheme.AddThemeRow(options);
             optionsBack = Btn(options, () => Show(main));
 
             confirm = new VisualElement();

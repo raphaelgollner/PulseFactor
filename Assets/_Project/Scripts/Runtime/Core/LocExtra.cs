@@ -107,6 +107,14 @@ namespace PulseFactor
             ["map.height_above"] = ("▲ {0}° acima do plano", "▲ {0}° above the plane"),
             ["map.height_below"] = ("▼ {0}° abaixo do plano", "▼ {0}° below the plane"),
 
+            // Temas da interface
+            ["settings.theme"] = ("INTERFACE", "INTERFACE"),
+            ["theme.classic"] = ("Clássica", "Classic"),
+            ["theme.crt"] = ("Terminal CRT", "CRT Terminal"),
+            ["settings.phosphor"] = ("COR DO FÓSFORO", "PHOSPHOR COLOR"),
+            ["phosphor.green"] = ("Verde", "Green"),
+            ["phosphor.amber"] = ("Âmbar", "Amber"),
+
             // Controles
             ["controls.interact"] = ("F — terminal (docado)", "F — terminal (docked)"),
             ["controls.panels"] = ("4 / 5 — painel externo / interno (de novo: próxima aba; segure: fecha)", "4 / 5 — external / internal panel (again: next tab; hold: close)"),

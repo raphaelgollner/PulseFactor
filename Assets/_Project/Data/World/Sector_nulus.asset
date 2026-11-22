@@ -36,8 +36,8 @@ MonoBehaviour:
     orbitAngleDeg: 0
     color: {r: 0.5, g: 0.36, b: 0.32, a: 1}
     isStar: 0
-    mesh: {fileID: 0}
-    material: {fileID: 0}
+    mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
+    material: {fileID: 2100000, guid: 33ae8aa6a1be9ad48a928cac15b92f49, type: 2}
     ring: {fileID: 0}
   - id: sulun
     parentId: nulus

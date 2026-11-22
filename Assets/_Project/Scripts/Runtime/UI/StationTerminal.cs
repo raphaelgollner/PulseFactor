@@ -29,8 +29,7 @@ namespace PulseFactor
         {
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
-            var sheet = UnityEngine.Resources.Load<StyleSheet>("PulseUI");
-            if (sheet) root.styleSheets.Add(sheet);
+            UiTheme.Apply(root);
             UiSounds.Attach(root);
 
             welcome = new VisualElement();

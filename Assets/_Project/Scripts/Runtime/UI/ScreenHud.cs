@@ -41,8 +41,7 @@ namespace PulseFactor
             var doc = GetComponent<UIDocument>();
             root = doc.rootVisualElement;
             root.Clear();
-            var sheet = Resources.Load<StyleSheet>("PulseUI");
-            if (sheet) root.styleSheets.Add(sheet);
+            UiTheme.Apply(root);
             root.pickingMode = PickingMode.Ignore;
 
             // "top" fica sempre visivel (mensagens, avisos, faixas de cinema); "hud" e a camada de voo.
@@ -271,8 +270,8 @@ namespace PulseFactor
             float boost = Player.Boost && Player.Boost.Tank != null ? Player.Boost.Tank.Fraction : 1f;
             float energy = weapons ? weapons.Energy.Fraction : 1f;
             gauges.Set(shield, hull, boost, energy);
-            gaugeLeft.text = $"<color=#46AAFF>{Loc.T("hud.g_shield")} {Pct(shield)}</color>\n<color=#FFA040>{Loc.T("hud.g_hull")} {Pct(hull)}</color>";
-            gaugeRight.text = $"<color=#78FFD2>{Loc.T("hud.g_boost")} {Pct(boost)}</color>\n<color=#FFAA3C>{Loc.T("hud.g_energy")} {Pct(energy)}</color>";
+            gaugeLeft.text = $"<color={UiTheme.Hex(new Color(0.27f, 0.67f, 1f))}>{Loc.T("hud.g_shield")} {Pct(shield)}</color>\n<color={UiTheme.Hex(new Color(1f, 0.63f, 0.25f))}>{Loc.T("hud.g_hull")} {Pct(hull)}</color>";
+            gaugeRight.text = $"<color={UiTheme.Hex(new Color(0.47f, 1f, 0.82f))}>{Loc.T("hud.g_boost")} {Pct(boost)}</color>\n<color={UiTheme.Hex(new Color(1f, 0.67f, 0.24f))}>{Loc.T("hud.g_energy")} {Pct(energy)}</color>";
             SetFill(cargoFill, Player.Ship.Cargo != null ? Player.Ship.Cargo.LoadFraction : 0f);
             UpdateWeaponList();
             weaponRing.Fraction = weapons ? weapons.Energy.Fraction : 1f;
@@ -308,8 +307,8 @@ namespace PulseFactor
                         var def = WeaponCatalog.Get(kind);
                         string name = kind == WeaponKind.MiningLaser ? Loc.T("panel.weapon_mining") : def ? Loc.T("weapon." + def.id) : kind.ToString();
                         if (text.Length > 0) text.Append('\n');
-                        text.Append($"<color=#7FB4C8>{hint}</color>  {(count > 1 ? count + "× " : "")}{name}");
-                        if (def && def.UsesAmmo) text.Append($"  <color=#FFD278>{ammo}</color>");
+                        text.Append($"<color={UiTheme.Hex(new Color(0.5f, 0.7f, 0.78f))}>{hint}</color>  {(count > 1 ? count + "× " : "")}{name}");
+                        if (def && def.UsesAmmo) text.Append($"  <color={UiTheme.Hex(new Color(1f, 0.82f, 0.47f))}>{ammo}</color>");
                     }
                 }
             weaponList.text = text.ToString();
@@ -401,11 +400,11 @@ namespace PulseFactor
 
         static Color KindColor(TargetKind k) => k switch
         {
-            TargetKind.Station => new Color(0.3f, 0.9f, 1f),
-            TargetKind.Gate => new Color(0.6f, 0.7f, 1f),
-            TargetKind.Pirate => new Color(1f, 0.3f, 0.25f),
-            TargetKind.Asteroid => new Color(1f, 0.75f, 0.3f),
-            _ => new Color(0.9f, 0.9f, 0.9f),
+            TargetKind.Station => UiTheme.T(new Color(0.3f, 0.9f, 1f)),
+            TargetKind.Gate => UiTheme.T(new Color(0.6f, 0.7f, 1f)),
+            TargetKind.Pirate => UiTheme.T(new Color(1f, 0.3f, 0.25f)),
+            TargetKind.Asteroid => UiTheme.T(new Color(1f, 0.75f, 0.3f)),
+            _ => UiTheme.T(new Color(0.9f, 0.9f, 0.9f)),
         };
 
         // Tecla =: esconde as marcacoes de planetas, estacoes, naves etc. (o alvo marcado e a rota continuam).

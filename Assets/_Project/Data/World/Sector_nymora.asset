@@ -36,8 +36,8 @@ MonoBehaviour:
     orbitAngleDeg: 0
     color: {r: 0.55, g: 0.46, b: 0.72, a: 1}
     isStar: 0
-    mesh: {fileID: 0}
-    material: {fileID: 0}
+    mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
+    material: {fileID: 2100000, guid: 2a3e62dc9062ded45884c8a3aadc0965, type: 2}
     ring: {fileID: 0}
   - id: kaelos
     parentId: nymora

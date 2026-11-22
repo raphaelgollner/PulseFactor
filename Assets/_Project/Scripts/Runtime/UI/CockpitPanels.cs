@@ -124,7 +124,7 @@ namespace PulseFactor
             var settings = Instantiate(BaseSettings);
             settings.targetTexture = rt;
             settings.clearColor = true;
-            settings.colorClearValue = new Color(0.02f, 0.035f, 0.05f, 1f);
+            settings.colorClearValue = UiTheme.Crt ? UiTheme.Bg : new Color(0.02f, 0.035f, 0.05f, 1f);
 
             var p = new Panel { kind = kind, texture = rt, mount = mount, physical = true };
             // Painel em textura: nao recebe cliques da tela (senao "rouba" os do terminal). So aberto e mirando
@@ -149,8 +149,7 @@ namespace PulseFactor
             p.root.AddToClassList("cp");
             p.root.AddToClassList("cp-physical");
             p.root.AddToClassList("cp-kind-" + kind.ToLowerInvariant()); // "cp-right" e o texto da direita
-            var sheet = Resources.Load<StyleSheet>("PulseUI");
-            if (sheet) doc.rootVisualElement.styleSheets.Add(sheet);
+            UiTheme.Apply(doc.rootVisualElement);
             doc.rootVisualElement.Add(p.root);
             Layout(p);
             return p;
@@ -956,10 +955,10 @@ namespace PulseFactor
 
             // Elipses e eixos.
             pz.lineWidth = 2f;
-            pz.strokeColor = new Color(1f, 0.6f, 0.17f, 0.9f);
+            pz.strokeColor = UiTheme.T(new Color(1f, 0.6f, 0.17f, 0.9f));
             Ellipse(pz, c, rx, ry);
             pz.lineWidth = 1.2f;
-            pz.strokeColor = new Color(0.4f, 0.55f, 0.65f, 0.45f);
+            pz.strokeColor = UiTheme.T(new Color(0.4f, 0.55f, 0.65f, 0.45f));
             Ellipse(pz, c, rx * 0.66f, ry * 0.66f);
             Ellipse(pz, c, rx * 0.33f, ry * 0.33f);
             pz.BeginPath(); pz.MoveTo(c + new Vector2(-rx, 0)); pz.LineTo(c + new Vector2(rx, 0)); pz.Stroke();
@@ -969,18 +968,18 @@ namespace PulseFactor
             {
                 if (b.edge) { Chevron(pz, b.icon, b.dir, b.color); continue; }
                 var col = b.color;
-                pz.strokeColor = new Color(col.r, col.g, col.b, 0.75f);
+                pz.strokeColor = UiTheme.T(new Color(col.r, col.g, col.b, 0.75f));
                 pz.lineWidth = 1.5f;
                 pz.BeginPath(); pz.MoveTo(b.plane); pz.LineTo(b.icon); pz.Stroke();
-                pz.fillColor = new Color(col.r, col.g, col.b, 0.8f);
+                pz.fillColor = UiTheme.T(new Color(col.r, col.g, col.b, 0.8f));
                 pz.BeginPath(); pz.Arc(b.plane, 1.8f, 0, 360); pz.Fill();
                 DrawBlip(pz, b.icon, b.target, col);
-                if (b.marked) Ring(pz, b.icon, 12f, new Color(1f, 0.7f, 0.25f), 2.5f);
-                if (b.route) Diamond(pz, b.icon, 13f, new Color(0.75f, 0.45f, 1f));
+                if (b.marked) Ring(pz, b.icon, 12f, UiTheme.T(new Color(1f, 0.7f, 0.25f)), 2.5f);
+                if (b.route) Diamond(pz, b.icon, 13f, UiTheme.T(new Color(0.75f, 0.45f, 1f)));
             }
 
             // A propria nave no centro (nariz para cima).
-            pz.fillColor = new Color(1f, 0.6f, 0.17f);
+            pz.fillColor = UiTheme.T(new Color(1f, 0.6f, 0.17f));
             pz.BeginPath();
             pz.MoveTo(c + new Vector2(0, -11)); pz.LineTo(c + new Vector2(8, 7)); pz.LineTo(c + new Vector2(-8, 7));
             pz.ClosePath();
@@ -1003,18 +1002,18 @@ namespace PulseFactor
         {
             switch (t.Kind)
             {
-                case TargetKind.Station: return new Color(0.25f, 0.82f, 0.88f);
-                case TargetKind.Gate: return new Color(0.62f, 0.7f, 1f);
-                case TargetKind.Body: return new Color(0.9f, 0.86f, 0.75f);
-                case TargetKind.Field: return new Color(1f, 0.72f, 0.3f);
-                case TargetKind.Asteroid: return new Color(0.42f, 0.47f, 0.52f);
-                case TargetKind.Loot: return new Color(0.7f, 0.5f, 1f);
-                case TargetKind.Pirate: return new Color(1f, 0.3f, 0.3f);
+                case TargetKind.Station: return UiTheme.T(new Color(0.25f, 0.82f, 0.88f));
+                case TargetKind.Gate: return UiTheme.T(new Color(0.62f, 0.7f, 1f));
+                case TargetKind.Body: return UiTheme.T(new Color(0.9f, 0.86f, 0.75f));
+                case TargetKind.Field: return UiTheme.T(new Color(1f, 0.72f, 0.3f));
+                case TargetKind.Asteroid: return UiTheme.T(new Color(0.42f, 0.47f, 0.52f));
+                case TargetKind.Loot: return UiTheme.T(new Color(0.7f, 0.5f, 1f));
+                case TargetKind.Pirate: return UiTheme.T(new Color(1f, 0.3f, 0.3f));
             }
             var stance = HudIcons.StanceOf(t, rep);
-            return stance == HudIcons.Stance.Enemy ? new Color(1f, 0.3f, 0.3f)
-                : stance == HudIcons.Stance.Ally ? new Color(0.37f, 0.88f, 0.48f)
-                : new Color(0.95f, 0.95f, 0.97f);
+            return stance == HudIcons.Stance.Enemy ? UiTheme.T(new Color(1f, 0.3f, 0.3f))
+                : stance == HudIcons.Stance.Ally ? UiTheme.T(new Color(0.37f, 0.88f, 0.48f))
+                : UiTheme.T(new Color(0.95f, 0.95f, 0.97f));
         }
 
         public static float RadarRadius(double distance)

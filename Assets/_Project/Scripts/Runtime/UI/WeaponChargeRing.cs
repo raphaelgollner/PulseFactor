@@ -7,8 +7,8 @@ namespace PulseFactor
     // (as armas chegam na fase de combate; ate la fica cheio).
     public class WeaponChargeRing : VisualElement
     {
-        static readonly Color Track = new(1f, 0.55f, 0.1f, 0.18f);
-        static readonly Color Fill = new(1f, 0.55f, 0.1f, 0.9f);
+        static Color Track => UiTheme.T(new Color(1f, 0.55f, 0.1f, 0.18f));
+        static Color Fill => UiTheme.T(new Color(1f, 0.55f, 0.1f, 0.9f));
         const float Width = 3f;
 
         float fraction = 1f;

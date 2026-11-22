@@ -36,8 +36,8 @@ MonoBehaviour:
     orbitAngleDeg: 0
     color: {r: 0.76, g: 0.86, b: 0.95, a: 1}
     isStar: 0
-    mesh: {fileID: 0}
-    material: {fileID: 0}
+    mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
+    material: {fileID: 2100000, guid: 9a6d889ac877f5a4694c881b2af18a81, type: 2}
     ring: {fileID: 0}
   stations:
   - def: {fileID: 11400000, guid: b6dc637753778d744a9be8b7865799ad, type: 2}

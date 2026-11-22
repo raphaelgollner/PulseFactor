@@ -61,8 +61,7 @@ namespace PulseFactor
         {
             root = GetComponent<UIDocument>().rootVisualElement;
             root.Clear();
-            var sheet = Resources.Load<StyleSheet>("PulseUI");
-            if (sheet) root.styleSheets.Add(sheet);
+            UiTheme.Apply(root);
             UiSounds.Attach(root);
 
             var frame = Box(root, "map tcm");
@@ -104,9 +103,9 @@ namespace PulseFactor
             foreach (var part in search.Query<VisualElement>().ToList())
             {
                 if (part == search) continue;
-                part.style.backgroundColor = new Color(0.07f, 0.1f, 0.13f);
+                part.style.backgroundColor = UiTheme.T(new Color(0.07f, 0.1f, 0.13f));
                 part.style.backgroundImage = StyleKeyword.None;
-                part.style.color = new Color(0.89f, 0.93f, 0.96f);
+                part.style.color = UiTheme.T(new Color(0.89f, 0.93f, 0.96f));
             }
             results = Box(left, "tcm-results");
             info = Box(left, "tcm-info");
@@ -259,7 +258,7 @@ namespace PulseFactor
                     var main = s.bodies.Count > 0 ? s.bodies[0] : null;
                     bool belt = main != null && main.radius < 5e5;
                     var sector = s;
-                    var e = AddNode(belt ? 16f : 24f, belt ? IconKind.Field : IconKind.Planet, main != null && !belt ? main.color : Color.clear,
+                    var e = AddNode(belt ? 16f : 24f, belt ? IconKind.Field : IconKind.Planet, main != null && !belt ? UiTheme.T(main.color) : Color.clear,
                         Loc.T("body." + s.id), () => EnterSector(sector));
                     e.unit = s.MapPosition;
                     e.sector = s;
@@ -284,7 +283,7 @@ namespace PulseFactor
                     var kind = HudIcons.For(n.kind);
                     var body = n.kind is MapNodeKind.MainBody or MapNodeKind.Moon ? zoom.bodies.FirstOrDefault(b => b.id == n.id) : null;
                     bool belt = n.kind == MapNodeKind.MainBody && body != null && body.radius < 5e5;
-                    var color = body != null && !belt ? body.color : Color.clear;
+                    var color = body != null && !belt ? UiTheme.T(body.color) : Color.clear;
                     var sector = zoom;
                     var id = n.id;
                     string label = Loc.T("target." + n.id);
@@ -403,7 +402,7 @@ namespace PulseFactor
 
         // ---------- Desenho ----------
 
-        static readonly Color RouteColor = new(0.72f, 0.45f, 1f);
+        static Color RouteColor => UiTheme.T(new Color(0.72f, 0.45f, 1f));
 
         void Draw(MeshGenerationContext ctx)
         {
@@ -419,7 +418,7 @@ namespace PulseFactor
             var c = SystemPoint(Vector2.zero);
 
             // Cinturao Externo: pontos na borda.
-            p.fillColor = new Color(0.55f, 0.5f, 0.45f, 0.55f);
+            p.fillColor = UiTheme.T(new Color(0.55f, 0.5f, 0.45f, 0.55f));
             foreach (var d in beltDots)
             {
                 p.BeginPath();
@@ -431,8 +430,8 @@ namespace PulseFactor
             for (int i = 0; i < Galaxy.sectors.Count && regions != null && i < regions.Count; i++)
             {
                 var s = Galaxy.sectors[i];
-                var col = s.bodies.Count > 0 ? s.bodies[0].color : Color.gray;
-                if (s.id == "cinturao") col = new Color(0.75f, 0.62f, 0.45f);
+                var col = UiTheme.T(s.bodies.Count > 0 ? s.bodies[0].color : Color.gray);
+                if (s.id == "cinturao") col = UiTheme.T(new Color(0.75f, 0.62f, 0.45f));
                 bool here = s == CurrentSector;
                 bool hover = i == hoveredSector;
                 p.BeginPath();
@@ -440,20 +439,20 @@ namespace PulseFactor
                 p.MoveTo(SystemPoint(poly[0]));
                 for (int k = 1; k < poly.Count; k++) p.LineTo(SystemPoint(poly[k]));
                 p.ClosePath();
-                p.fillColor = new Color(col.r, col.g, col.b, hover ? 0.16f : here ? 0.11f : 0.06f);
+                p.fillColor = new Color(col.r, col.g, col.b, (hover ? 0.16f : here ? 0.11f : 0.06f) * (UiTheme.Crt ? 0.55f : 1f)); // col ja vem no fosforo
                 p.Fill();
-                p.strokeColor = new Color(col.r, col.g, col.b, hover || here ? 0.85f : 0.45f);
+                p.strokeColor = UiTheme.T(new Color(col.r, col.g, col.b, hover || here ? 0.85f : 0.45f));
                 p.lineWidth = hover || here ? 2f : 1.2f;
                 p.Stroke();
             }
 
             // Orbitas dos planetas.
-            p.strokeColor = new Color(0.6f, 0.72f, 0.82f, 0.16f);
+            p.strokeColor = UiTheme.T(new Color(0.6f, 0.72f, 0.82f, 0.16f));
             p.lineWidth = 1f;
             foreach (var s in Galaxy.sectors) Circle(p, c, s.mapOrbit * R, false);
 
             // Portais: ligacoes tracejadas entre setores vizinhos.
-            p.strokeColor = new Color(0.62f, 0.7f, 1f, 0.5f);
+            p.strokeColor = UiTheme.T(new Color(0.62f, 0.7f, 1f, 0.5f));
             p.lineWidth = 1.5f;
             var drawn = new HashSet<(SectorDef, SectorDef)>();
             foreach (var s in Galaxy.sectors)
@@ -484,11 +483,11 @@ namespace PulseFactor
                 for (int m = 0; m < moons.Count; m++)
                 {
                     float orbit = 20f + 7f * m;
-                    p.strokeColor = new Color(0.7f, 0.75f, 0.8f, 0.18f);
+                    p.strokeColor = UiTheme.T(new Color(0.7f, 0.75f, 0.8f, 0.18f));
                     p.lineWidth = 1f;
                     Circle(p, center, orbit, false);
                     float a = moons[m].orbitAngleDeg * Mathf.Deg2Rad;
-                    p.fillColor = moons[m].color;
+                    p.fillColor = UiTheme.T(moons[m].color);
                     p.BeginPath();
                     p.Arc(center + new Vector2(Mathf.Cos(a), -Mathf.Sin(a)) * orbit, 3f, 0, 360);
                     p.Fill();
@@ -496,11 +495,11 @@ namespace PulseFactor
             }
 
             // Estrela.
-            p.fillColor = new Color(1f, 0.75f, 0.3f, 0.12f);
+            p.fillColor = UiTheme.T(new Color(1f, 0.75f, 0.3f, 0.12f));
             Circle(p, c, R * 0.075f, true);
-            p.fillColor = new Color(1f, 0.82f, 0.4f, 0.3f);
+            p.fillColor = UiTheme.T(new Color(1f, 0.82f, 0.4f, 0.3f));
             Circle(p, c, R * 0.05f, true);
-            p.fillColor = new Color(1f, 0.92f, 0.65f);
+            p.fillColor = UiTheme.T(new Color(1f, 0.92f, 0.65f));
             Circle(p, c, R * 0.032f, true);
 
             // Jogador: triangulo perto do planeta do setor atual, na direcao em que ele esta dentro do setor.
@@ -540,14 +539,14 @@ namespace PulseFactor
             float R = Radius * scale;
 
             // Orbitas (elipses no plano do planeta).
-            p.strokeColor = new Color(0.6f, 0.75f, 0.85f, 0.22f);
+            p.strokeColor = UiTheme.T(new Color(0.6f, 0.75f, 0.85f, 0.22f));
             p.lineWidth = 1f;
             foreach (var e in entries)
             {
                 float r = e.unit.magnitude * R;
                 if (r > 1f) Ellipse(p, center, r, r * Tilt);
             }
-            p.strokeColor = new Color(1f, 0.6f, 0.17f, 0.25f);
+            p.strokeColor = UiTheme.T(new Color(1f, 0.6f, 0.17f, 0.25f));
             Ellipse(p, center, R, R * Tilt);
 
             // Tracos de altura: do icone ate o plano, com a marca de acima/abaixo.
@@ -556,15 +555,15 @@ namespace PulseFactor
                 if (Mathf.Abs(e.height) < 0.01f) continue;
                 var top = SectorPoint(e);
                 var basePt = SectorPlane(e.unit);
-                p.strokeColor = new Color(0.65f, 0.8f, 0.9f, 0.6f);
+                p.strokeColor = UiTheme.T(new Color(0.65f, 0.8f, 0.9f, 0.6f));
                 p.lineWidth = 1.5f;
                 p.BeginPath(); p.MoveTo(basePt); p.LineTo(top); p.Stroke();
-                p.fillColor = new Color(0.65f, 0.8f, 0.9f, 0.8f);
+                p.fillColor = UiTheme.T(new Color(0.65f, 0.8f, 0.9f, 0.8f));
                 p.BeginPath(); p.Arc(basePt, 2.5f, 0, 360); p.Fill();
                 // Triangulo: para cima = acima do plano; para baixo = abaixo.
                 float s = 5f, dir = e.height > 0 ? -1f : 1f;
                 var t = basePt + new Vector2(9f, 0);
-                p.fillColor = e.height > 0 ? new Color(0.45f, 0.9f, 0.6f, 0.9f) : new Color(1f, 0.55f, 0.4f, 0.9f);
+                p.fillColor = e.height > 0 ? UiTheme.T(new Color(0.45f, 0.9f, 0.6f, 0.9f)) : UiTheme.T(new Color(1f, 0.55f, 0.4f, 0.9f));
                 p.BeginPath();
                 p.MoveTo(t + new Vector2(0, dir * s)); p.LineTo(t + new Vector2(s, -dir * s)); p.LineTo(t + new Vector2(-s, -dir * s));
                 p.ClosePath();
@@ -587,7 +586,7 @@ namespace PulseFactor
                 var pt = plane + new Vector2(0, -h * unit.magnitude * R * 0.9f);
                 if (Mathf.Abs(h) > 0.01f)
                 {
-                    p.strokeColor = new Color(0.4f, 1f, 0.55f, 0.6f);
+                    p.strokeColor = UiTheme.T(new Color(0.4f, 1f, 0.55f, 0.6f));
                     p.lineWidth = 1.5f;
                     p.BeginPath(); p.MoveTo(plane); p.LineTo(pt); p.Stroke();
                 }
@@ -627,9 +626,9 @@ namespace PulseFactor
             if (f.sqrMagnitude < 1e-4f) f = Vector2.down;
             f.Normalize();
             var n = new Vector2(-f.y, f.x);
-            p.fillColor = new Color(0.12f, 0.2f, 0.12f, 0.8f);
+            p.fillColor = UiTheme.T(new Color(0.12f, 0.2f, 0.12f, 0.8f));
             Circle(p, at, 13f, true);
-            p.fillColor = new Color(0.35f, 1f, 0.5f);
+            p.fillColor = UiTheme.T(new Color(0.35f, 1f, 0.5f));
             p.BeginPath();
             p.MoveTo(at + f * 11f); p.LineTo(at - f * 7f + n * 7f); p.LineTo(at - f * 3f); p.LineTo(at - f * 7f - n * 7f);
             p.ClosePath();

@@ -4,8 +4,9 @@ using UnityEngine.Rendering.Universal;
 
 namespace PulseFactor
 {
-    // Pos-processamento do jogo, montado em codigo: bloom, ACES, cores mais vivas com sombras frias e
-    // luzes quentes, vinheta. Rush (boost / dobra) puxa a imagem para as bordas.
+    // Pos-processamento do jogo, montado em codigo: bloom com sujeira de lente, reflexos de lente, ACES,
+    // cores vivas (sombras frias, luzes quentes), vinheta, granulacao e o acabamento proprio (FinishPass).
+    // Rush (boost / dobra) puxa a imagem para as bordas.
     public static class PostFx
     {
         static ChromaticAberration chroma;
@@ -35,6 +36,30 @@ namespace PulseFactor
             bloom.scatter.Override(0.72f);
             bloom.tint.Override(new Color(0.85f, 0.93f, 1f));
             bloom.highQualityFiltering.Override(true);
+            // Sujeira de lente: aparece so onde ha luz forte (sol, explosoes, motores).
+            var dirt = Resources.Load<Texture2D>("LensDirt");
+            if (dirt)
+            {
+                bloom.dirtTexture.Override(dirt);
+                bloom.dirtIntensity.Override(2.2f);
+            }
+
+            // Reflexos de lente a partir do bloom (riscos anamorficos e fantasmas), discretos.
+            var flare = profile.Add<ScreenSpaceLensFlare>(true);
+            flare.intensity.Override(0.55f);
+            flare.tintColor.Override(new Color(0.85f, 0.92f, 1f));
+            flare.firstFlareIntensity.Override(0.6f);
+            flare.secondaryFlareIntensity.Override(0.9f);
+            flare.warpedFlareIntensity.Override(0.6f);
+            flare.streaksIntensity.Override(0.7f);
+            flare.streaksLength.Override(0.55f);
+            flare.streaksThreshold.Override(0.4f);
+            flare.chromaticAbberationIntensity.Override(0.6f);
+
+            var grain = profile.Add<FilmGrain>(true);
+            grain.type.Override(FilmGrainLookup.Thin1);
+            grain.intensity.Override(0.12f);
+            grain.response.Override(0.85f);
 
             profile.Add<Tonemapping>(true).mode.Override(TonemappingMode.ACES);
 
@@ -58,6 +83,7 @@ namespace PulseFactor
             lens.intensity.Override(0f);
 
             volume.profile = profile;
+            if (cam) FinishPass.Install(cam);
             return volume;
         }
 

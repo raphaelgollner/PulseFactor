@@ -447,8 +447,7 @@ namespace PulseFactor
             shipPanelsGo.SetActive(true);
             var shipPanelsRoot = shipPanelsGo.GetComponent<UIDocument>().rootVisualElement;
             shipPanelsRoot.pickingMode = PickingMode.Ignore;
-            var sheet = Resources.Load<StyleSheet>("PulseUI");
-            if (sheet) shipPanelsRoot.styleSheets.Add(sheet);
+            UiTheme.Apply(shipPanelsRoot);
             panels.ScreenHost = shipPanelsRoot;
             panels.Build(Player.Visual);
             rig.Panels = panels;
