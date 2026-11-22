@@ -23,6 +23,10 @@ namespace PulseFactor
             ["Painel_Inferior_Direito"] = "Right",
             ["Painel_Superior_Esquerdo"] = "TopLeft",
             ["Painel_Superior_Direito"] = "TopRight",
+            // Cabines novas (2026-11-22): tres telas, central 16:9 e laterais 2:1.
+            ["Painel_Central"] = "Center",
+            ["Painel_Esquerdo"] = "Left",
+            ["Painel_Direito"] = "Right",
         };
 
         // A = esquerda do piloto. Sem tela para o painel de sistema.
@@ -38,8 +42,7 @@ namespace PulseFactor
             holder.SetActive(false);
             var go = Object.Instantiate(prefab, holder.transform, false);
             go.SetActive(true);
-            foreach (var script in go.GetComponentsInChildren<MonoBehaviour>(true))
-                if (script && !KeptScripts.Contains(script.GetType().Name)) Object.DestroyImmediate(script);
+            StripScripts(go);
             foreach (var joint in go.GetComponentsInChildren<Joint>(true)) Object.DestroyImmediate(joint);
             foreach (var body in go.GetComponentsInChildren<Rigidbody>(true)) Object.DestroyImmediate(body);
             foreach (var collider in go.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(collider);
@@ -47,6 +50,13 @@ namespace PulseFactor
             go.transform.SetParent(parent, false);
             Object.Destroy(holder);
             return go;
+        }
+
+        // Tira os scripts do kit que nao sao so visuais (portas, pilotos, controles com o input antigo).
+        public static void StripScripts(GameObject go)
+        {
+            foreach (var script in go.GetComponentsInChildren<MonoBehaviour>(true))
+                if (script && !KeptScripts.Contains(script.GetType().Name)) Object.DestroyImmediate(script);
         }
 
         public static int CountHardpoints(GameObject prefab)

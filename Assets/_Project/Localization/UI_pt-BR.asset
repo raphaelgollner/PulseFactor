@@ -35,7 +35,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3587919874
-    m_Localized: "Cintur\xE3o"
+    m_Localized: "Cintur\xE3o Interno"
     m_Metadata:
       m_Items: []
   - m_Id: 3587919875
@@ -119,7 +119,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3587919895
-    m_Localized: "Portal \u2192 Cintur\xE3o"
+    m_Localized: "Portal \u2192 Cintur\xE3o Interno"
     m_Metadata:
       m_Items: []
   - m_Id: 3587919896
@@ -492,7 +492,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 137898206384136
-    m_Localized: Doca Centaurus II
+    m_Localized: Doca Folo
     m_Metadata:
       m_Items: []
   - m_Id: 137898206384137
@@ -504,7 +504,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 137898206384139
-    m_Localized: "Portal \u2192 Cintur\xE3o"
+    m_Localized: "Portal \u2192 Cintur\xE3o Interno"
     m_Metadata:
       m_Items: []
   - m_Id: 137898206384140
@@ -691,7 +691,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491728
-    m_Localized: "Base de superf\xEDcie num asteroide em \xF3rbita de Aster I. Extra\xE7\xE3o
+    m_Localized: "Base de superf\xEDcie num asteroide em \xF3rbita de Luna. Extra\xE7\xE3o
       e refino de min\xE9rios."
     m_Metadata:
       m_Items: []
@@ -747,8 +747,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491741
-    m_Localized: "Asteroide gigante no cora\xE7\xE3o do Cintur\xE3o. Sustenta a esta\xE7\xE3o
-      central."
+    m_Localized: "Asteroide gigante no cora\xE7\xE3o do Cintur\xE3o Interno. Sustenta
+      a esta\xE7\xE3o central."
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491742
@@ -768,7 +768,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491746
-    m_Localized: "Portal de salto para o Setor Cintur\xE3o."
+    m_Localized: "Portal de salto para o Setor Cintur\xE3o Interno."
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491747
@@ -784,7 +784,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491750
-    m_Localized: "Portal de salto para o Setor Cintur\xE3o."
+    m_Localized: "Portal de salto para o Setor Cintur\xE3o Interno."
     m_Metadata:
       m_Items: []
   - m_Id: 193878898200576
@@ -1911,6 +1911,481 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 1073435402522631
     m_Localized: Cruise Combat MK2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3992778922741760
+    m_Localized: Dart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3992778960490496
+    m_Localized: Osprey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3992778960490497
+    m_Localized: Lancer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3992778960490498
+    m_Localized: Shrike
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3992778960490499
+    m_Localized: Kestrel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3992778960490500
+    m_Localized: Harrier
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3992778960490501
+    m_Localized: Condor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3992778960490502
+    m_Localized: Bulwark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3996502491615232
+    m_Localized: Anel Ptolemy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3996502529363968
+    m_Localized: Entreposto Meridiano
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3996502529363969
+    m_Localized: Instituto Helix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3996502529363970
+    m_Localized: "Anel orbital da Federa\xE7\xE3o com mais de um quil\xF4metro. Porto
+      principal de Centaurus, com estaleiro completo e doze plataformas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3996502529363971
+    m_Localized: "Entreposto da Atlas Universal no Cintur\xE3o: base murada, tanques
+      e conveses de carga. Compra min\xE9rio, vende combust\xEDvel e ligas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 3996502529363972
+    m_Localized: "Instituto de pesquisa da Nova Technology em \xF3rbita de Nymora,
+      com biodomos e laborat\xF3rios. Vende suprimentos m\xE9dicos e processadores."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484701294592
+    m_Localized: Nymora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849024
+    m_Localized: Glacio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849025
+    m_Localized: Nulus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849026
+    m_Localized: Nymora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849027
+    m_Localized: Glacio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849028
+    m_Localized: Nulus
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849029
+    m_Localized: Luna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849030
+    m_Localized: Calico
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849031
+    m_Localized: Kaelos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849032
+    m_Localized: Lira
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849033
+    m_Localized: Kiron
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849034
+    m_Localized: Folo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849035
+    m_Localized: Nesso
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849036
+    m_Localized: "\xC9urito"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849037
+    m_Localized: Sulun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849038
+    m_Localized: Campo de Glacio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849039
+    m_Localized: Campo de Sulun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849040
+    m_Localized: Planeta violeta de atmosfera densa, com duas luas. Polo de pesquisa
+      da Nova Technology.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849041
+    m_Localized: "Mundo gelado e sem vida. S\xF3 o Observat\xF3rio Vega mant\xE9m
+      gente por aqui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849042
+    m_Localized: "O planeta mais distante e o menor do sistema. Fronteira vigiada
+      pela Federa\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849043
+    m_Localized: "Lua rochosa de Aster. Abriga o Posto Avan\xE7ado Apollo e a Fundi\xE7\xE3o
+      Halden."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849044
+    m_Localized: "Pequena lua de Venera, base do Posto Basti\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849045
+    m_Localized: A maior lua de Nymora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849046
+    m_Localized: "Lua menor de Nymora, onde fica o Laborat\xF3rio Kepler."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849047
+    m_Localized: Lua interna de Centaurus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849048
+    m_Localized: "Lua de Centaurus que abriga a doca da Federa\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849049
+    m_Localized: "Lua de Centaurus cercada por um campo de tit\xE2nio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849050
+    m_Localized: Lua gelada e distante de Centaurus, com o Instituto Orion.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849051
+    m_Localized: Lua escura de Nulus. Piratas se escondem no campo ao redor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849052
+    m_Localized: Campo de gelo calmo, longe das rotas.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849053
+    m_Localized: "Campo rico em cobalto e tit\xE2nio. Territ\xF3rio de piratas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849054
+    m_Localized: "Portal \u2192 Nymora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849055
+    m_Localized: Portal de salto para o Setor Nymora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849056
+    m_Localized: "Portal \u2192 Cintur\xE3o Interno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849057
+    m_Localized: "Portal de salto para o Setor Cintur\xE3o Interno."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849058
+    m_Localized: "Portal \u2192 Centaurus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849059
+    m_Localized: Portal de salto para o Setor Centaurus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849060
+    m_Localized: "Portal \u2192 Glacio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849061
+    m_Localized: Portal de salto para o Setor Glacio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849062
+    m_Localized: "Portal \u2192 Nulus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849063
+    m_Localized: Portal de salto para o Setor Nulus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849064
+    m_Localized: "Portal \u2192 Venera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849065
+    m_Localized: Portal de salto para o Setor Venera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849066
+    m_Localized: "Portal \u2192 Aster"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849067
+    m_Localized: Portal de salto para o Setor Aster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849068
+    m_Localized: "Portal \u2192 Cintur\xE3o Interno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849069
+    m_Localized: "Portal de salto para o Setor Cintur\xE3o Interno."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849070
+    m_Localized: "Portal \u2192 Centaurus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849071
+    m_Localized: Portal de salto para o Setor Centaurus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849072
+    m_Localized: "Portal \u2192 Glacio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849073
+    m_Localized: Portal de salto para o Setor Glacio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849074
+    m_Localized: "Portal \u2192 Nulus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849075
+    m_Localized: Portal de salto para o Setor Nulus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849076
+    m_Localized: "Portal \u2192 Nymora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849077
+    m_Localized: Portal de salto para o Setor Nymora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849078
+    m_Localized: "Portal \u2192 Centaurus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849079
+    m_Localized: Portal de salto para o Setor Centaurus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849080
+    m_Localized: "Portal \u2192 Glacio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849081
+    m_Localized: Portal de salto para o Setor Glacio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849082
+    m_Localized: "Portal \u2192 Nulus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849083
+    m_Localized: Portal de salto para o Setor Nulus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849084
+    m_Localized: "Portal \u2192 Venera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849085
+    m_Localized: Portal de salto para o Setor Venera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849086
+    m_Localized: "Portal \u2192 Nymora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849087
+    m_Localized: Portal de salto para o Setor Nymora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849088
+    m_Localized: "Portal \u2192 Glacio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849089
+    m_Localized: Portal de salto para o Setor Glacio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849090
+    m_Localized: "Portal \u2192 Nulus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849091
+    m_Localized: Portal de salto para o Setor Nulus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849092
+    m_Localized: "Portal \u2192 Venera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849093
+    m_Localized: Portal de salto para o Setor Venera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849094
+    m_Localized: "Portal \u2192 Nymora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849095
+    m_Localized: Portal de salto para o Setor Nymora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849096
+    m_Localized: "Portal \u2192 Aster"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849097
+    m_Localized: Portal de salto para o Setor Aster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849098
+    m_Localized: "Portal \u2192 Glacio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849099
+    m_Localized: Portal de salto para o Setor Glacio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849100
+    m_Localized: "Portal \u2192 Nulus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849101
+    m_Localized: Portal de salto para o Setor Nulus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849102
+    m_Localized: "Portal \u2192 Venera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849103
+    m_Localized: Portal de salto para o Setor Venera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849104
+    m_Localized: "Portal \u2192 Nymora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849105
+    m_Localized: Portal de salto para o Setor Nymora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849106
+    m_Localized: "Portal \u2192 Aster"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849107
+    m_Localized: Portal de salto para o Setor Aster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849108
+    m_Localized: "Portal \u2192 Cintur\xE3o Interno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849109
+    m_Localized: "Portal de salto para o Setor Cintur\xE3o Interno."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849110
+    m_Localized: "Portal \u2192 Centaurus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849111
+    m_Localized: Portal de salto para o Setor Centaurus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849112
+    m_Localized: "Portal \u2192 Nulus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849113
+    m_Localized: Portal de salto para o Setor Nulus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849114
+    m_Localized: "Portal \u2192 Venera"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849115
+    m_Localized: Portal de salto para o Setor Venera.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849116
+    m_Localized: "Portal \u2192 Nymora"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849117
+    m_Localized: Portal de salto para o Setor Nymora.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849118
+    m_Localized: "Portal \u2192 Aster"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849119
+    m_Localized: Portal de salto para o Setor Aster.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849120
+    m_Localized: "Portal \u2192 Cintur\xE3o Interno"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849121
+    m_Localized: "Portal de salto para o Setor Cintur\xE3o Interno."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849122
+    m_Localized: "Portal \u2192 Centaurus"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849123
+    m_Localized: Portal de salto para o Setor Centaurus.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849124
+    m_Localized: "Portal \u2192 Glacio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8200484734849125
+    m_Localized: Portal de salto para o Setor Glacio.
     m_Metadata:
       m_Items: []
   references:

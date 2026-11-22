@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c55aa804a3f07a04a97952b63c0eb5f6, type: 3}
+  m_Name: Block_condor_body
+  m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.BlockDef
+  id: condor_body
+  type: 1
+  manufacturer: {fileID: 11400000, guid: 5c78fce4336f2ab40bf5207499984305, type: 2}
+  originClass: 1
+  multiclass: 0
+  size: 0
+  price: 20000
+  wholeShip: 1
+  hardpoints: 4
+  prefab: {fileID: 7695383591756722588, guid: 73574c3f6d909ec439b0d130b271a9b3, type: 3}
+  classDef: {fileID: 11400000, guid: cb8dc9e2868ce994da21bdd7ad68203a, type: 2}

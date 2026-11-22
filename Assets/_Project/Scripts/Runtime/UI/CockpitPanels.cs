@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,44 +8,76 @@ using UnityEngine.UIElements;
 
 namespace PulseFactor
 {
-    // Paineis fisicos do cockpit (UI desenhada em textura nos ScreenMount_*):
-    // baixo: Central (minimapa/radar), Esquerdo (alvo), Direito (abas); cima: TopLeft (feed), TopRight (sistema).
-    // O conteudo e o mesmo em toda nave; o layout se adapta ao tamanho de cada tela.
+    // Paineis da nave (2026-11-22, como os do Elite):
+    //  Central (sempre visivel): "Tau Ceti — Setor", radar 3D em elipse com tracos de altura, alvo e alcance.
+    //  Esquerdo, Externo (tecla 4): Feed, Contatos, Contratos, Reputacao.
+    //  Direito, Interno (tecla 5): Status, Armamento, Inventario, Sistemas.
+    // Os laterais ficam desligados ate abrir; aberto, a camera do cockpit vira para ele e o mouse vira cursor.
+    // De novo a mesma tecla troca a aba; segurar a tecla ou Esc fecha. Em terceira pessoa os mesmos paineis
+    // entram pela borda da tela e o radar fica embaixo do HUD.
+    // Telas fisicas: ScreenMount_Center/Left/Right (e as antigas TopLeft/TopRight: feed curto e sistema).
     public class CockpitPanels : MonoBehaviour
     {
-        public enum RightTab { Ship, Cargo, Contracts, Reputation, Modules, Slots }
+        public enum Side { None, Left, Right }
+        public enum LeftTab { Feed, Contacts, Contracts, Reputation }
+        public enum RightTab { Status, Weapons, Inventory, Systems }
 
-        static readonly string[] TabKeys =
-            { "panel.tab_ship", "panel.tab_cargo", "panel.tab_contracts", "panel.tab_reputation", "panel.tab_modules", "panel.tab_slots" };
+        static readonly string[] LeftKeys = { "cp.tab_feed", "cp.tab_contacts", "cp.tab_contracts", "cp.tab_reputation" };
+        static readonly string[] RightKeys = { "cp.tab_status", "cp.tab_weapons", "cp.tab_inventory", "cp.tab_systems" };
+        static readonly double[] Ranges = { 2000, 10000, 50000 };
+        const float HoldToClose = 0.5f;
 
         public PlayerContext Player;
         public PanelSettings BaseSettings;
+        public GalaxyDef Galaxy;
+        public ScreenHud Hud;                    // terceira pessoa: os paineis vao para a camada do HUD
+        public Func<bool> ShouldLockCursorOnClose;
 
-        public RightTab Tab { get; private set; } = RightTab.Ship;
-        public bool MouseMode { get; private set; }
+        public Side Open { get; private set; }
+        public LeftTab Left { get; private set; }
+        public RightTab Right { get; private set; }
+        public int RangeIndex { get; private set; } = 1;
+        public bool MouseMode => Open != Side.None;
 
-        readonly List<Panel> panels = new();
-
-        class Panel
-        {
-            public string kind;
-            public UIDocument doc;
-            public RenderTexture texture;
-            public Transform mount;
-            public VisualElement root;
-            public readonly Dictionary<string, Label> labels = new();
-            public readonly List<Button> tabs = new();
-            public VisualElement list;
-            public VisualElement radar, chat;
-        }
+        // Abertura do painel (0..1, suavizado): a camera usa para virar ate a tela.
+        public float FocusAmount { get; private set; }
 
         // Conversa (abertura/historia): enquanto ativa, ocupa o painel central no lugar do radar.
         public readonly CommsFeed Comms = new();
 
+        readonly List<Panel> panels = new();
+        readonly List<Panel> screenPanels = new();
+
+        class Panel
+        {
+            public string kind;
+            public bool physical;
+            public UIDocument doc;
+            public RenderTexture texture;
+            public Transform mount;
+            public VisualElement root, tabs, body, radar, chat, standby;
+            public Label header, footerLeft, footerRight, standbyLabel, title;
+            public readonly List<Button> tabButtons = new();
+            public string signature;
+            public readonly List<Blip> blips = new();
+            public readonly List<Label> edgeLabels = new();
+        }
+
+        struct Blip
+        {
+            public Vector2 plane, icon, dir;
+            public bool edge, marked, route;
+            public Color color;
+            public ITargetable target;
+        }
+
+        // ---------- Montagem ----------
+
         public void Build(AssembledShip ship)
         {
             Clear();
-            foreach (var mount in ship.ScreenMounts) panels.Add(Create(mount));
+            foreach (var mount in ship.ScreenMounts) panels.Add(CreatePhysical(mount));
+            BuildScreenPanels();
             MessageLog.Changed -= MarkDirty;
             MessageLog.Changed += MarkDirty;
         }
@@ -53,6 +86,8 @@ namespace PulseFactor
         {
             MessageLog.Changed -= MarkDirty;
             Clear();
+            foreach (var p in screenPanels) p.root?.RemoveFromHierarchy();
+            screenPanels.Clear();
         }
 
         void Clear()
@@ -65,20 +100,21 @@ namespace PulseFactor
             panels.Clear();
         }
 
-        bool listDirty = true;
-        void MarkDirty() => listDirty = true;
+        bool dirty = true;
+        void MarkDirty() => dirty = true;
 
         static string KindOf(Transform mount) => mount.name.Replace("ScreenMount_", "");
 
         // Altura fixa por tela; a largura segue a proporcao da tela da nave (sem esticar o painel).
         static Vector2Int SizeFor(string kind, Transform mount)
         {
-            int height = kind switch { "Center" => 600, "Left" or "Right" => 480, _ => 192 };
-            float aspect = mount.localScale.y > 1e-4f ? mount.localScale.x / mount.localScale.y : 1.5f;
+            int height = kind switch { "Center" => 576, "Left" or "Right" => 512, _ => 192 };
+            float fallback = kind == "Center" ? 16f / 9f : 2f;
+            float aspect = mount.localScale.y > 1e-4f ? mount.localScale.x / mount.localScale.y : fallback;
             return new Vector2Int(Mathf.Clamp(Mathf.RoundToInt(height * aspect), 256, 1400), height);
         }
 
-        Panel Create(Transform mount)
+        Panel CreatePhysical(Transform mount)
         {
             var kind = KindOf(mount);
             var size = SizeFor(kind, mount);
@@ -86,11 +122,11 @@ namespace PulseFactor
             var settings = Instantiate(BaseSettings);
             settings.targetTexture = rt;
             settings.clearColor = true;
-            settings.colorClearValue = new Color(0.02f, 0.06f, 0.08f, 1f);
+            settings.colorClearValue = new Color(0.02f, 0.035f, 0.05f, 1f);
 
-            var p = new Panel { kind = kind, texture = rt, mount = mount };
-            // Painel em textura: nao recebe cliques da tela (senao "rouba" os do terminal). So no modo mouse (F),
-            // mirando a propria tela fisica, o painel da direita aceita clique (abas e encaixes).
+            var p = new Panel { kind = kind, texture = rt, mount = mount, physical = true };
+            // Painel em textura: nao recebe cliques da tela (senao "rouba" os do terminal). So aberto e mirando
+            // a propria tela fisica (cockpit) ele aceita clique.
             settings.SetScreenToPanelSpaceFunction(_ => ScreenToPanel(p));
 
             var go = new GameObject("Panel_" + mount.name);
@@ -108,8 +144,9 @@ namespace PulseFactor
             }
 
             p.root = new VisualElement();
-            p.root.AddToClassList("panel");
-            p.root.AddToClassList("panel-" + kind.ToLowerInvariant());
+            p.root.AddToClassList("cp");
+            p.root.AddToClassList("cp-physical");
+            p.root.AddToClassList("cp-kind-" + kind.ToLowerInvariant()); // "cp-right" e o texto da direita
             var sheet = Resources.Load<StyleSheet>("PulseUI");
             if (sheet) doc.rootVisualElement.styleSheets.Add(sheet);
             doc.rootVisualElement.Add(p.root);
@@ -117,102 +154,195 @@ namespace PulseFactor
             return p;
         }
 
-        // ---------- Layouts ----------
+        // Versoes de tela (terceira pessoa): radar embaixo e os laterais entrando pela borda.
+        void BuildScreenPanels()
+        {
+            if (screenPanels.Count > 0 || !Hud || Hud.HudLayer == null) return;
+            foreach (var kind in new[] { "Center", "Left", "Right" })
+            {
+                var p = new Panel { kind = kind };
+                p.root = new VisualElement();
+                p.root.AddToClassList("cp");
+                p.root.AddToClassList("cp-screen");
+                p.root.AddToClassList("cp-screen-" + kind.ToLowerInvariant());
+                if (kind != "Center") p.root.pickingMode = PickingMode.Position;
+                Hud.HudLayer.Add(p.root);
+                Layout(p);
+                screenPanels.Add(p);
+            }
+        }
 
         void Layout(Panel p)
         {
             switch (p.kind)
             {
                 case "Center":
-                    Title(p, "radar_title");
-                    p.radar = new VisualElement();
-                    p.radar.AddToClassList("panel-radar");
-                    p.radar.generateVisualContent += ctx => DrawRadar(ctx, p.radar);
+                    p.header = Lbl(p.root, "cp-header");
+                    p.radar = new VisualElement { pickingMode = PickingMode.Ignore };
+                    p.radar.AddToClassList("cp-radar");
+                    p.radar.generateVisualContent += ctx => DrawRadar(ctx, p);
                     p.root.Add(p.radar);
+                    for (int i = 0; i < 6; i++) p.edgeLabels.Add(Lbl(p.radar, "cp-edge-label"));
                     p.chat = new VisualElement();
                     p.chat.AddToClassList("panel-chat");
                     p.root.Add(p.chat);
+                    var footer = new VisualElement();
+                    footer.AddToClassList("cp-footer");
+                    p.root.Add(footer);
+                    p.footerLeft = Lbl(footer, "cp-footer-text");
+                    p.footerRight = Lbl(footer, "cp-footer-text cp-footer-right");
                     break;
                 case "Left":
-                    Title(p, "target_title");
-                    Line(p, "target");
-                    Line(p, "distance");
-                    Line(p, "target_hull");
-                    Line(p, "target_shield");
-                    Line(p, "affiliation");
-                    break;
                 case "Right":
-                    var tabs = new VisualElement();
-                    tabs.AddToClassList("panel-tabs");
-                    p.root.Add(tabs);
-                    foreach (RightTab t in Enum.GetValues(typeof(RightTab)))
+                    p.tabs = new VisualElement();
+                    p.tabs.AddToClassList("cp-tabs");
+                    p.root.Add(p.tabs);
+                    int count = 4;
+                    for (int i = 0; i < count; i++)
                     {
-                        var tab = t;
-                        var b = new Button(() => SetTab(tab));
-                        b.AddToClassList("panel-tab");
-                        tabs.Add(b);
+                        int index = i;
+                        var side = p.kind == "Left" ? Side.Left : Side.Right;
+                        var b = new Button(() => SetTab(side, index));
+                        b.AddToClassList("cp-tab");
                         p.tabs.Add(b);
+                        p.tabButtons.Add(b);
                     }
-                    Title(p, "tab_title");
-                    p.list = new VisualElement();
-                    p.list.AddToClassList("panel-list");
-                    p.root.Add(p.list);
+                    p.body = new VisualElement();
+                    p.body.AddToClassList("cp-body");
+                    p.root.Add(p.body);
+                    p.standby = new VisualElement { pickingMode = PickingMode.Ignore };
+                    p.standby.AddToClassList("cp-standby");
+                    p.root.Add(p.standby);
+                    p.standbyLabel = Lbl(p.standby, "cp-standby-text");
                     break;
                 case "TopLeft":
-                    p.list = new VisualElement();
-                    p.list.AddToClassList("panel-list");
-                    p.root.Add(p.list);
+                    p.body = new VisualElement();
+                    p.body.AddToClassList("cp-body");
+                    p.root.Add(p.body);
                     break;
                 case "TopRight":
-                    Line(p, "system", "panel-small");
-                    Line(p, "sector", "panel-small");
-                    Line(p, "power", "panel-small");
-                    Line(p, "corp", "panel-small");
+                    p.title = Lbl(p.root, "cp-top-system");
+                    p.footerLeft = Lbl(p.root, "cp-top-line");
                     break;
             }
         }
 
-        static void Title(Panel p, string key)
+        static Label Lbl(VisualElement parent, string classes)
         {
-            var l = new Label();
-            l.AddToClassList("panel-title");
-            p.root.Add(l);
-            p.labels[key] = l;
+            var l = new Label { pickingMode = PickingMode.Ignore };
+            foreach (var c in classes.Split(' ')) l.AddToClassList(c);
+            parent.Add(l);
+            return l;
         }
 
-        static void Line(Panel p, string key, string cls = "label")
+        // ---------- Abrir, fechar e abas ----------
+
+        // Tecla 4 (esquerdo) / 5 (direito): fechado abre; aberto, soltar logo troca a aba e segurar fecha.
+        public void Press(Side side)
         {
-            var l = new Label();
-            l.AddToClassList(cls);
-            p.root.Add(l);
-            p.labels[key] = l;
+            if (side == Side.None) return;
+            if (Open != side)
+            {
+                SetOpen(side);
+                pressedSide = Side.None; // o toque que abriu nao conta como "segurar"
+                return;
+            }
+            pressedSide = side;
+            pressTime = 0f;
         }
 
-        // ---------- Abas e modo mouse ----------
+        Side pressedSide;
+        float pressTime;
 
-        public void SetTab(RightTab t)
+        void TrackHold()
         {
-            Tab = t;
-            listDirty = true;
+            if (pressedSide == Side.None) return;
+            var input = Player?.Input;
+            var action = input ? (pressedSide == Side.Left ? input.Controls.PanelLeft : input.Controls.PanelRight) : null;
+            bool held = action != null && action.IsPressed();
+            if (held)
+            {
+                pressTime += Time.unscaledDeltaTime;
+                if (pressTime >= HoldToClose) { pressedSide = Side.None; Close(); }
+                return;
+            }
+            var s = pressedSide;
+            pressedSide = Side.None;
+            if (Open == s) NextTab();
         }
 
-        // 6 = aba a direita, 7 = aba a esquerda (sem dar a volta).
-        public void NextTab() => SetTab((RightTab)Mathf.Min((int)Tab + 1, (int)RightTab.Slots));
-        public void PrevTab() => SetTab((RightTab)Mathf.Max((int)Tab - 1, (int)RightTab.Ship));
-
-        public void SetMouseMode(bool on)
+        public void SetOpen(Side side)
         {
-            MouseMode = on;
-            UnityEngine.Cursor.lockState = on ? CursorLockMode.None : CursorLockMode.Locked;
-            UnityEngine.Cursor.visible = on;
+            if (Open == side) return;
+            Open = side;
+            dirty = true;
+            Sfx.Ui(side == Side.None ? "ui_close" : "ui_open");
+            if (side != Side.None)
+            {
+                UnityEngine.Cursor.lockState = CursorLockMode.None;
+                UnityEngine.Cursor.visible = true;
+            }
+            else if (ShouldLockCursorOnClose == null || ShouldLockCursorOnClose())
+            {
+                UnityEngine.Cursor.lockState = CursorLockMode.Locked;
+                UnityEngine.Cursor.visible = false;
+            }
         }
+
+        public void Close() => SetOpen(Side.None);
+
+        // Compatibilidade (testes e menus antigos): "modo mouse" = algum painel aberto.
+        public void SetMouseMode(bool on) => SetOpen(on ? (Open == Side.None ? Side.Right : Open) : Side.None);
+
+        public void SetTab(Side side, int index)
+        {
+            if (side == Side.Left) Left = (LeftTab)Mathf.Clamp(index, 0, 3);
+            else if (side == Side.Right) Right = (RightTab)Mathf.Clamp(index, 0, 3);
+            if (Open != side) SetOpen(side);
+            dirty = true;
+            Sfx.Ui("ui_click", 0.6f);
+        }
+
+        // 6/7 e o segundo toque: aba seguinte/anterior do painel aberto (dando a volta).
+        public void NextTab()
+        {
+            if (Open == Side.Left) SetTab(Side.Left, ((int)Left + 1) % 4);
+            else if (Open == Side.Right) SetTab(Side.Right, ((int)Right + 1) % 4);
+        }
+
+        public void PrevTab()
+        {
+            if (Open == Side.Left) SetTab(Side.Left, ((int)Left + 3) % 4);
+            else if (Open == Side.Right) SetTab(Side.Right, ((int)Right + 3) % 4);
+        }
+
+        public void CycleRange()
+        {
+            RangeIndex = (RangeIndex + 1) % Ranges.Length;
+            GameMessages.Post("msg.radar_range", HudModel.FormatDistance(Ranges[RangeIndex]));
+        }
+
+        // A tela fisica do painel aberto (para a camera do cockpit virar ate ela).
+        public Transform FocusMount
+        {
+            get
+            {
+                if (Open == Side.None) return null;
+                string kind = Open == Side.Left ? "Left" : "Right";
+                foreach (var p in panels) if (p.kind == kind && p.mount) return p.mount;
+                return null;
+            }
+        }
+
+        bool Cockpit => Player?.CameraRig && Player.CameraRig.CurrentMode == CameraRig.Mode.Cockpit;
 
         // Converte a posicao do mouse para o painel: raio da camera ate o plano da tela fisica.
         Vector2 ScreenToPanel(Panel p)
         {
             var invalid = new Vector2(float.NaN, float.NaN);
             var cam = Camera.main;
-            if (!MouseMode || p.kind != "Right" || !cam || Mouse.current == null || !p.mount) return invalid;
+            string open = Open == Side.Left ? "Left" : Open == Side.Right ? "Right" : null;
+            if (open == null || p.kind != open || !Cockpit || !cam || Mouse.current == null || !p.mount) return invalid;
             var ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
             var plane = new Plane(p.mount.forward, p.mount.position);
             if (!plane.Raycast(ray, out float t)) return invalid;
@@ -221,53 +351,94 @@ namespace PulseFactor
             return new Vector2((local.x + 0.5f) * p.texture.width, (0.5f - local.y) * p.texture.height);
         }
 
-        // ---------- Conteudo ----------
+        // ---------- Atualizacao ----------
 
-        float listTimer;
+        float refreshTimer;
 
         void LateUpdate()
         {
             if (Player == null || !Player.Ship) return;
-            // Modo mouse so faz sentido olhando as telas do cockpit.
-            if (MouseMode && Player.CameraRig && Player.CameraRig.CurrentMode != CameraRig.Mode.Cockpit) SetMouseMode(false);
+            BuildScreenPanels();
+            TrackHold();
 
-            listTimer += Time.unscaledDeltaTime;
-            bool refresh = listDirty || listTimer > 0.5f; // barras, carga e prazos mudam
-            if (refresh) { listTimer = 0f; listDirty = false; }
+            var docking = Player.Docking;
+            bool docked = docking && docking.Current == DockingAutopilot.Phase.Docked;
+            if (docked && Open != Side.None) Close();
+            bool flying = Player.CameraRig && (Player.CameraRig.CurrentMode == CameraRig.Mode.Cockpit || Player.CameraRig.CurrentMode == CameraRig.Mode.ThirdPerson);
+            FocusAmount = Mathf.MoveTowards(FocusAmount, Open != Side.None && Cockpit ? 1f : 0f, Time.unscaledDeltaTime * 3f);
 
-            foreach (var p in panels)
+            refreshTimer += Time.unscaledDeltaTime;
+            bool refresh = dirty || refreshTimer > 0.25f;
+            if (refresh) { refreshTimer = 0f; dirty = false; }
+
+            foreach (var p in panels) UpdatePanel(p, refresh);
+            bool third = !Cockpit && flying;
+            foreach (var p in screenPanels)
             {
-                switch (p.kind)
-                {
-                    case "Center": UpdateCenter(p); break;
-                    case "Left": UpdateLeft(p); break;
-                    case "Right": if (refresh) UpdateRight(p); break;
-                    case "TopLeft": if (refresh) UpdateFeed(p); break;
-                    case "TopRight": UpdateSystem(p); break;
-                }
+                bool show = third && (p.kind == "Center" || p.kind == (Open == Side.Left ? "Left" : Open == Side.Right ? "Right" : ""));
+                p.root.EnableInClassList("cp-screen-open", show);
+                p.root.style.display = third ? DisplayStyle.Flex : DisplayStyle.None;
+                if (show) UpdatePanel(p, refresh);
             }
         }
+
+        void UpdatePanel(Panel p, bool refresh)
+        {
+            switch (p.kind)
+            {
+                case "Center": UpdateCenter(p); break;
+                case "Left":
+                case "Right":
+                    var side = p.kind == "Left" ? Side.Left : Side.Right;
+                    bool on = Open == side;
+                    p.root.EnableInClassList("cp-off", !on);
+                    p.standby.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
+                    p.tabs.style.display = p.body.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+                    if (!on)
+                    {
+                        p.standbyLabel.text = Loc.T(side == Side.Left ? "cp.standby_left" : "cp.standby_right");
+                        p.signature = null;
+                        return;
+                    }
+                    if (refresh) UpdateSide(p, side);
+                    break;
+                case "TopLeft": if (refresh) UpdateFeedShort(p); break;
+                case "TopRight": UpdateSystemShort(p); break;
+            }
+        }
+
+        // ---------- Central ----------
 
         int chatShown = -1;
         bool chatHeader;
 
-        // Radar ou conversa: as linhas sobem como no feed (as mais novas embaixo).
         void UpdateCenter(Panel p)
         {
+            p.header.text = Loc.T("cp.header", Loc.T("system.name"), SectorShortName());
             bool chat = Comms.Active;
             p.radar.style.display = chat ? DisplayStyle.None : DisplayStyle.Flex;
             p.chat.style.display = chat ? DisplayStyle.Flex : DisplayStyle.None;
             if (!chat)
             {
-                p.labels["radar_title"].text = Loc.T("panel.radar_title");
+                BuildBlips(p);
                 p.radar.MarkDirtyRepaint();
-                chatShown = -1;
+                var target = Player.Targets ? Player.Targets.Current : null;
+                if (target == null && Player.Route) target = Player.Route.Waypoint;
+                var origin = FloatingOrigin.Instance;
+                if (target != null && origin)
+                {
+                    double dist = WorldPosition.Distance(origin.ToWorld(Player.Ship.transform.position), target.Position);
+                    p.footerLeft.text = Loc.T("cp.footer_target", TargetNames.Of(target), HudModel.FormatDistance(dist));
+                }
+                else p.footerLeft.text = Loc.T("cp.footer_no_target");
+                p.footerRight.text = InWarp ? Loc.T("cp.range_sector") : Loc.T("cp.range", HudModel.FormatDistance(Ranges[RangeIndex]));
+                if (p.physical) chatShown = -1;
                 return;
             }
-            p.labels["radar_title"].text = Loc.T("panel.comms_title");
-            if (chatShown == Comms.Lines.Count && chatHeader == Comms.ShowHeader) return;
-            chatShown = Comms.Lines.Count;
-            chatHeader = Comms.ShowHeader;
+            p.footerLeft.text = Loc.T("panel.comms_title");
+            p.footerRight.text = "";
+            if (p.physical && chatShown == Comms.Lines.Count && chatHeader == Comms.ShowHeader && p.chat.childCount > 0) return;
+            if (p.physical) { chatShown = Comms.Lines.Count; chatHeader = Comms.ShowHeader; }
             p.chat.Clear();
             if (Comms.ShowHeader)
             {
@@ -276,7 +447,7 @@ namespace PulseFactor
                 p.chat.Add(h);
                 return;
             }
-            int first = Mathf.Max(0, Comms.Lines.Count - 5);
+            int first = Mathf.Max(0, Comms.Lines.Count - 4);
             for (int i = first; i < Comms.Lines.Count; i++)
             {
                 var l = new Label(Comms.Lines[i]);
@@ -286,222 +457,457 @@ namespace PulseFactor
             }
         }
 
-        void UpdateFeed(Panel p)
+        string SectorShortName()
         {
-            p.list.Clear();
+            var s = Player.Sectors ? Player.Sectors.Current : null;
+            return s && s.bodies.Count > 0 ? Loc.T("body." + s.id) : "—";
+        }
+
+        bool InWarp => Player.Warp && Player.Warp.Drive.State == WarpState.Active;
+
+        // ---------- Laterais ----------
+
+        // Linha de conteudo: texto (e texto a direita), barra opcional e botoes.
+        class Row
+        {
+            public string text, right, cls, barCls;
+            public float bar = -1f;
+            public readonly List<(string label, Action act, bool active)> buttons = new();
+        }
+
+        readonly List<Row> rows = new();
+
+        Row R(string text, string right = null, string cls = null)
+        {
+            var r = new Row { text = text, right = right, cls = cls };
+            rows.Add(r);
+            return r;
+        }
+
+        void UpdateSide(Panel p, Side side)
+        {
+            var keys = side == Side.Left ? LeftKeys : RightKeys;
+            int active = side == Side.Left ? (int)Left : (int)Right;
+            for (int i = 0; i < p.tabButtons.Count; i++)
+            {
+                p.tabButtons[i].text = Loc.T(keys[i]);
+                p.tabButtons[i].EnableInClassList("cp-tab-active", i == active);
+            }
+
+            rows.Clear();
+            if (side == Side.Left)
+            {
+                switch (Left)
+                {
+                    case LeftTab.Feed: FillFeed(); break;
+                    case LeftTab.Contacts: FillContacts(); break;
+                    case LeftTab.Contracts: FillContracts(); break;
+                    case LeftTab.Reputation: FillReputation(); break;
+                }
+            }
+            else
+            {
+                switch (Right)
+                {
+                    case RightTab.Status: FillStatus(); break;
+                    case RightTab.Weapons: FillWeapons(); break;
+                    case RightTab.Inventory: FillInventory(); break;
+                    case RightTab.Systems: FillSystems(); break;
+                }
+            }
+
+            // So refaz a lista quando o conteudo muda (senao os botoes trocariam embaixo do cursor).
+            var sig = new StringBuilder();
+            sig.Append(active).Append('|');
+            foreach (var r in rows)
+            {
+                sig.Append(r.text).Append(r.right).Append(r.cls).Append(Mathf.RoundToInt(r.bar * 100));
+                foreach (var b in r.buttons) sig.Append(b.label).Append(b.active);
+                sig.Append(';');
+            }
+            string s = sig.ToString();
+            if (s == p.signature) return;
+            p.signature = s;
+            p.body.Clear();
+            foreach (var r in rows) p.body.Add(Render(r));
+        }
+
+        static VisualElement Render(Row r)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("cp-row");
+            if (!string.IsNullOrEmpty(r.cls)) foreach (var c in r.cls.Split(' ')) row.AddToClassList(c);
+            var line = new VisualElement();
+            line.AddToClassList("cp-line");
+            row.Add(line);
+            var text = new Label(r.text);
+            text.AddToClassList("cp-text");
+            line.Add(text);
+            if (!string.IsNullOrEmpty(r.right))
+            {
+                var right = new Label(r.right);
+                right.AddToClassList("cp-right");
+                line.Add(right);
+            }
+            foreach (var (label, act, active) in r.buttons)
+            {
+                var b = new Button(act) { text = label };
+                b.AddToClassList("cp-button");
+                b.EnableInClassList("cp-button-active", active);
+                line.Add(b);
+            }
+            if (r.bar >= 0f)
+            {
+                var bar = new VisualElement();
+                bar.AddToClassList("cp-bar");
+                var fill = new VisualElement();
+                fill.AddToClassList("cp-bar-fill");
+                if (!string.IsNullOrEmpty(r.barCls)) fill.AddToClassList(r.barCls);
+                fill.style.width = Length.Percent(Mathf.Clamp01(r.bar) * 100f);
+                bar.Add(fill);
+                row.Add(bar);
+            }
+            return row;
+        }
+
+        // Externo: feed de mensagens (mais novas em cima).
+        void FillFeed()
+        {
+            int n = 0;
             foreach (var (time, text, tone) in MessageLog.Entries)
             {
                 var cls = FeedTones.Class(tone);
-                Add(p.list, $"[{time:HH:mm:ss}] {text}", cls == null ? "panel-feed-small" : "panel-feed-small " + cls);
-                if (p.list.childCount >= 5) break;
+                R(text, time.ToString("HH:mm"), cls == null ? "cp-feed" : "cp-feed " + cls);
+                if (++n >= 7) break;
             }
+            if (n == 0) R(Loc.T("cp.feed_empty"), null, "cp-muted");
         }
 
-        void UpdateSystem(Panel p)
-        {
-            var L = p.labels;
-            var sector = Player.Sectors ? Player.Sectors.Current : null;
-            L["system"].text = Loc.T("panel.system_name", Loc.T("system.name"));
-            L["sector"].text = Loc.T("panel.sector_name", Player.SectorName);
-            L["power"].text = Loc.T("panel.power", Loc.T("corp.federation"));
-            L["corp"].text = Loc.T("panel.sector_corp", sector && !string.IsNullOrEmpty(sector.dominantCorporationId)
-                ? Loc.T("corp." + sector.dominantCorporationId) : "—");
-        }
-
-        void UpdateLeft(Panel p)
-        {
-            var L = p.labels;
-            var target = Player.Targets ? Player.Targets.Current : null;
-            if (target == null && Player.Route) target = Player.Route.Waypoint;
-            L["target_title"].text = Loc.T("panel.target_title");
-            L["affiliation"].RemoveFromClassList("panel-hostile");
-            if (target == null)
-            {
-                L["target"].text = Loc.T("panel.no_target");
-                L["distance"].text = L["target_hull"].text = L["target_shield"].text = L["affiliation"].text = "";
-                return;
-            }
-            var origin = FloatingOrigin.Instance;
-            double dist = origin ? WorldPosition.Distance(origin.ToWorld(Player.Ship.transform.position), target.Position) : 0;
-            L["target"].text = Loc.T("panel.target_name", TargetNames.WithKind(target));
-            L["distance"].text = Loc.T("panel.target_distance", HudModel.FormatDistance(dist));
-            if (target is Asteroid rock)
-            {
-                L["target_hull"].text = rock.HasResource
-                    ? Loc.T("panel.asteroid_resource", Loc.T("target." + rock.Deposit.Resource.id), rock.Deposit.Remaining)
-                    : Loc.T("panel.asteroid_barren");
-                L["target_shield"].text = "";
-                L["affiliation"].text = Loc.T("panel.affiliation", Loc.T("panel.neutral"));
-                return;
-            }
-            bool isShip = target.Kind is TargetKind.Pirate or TargetKind.Ship;
-            var th = target is Component tc ? tc.GetComponent<ShipHealth>() : null;
-            L["target_hull"].text = isShip ? Loc.T("panel.target_hull", th ? Mathf.RoundToInt(th.State.HullFraction * 100) : 100) : "";
-            L["target_shield"].text = isShip ? Loc.T("panel.target_shield", th ? Mathf.RoundToInt(th.State.ShieldFraction * 100) : 100) : "";
-            bool pirate = target.Kind == TargetKind.Pirate;
-            string affiliation = pirate ? Loc.T("panel.pirate")
-                : target is IAffiliated a && !string.IsNullOrEmpty(a.CorpId) ? Loc.T("corp." + a.CorpId)
-                : Loc.T("panel.neutral");
-            L["affiliation"].text = Loc.T("panel.affiliation", affiliation);
-            L["affiliation"].EnableInClassList("panel-hostile", pirate);
-        }
-
-        void UpdateRight(Panel p)
-        {
-            for (int i = 0; i < p.tabs.Count; i++)
-            {
-                p.tabs[i].text = Loc.T(TabKeys[i]);
-                p.tabs[i].EnableInClassList("panel-tab-active", i == (int)Tab);
-            }
-            p.labels["tab_title"].text = Loc.T(TabKeys[(int)Tab] + "_title");
-            p.list.Clear();
-            var ship = Player.Ship;
-            var def = ship.ClassDef;
-            switch (Tab)
-            {
-                case RightTab.Ship:
-                    var bp = Player.Visual ? Player.Visual.Blueprint : null;
-                    string model = bp != null && bp.body ? Loc.T("model." + bp.body.id.Replace("_body", "")) : "";
-                    Add(p.list, $"{Player.ShipName} - {model}", "panel-ship-header");
-                    var hp = Player.Health ? Player.Health.State : null;
-                    Bar(p.list, Loc.T("panel.hull"), hp != null ? hp.HullFraction : 1f, "bar-hull");
-                    Bar(p.list, Loc.T("panel.shields"), hp != null ? hp.ShieldFraction : 1f, "bar-shield");
-                    Bar(p.list, Loc.T("panel.boost"), Player.Boost && Player.Boost.Tank != null ? Player.Boost.Tank.Fraction : 1f, "bar-boost");
-                    bool warp = Player.Warp && Player.Warp.Drive.State == WarpState.Active;
-                    Add(p.list, Loc.T("panel.speed", HudModel.FormatSpeed(warp ? Player.Warp.Drive.Speed : ship.Velocity.magnitude)));
-                    break;
-                case RightTab.Cargo:
-                    var cargo = ship.Cargo;
-                    Bar(p.list, Loc.T("hud.cargo", cargo.Used, cargo.Capacity), cargo.LoadFraction, "cargo-fill");
-                    if (cargo.Used == 0) Add(p.list, Loc.T("panel.cargo_empty"));
-                    foreach (var kv in cargo.Contents)
-                    {
-                        int reserved = cargo.Reserved(kv.Key);
-                        Add(p.list, reserved > 0
-                            ? Loc.T("panel.cargo_line_reserved", Loc.T("target." + kv.Key.id), kv.Value, reserved)
-                            : Loc.T("panel.cargo_line", Loc.T("target." + kv.Key.id), kv.Value));
-                    }
-                    break;
-                case RightTab.Contracts:
-                    var service = Player.Contracts;
-                    if (!service || service.Log.Active.Count == 0) { Add(p.list, Loc.T("panel.no_contracts")); break; }
-                    foreach (var c in service.Log.Active) Add(p.list, ScreenHud.ContractLine(c, service.Clock.Seconds), "panel-feed");
-                    break;
-                case RightTab.Reputation:
-                    var rep = Player.Contracts ? Player.Contracts.Reputation : null;
-                    foreach (var corp in new[] { "nova", "magna", "atlas", "federation" })
-                        Add(p.list, Loc.T("panel.rep_line", Loc.T("corp." + corp), rep?.Get(corp) ?? 0,
-                            Mathf.RoundToInt((rep?.DiscountFor(corp) ?? 0f) * 100)));
-                    break;
-                case RightTab.Modules:
-                    Add(p.list, Loc.T("panel.module_line", Loc.T("panel.module_generator"), "T1"));
-                    Add(p.list, Loc.T("panel.module_line", Loc.T("panel.module_engine"), "T1"));
-                    Add(p.list, Loc.T("panel.module_line", Loc.T("panel.module_hull"),
-                        def && def.startingHull ? $"{def.startingHull.baseHp} HP" : "—"));
-                    Add(p.list, Loc.T("panel.module_line", Loc.T("panel.module_booster"), def ? $"{def.boostCapacity:0}" : "150"));
-                    Add(p.list, Loc.T("panel.module_line", Loc.T("panel.module_scanner"),
-                        HudModel.FormatDistance(def ? def.scannerRange : Scanner.DefaultRange)));
-                    Add(p.list, Loc.T("panel.module_line", Loc.T("panel.module_skill"), "—"));
-                    break;
-                case RightTab.Slots:
-                    var loadout = Player.Laser ? Player.Laser.Loadout : null;
-                    if (loadout == null) break;
-                    for (int i = 0; i < loadout.slots.Length; i++)
-                    {
-                        var slot = loadout.slots[i];
-                        var row = new VisualElement();
-                        row.AddToClassList("panel-slot-row");
-                        p.list.Add(row);
-                        var wdef = WeaponCatalog.Get(slot.kind);
-                        string wname = slot.kind == WeaponKind.MiningLaser ? Loc.T("panel.weapon_mining")
-                            : wdef ? Loc.T("weapon." + wdef.id) + (wdef.UsesAmmo ? $" ({slot.ammo}/{wdef.ammoCapacity})" : "")
-                            : Loc.T("panel.weapon_empty");
-                        Add(row, Loc.T("panel.slot", i + 1, wname));
-                        foreach (var group in new[] { FireGroup.Primary, FireGroup.Secondary })
-                        {
-                            var g = group;
-                            var b = new Button(() => { slot.group = g; listDirty = true; })
-                            { text = Loc.T(g == FireGroup.Primary ? "panel.group1" : "panel.group2") };
-                            b.AddToClassList("panel-tab");
-                            b.EnableInClassList("panel-tab-active", slot.group == g);
-                            b.SetEnabled(slot.kind != WeaponKind.None);
-                            row.Add(b);
-                        }
-                    }
-                    break;
-            }
-        }
-
-        static void Bar(VisualElement list, string label, float fraction, string fillClass)
-        {
-            Add(list, label, "panel-bar-label");
-            var bar = new VisualElement();
-            bar.AddToClassList("panel-bar");
-            var fill = new VisualElement();
-            fill.AddToClassList("bar-fill");
-            fill.AddToClassList(fillClass);
-            fill.style.width = Length.Percent(Mathf.Clamp01(fraction) * 100f);
-            bar.Add(fill);
-            list.Add(bar);
-        }
-
-        static void Add(VisualElement list, string text, string cls = "label")
-        {
-            var l = new Label(text);
-            foreach (var c in cls.Split(' ')) l.AddToClassList(c); // varias classes (ex.: cor do feed)
-            list.Add(l);
-        }
-
-        // ---------- Minimapa (radar) ----------
-
-        // Vista de cima com a nave no centro e o nariz para cima. Distancias em escala logaritmica
-        // (de 1 km ao raio do setor) para caber tudo; piratas so dentro do scanner.
-        void DrawRadar(MeshGenerationContext ctx, VisualElement radar)
+        // Externo: estacoes, portais e naves por perto; marcar alvo e pedir pouso.
+        void FillContacts()
         {
             var origin = FloatingOrigin.Instance;
-            if (Player == null || !Player.Ship || !origin) return;
-            var rect = radar.contentRect;
-            var c = rect.center;
-            float R = Mathf.Min(rect.width, rect.height) * 0.47f;
-            if (R <= 0) return;
-            var pz = ctx.painter2D;
-
-            pz.strokeColor = new Color(0.3f, 0.7f, 0.8f, 0.35f);
-            pz.lineWidth = 1.5f;
-            foreach (float k in new[] { 0.33f, 0.66f, 1f }) { pz.BeginPath(); pz.Arc(c, R * k, 0, 360); pz.Stroke(); }
-            pz.BeginPath(); pz.MoveTo(c + new Vector2(-R, 0)); pz.LineTo(c + new Vector2(R, 0)); pz.Stroke();
-            pz.BeginPath(); pz.MoveTo(c + new Vector2(0, -R)); pz.LineTo(c + new Vector2(0, R)); pz.Stroke();
-
-            var ship = Player.Ship.transform;
-            var shipWorld = origin.ToWorld(ship.position);
-            var fwd = Vector3.ProjectOnPlane(ship.forward, ship.up).normalized;
-            var right = Vector3.Cross(ship.up, fwd);
-            double range = Player.Ship.ClassDef ? Player.Ship.ClassDef.scannerRange : Scanner.DefaultRange;
-            var current = Player.Targets ? Player.Targets.Current : null;
-            var route = Player.Route ? Player.Route.Waypoint : null;
-
+            if (!origin) return;
+            var ship = origin.ToWorld(Player.Ship.transform.position);
+            double range = ScannerRange;
+            var list = new List<(ITargetable t, double d)>();
             foreach (var t in TargetRegistry.All)
             {
-                if (t.Kind == TargetKind.Asteroid && !ReferenceEquals(t, current)) continue;
-                var d = t.Position - shipWorld;
-                double dist = math.length(d);
-                if (!Scanner.Detects(t.Kind, dist, range)) continue;
-                var dir = (Vector3)(float3)d;
-                var flat = new Vector2(Vector3.Dot(dir, right), Vector3.Dot(dir, fwd));
-                if (flat.sqrMagnitude < 1e-6f) continue;
-                float r = RadarRadius(dist);
-                var p = c + new Vector2(flat.normalized.x, -flat.normalized.y) * (r * R);
-                DrawBlip(pz, p, t);
-                if (ReferenceEquals(t, current)) Ring(pz, p, 11f, new Color(1f, 0.85f, 0.3f));
-                if (ReferenceEquals(t, route)) Diamond(pz, p, 12f, new Color(0.75f, 0.45f, 1f));
+                if (t.Kind is not (TargetKind.Station or TargetKind.Gate or TargetKind.Ship or TargetKind.Pirate)) continue;
+                double d = WorldPosition.Distance(ship, t.Position);
+                if (!Scanner.Detects(t.Kind, d, range)) continue;
+                list.Add((t, d));
+            }
+            list.Sort((a, b) => a.d.CompareTo(b.d));
+            var current = Player.Targets ? Player.Targets.Current : null;
+            var rep = Player.Contracts ? Player.Contracts.Reputation : null;
+            int shown = 0;
+            foreach (var (t, d) in list)
+            {
+                if (shown++ >= 6) break;
+                var stance = HudIcons.StanceOf(t, rep);
+                string cls = t.Kind == TargetKind.Station ? "cp-station"
+                    : t.Kind == TargetKind.Gate ? "cp-gate"
+                    : stance == HudIcons.Stance.Enemy ? "cp-hostile"
+                    : stance == HudIcons.Stance.Ally ? "cp-ally" : null;
+                var row = R(TargetNames.Of(t), HudModel.FormatDistance(d), cls);
+                var target = t;
+                bool marked = ReferenceEquals(t, current);
+                row.buttons.Add((Loc.T(marked ? "cp.marked" : "cp.mark"), () => { Player.Targets.Select(target); dirty = true; }, marked));
+                if (t.Kind == TargetKind.Station && marked)
+                    row.buttons.Add((Loc.T("cp.request_dock"), () => Player.Docking.RequestDock(), false));
+            }
+            if (list.Count == 0) R(Loc.T("cp.no_contacts"), null, "cp-muted");
+        }
+
+        // Externo: contratos ativos com "Rota".
+        void FillContracts()
+        {
+            var service = Player.Contracts;
+            if (!service || service.Log.Active.Count == 0) { R(Loc.T("panel.no_contracts"), null, "cp-muted"); return; }
+            var route = Player.Route;
+            foreach (var c in service.Log.Active)
+            {
+                var row = R(ContractShort(c), ContractService.FormatTime(c.TimeLeft(service.Clock.Seconds)), "cp-contract");
+                var found = Galaxy ? Galaxy.FindStation(c.destinationStationId) : null;
+                if (found == null || route == null) continue;
+                string sectorId = found.Value.sector.id, stationId = c.destinationStationId;
+                bool routed = route.DestinationId == stationId && route.DestinationSectorId == sectorId;
+                row.buttons.Add((Loc.T(routed ? "cp.routed" : "cp.route"), () => { route.SetDestination(sectorId, stationId); dirty = true; }, routed));
+            }
+        }
+
+        static string ContractShort(Contract c) =>
+            c.type == ContractType.Requisition
+                ? $"{Loc.T("target." + c.resourceId)} {c.delivered}/{c.quantity} → {Loc.T("target." + c.destinationStationId)}"
+                : $"{Loc.T("target." + c.resourceId)} ×{c.quantity} → {Loc.T("target." + c.destinationStationId)}";
+
+        void FillReputation()
+        {
+            var rep = Player.Contracts ? Player.Contracts.Reputation : null;
+            foreach (var corp in new[] { "nova", "magna", "atlas", "federation" })
+            {
+                int v = rep?.Get(corp) ?? 0;
+                var row = R(Loc.T("corp." + corp), Loc.T("cp.rep_value", v, Mathf.RoundToInt((rep?.DiscountFor(corp) ?? 0f) * 100)));
+                row.bar = (v - Reputation.Min) / (float)(Reputation.Max - Reputation.Min);
+                row.barCls = v >= HudIcons.AllyReputation ? "cp-fill-ally" : v < 0 ? "cp-fill-hostile" : "cp-fill-neutral";
+            }
+        }
+
+        // Interno: status da nave.
+        void FillStatus()
+        {
+            var ship = Player.Ship;
+            var bp = Player.Visual ? Player.Visual.Blueprint : null;
+            string model = bp != null && bp.body ? Loc.T("model." + bp.body.id.Replace("_body", "")) : "";
+            R(Player.ShipName, model, "cp-title-row");
+            var hp = Player.Health ? Player.Health.State : null;
+            Bar(Loc.T("panel.hull"), hp != null ? hp.HullFraction : 1f, "cp-fill-hull");
+            Bar(Loc.T("panel.shields"), hp != null ? hp.ShieldFraction : 1f, "cp-fill-shield");
+            Bar(Loc.T("hud.g_energy"), Player.Weapons ? Player.Weapons.Energy.Fraction : 1f, "cp-fill-energy");
+            Bar(Loc.T("panel.boost"), Player.Boost && Player.Boost.Tank != null ? Player.Boost.Tank.Fraction : 1f, "cp-fill-boost");
+            R(Loc.T("cp.cargo"), Loc.T("cp.cargo_value", ship.Cargo.Used, ship.Cargo.Capacity));
+            R(Loc.T("cp.warp"), WarpHud.Text(Player.Warp));
+        }
+
+        void Bar(string label, float fraction, string cls)
+        {
+            var r = R(label, Mathf.RoundToInt(Mathf.Clamp01(fraction) * 100) + "%");
+            r.bar = fraction;
+            r.barCls = cls;
+        }
+
+        void FillWeapons()
+        {
+            var loadout = Player.Laser ? Player.Laser.Loadout : null;
+            if (loadout == null) return;
+            bool armed = Player.Weapons && Player.Weapons.Armed;
+            R(Loc.T(armed ? "hud.weapons_armed" : "hud.weapons_locked"), Loc.T("cp.toggle_key", "U"), armed ? "cp-ally" : "cp-muted");
+            for (int i = 0; i < loadout.slots.Length; i++)
+            {
+                var slot = loadout.slots[i];
+                var wdef = WeaponCatalog.Get(slot.kind);
+                string wname = slot.kind == WeaponKind.MiningLaser ? Loc.T("panel.weapon_mining")
+                    : wdef ? Loc.T("weapon." + wdef.id)
+                    : Loc.T("panel.weapon_empty");
+                string ammo = wdef && wdef.UsesAmmo ? $"{slot.ammo}/{wdef.ammoCapacity}" : null;
+                var row = R($"{i + 1} · {wname}", ammo, slot.kind == WeaponKind.None ? "cp-muted" : null);
+                if (slot.kind == WeaponKind.None) continue;
+                foreach (var group in new[] { FireGroup.Primary, FireGroup.Secondary })
+                {
+                    var g = group;
+                    var s = slot;
+                    row.buttons.Add((Loc.T(g == FireGroup.Primary ? "hud.group_primary" : "hud.group_secondary"),
+                        () => { s.group = g; dirty = true; }, slot.group == g));
+                }
+            }
+        }
+
+        void FillInventory()
+        {
+            var cargo = Player.Ship.Cargo;
+            var head = R(Loc.T("cp.cargo"), Loc.T("cp.cargo_value", cargo.Used, cargo.Capacity), "cp-title-row");
+            head.bar = cargo.LoadFraction;
+            head.barCls = "cp-fill-cargo";
+            if (cargo.Used == 0) { R(Loc.T("panel.cargo_empty"), null, "cp-muted"); return; }
+            foreach (var kv in cargo.Contents)
+            {
+                int reserved = cargo.Reserved(kv.Key);
+                R(Loc.T("target." + kv.Key.id), reserved > 0 ? Loc.T("cp.cargo_reserved", kv.Value, reserved) : kv.Value + " t");
+            }
+        }
+
+        // Interno: sistemas que o jogador liga e desliga, e os modulos.
+        void FillSystems()
+        {
+            bool guided = WarpController.GuidedEnabled;
+            R(Loc.T("cp.sys_guided"), null).buttons.Add((Loc.T(guided ? "cp.on" : "cp.off"), () => { WarpController.GuidedEnabled = !WarpController.GuidedEnabled; dirty = true; }, guided));
+            bool markers = ScreenHud.MarkersVisible;
+            R(Loc.T("cp.sys_markers"), null).buttons.Add((Loc.T(markers ? "cp.on" : "cp.off"), () => { ScreenHud.MarkersVisible = !ScreenHud.MarkersVisible; dirty = true; }, markers));
+            bool armed = Player.Weapons && Player.Weapons.Armed;
+            R(Loc.T("cp.sys_weapons"), null).buttons.Add((Loc.T(armed ? "cp.armed" : "cp.locked"), () => { if (Player.Weapons) Player.Weapons.Armed = !Player.Weapons.Armed; dirty = true; }, armed));
+            var def = Player.Ship.ClassDef;
+            R(Loc.T("panel.module_hull"), def && def.startingHull ? $"{def.startingHull.baseHp} HP" : "—", "cp-muted");
+            R(Loc.T("panel.module_booster"), def ? $"{def.boostCapacity:0}" : "150", "cp-muted");
+            R(Loc.T("panel.module_scanner"), HudModel.FormatDistance(ScannerRange), "cp-muted");
+        }
+
+        double ScannerRange => Player.Ship && Player.Ship.ClassDef ? Player.Ship.ClassDef.scannerRange : Scanner.DefaultRange;
+
+        // ---------- Telas de cima (cockpits antigos) ----------
+
+        void UpdateFeedShort(Panel p)
+        {
+            p.body.Clear();
+            foreach (var (time, text, tone) in MessageLog.Entries)
+            {
+                var l = new Label($"[{time:HH:mm}] {text}");
+                l.AddToClassList("cp-top-feed");
+                var cls = FeedTones.Class(tone);
+                if (cls != null) l.AddToClassList(cls);
+                p.body.Add(l);
+                if (p.body.childCount >= 3) break;
+            }
+        }
+
+        void UpdateSystemShort(Panel p)
+        {
+            p.title.text = Loc.T("cp.header", Loc.T("system.name"), SectorShortName());
+            p.footerLeft.text = DateTime.Now.ToString("HH:mm") + "   " + Loc.T("hud.credits_short", Player.Wallet.Credits.ToString("N0"));
+        }
+
+        // ---------- Radar 3D ----------
+
+        // Elipse vista de cima e de lado, nave no centro com o nariz para cima. Cada contato tem um traco ate o
+        // plano da nave (acima ou abaixo). Fora do alcance: estacoes, corpos e portais viram seta na borda
+        // (com nome para o planeta do setor, os portais, o alvo marcado e o ponto da rota).
+        static (Vector2 c, float rx, float ry, float lift) RadarFrame(Rect rect)
+        {
+            var c = rect.center + new Vector2(0, rect.height * 0.04f);
+            float rx = Mathf.Min(rect.width * 0.44f, rect.height * 1.15f);
+            return (c, rx, rx * 0.34f, rx * 0.32f);
+        }
+
+        void BuildBlips(Panel p)
+        {
+            p.blips.Clear();
+            var origin = FloatingOrigin.Instance;
+            var rect = p.radar.contentRect;
+            int used = 0;
+            if (origin && rect.width > 10 && rect.height > 10)
+            {
+                var (c, rx, ry, lift) = RadarFrame(rect);
+                var ship = Player.Ship.transform;
+                var shipWorld = origin.ToWorld(ship.position);
+                var fwd = ship.forward;
+                var up = ship.up;
+                var right = ship.right;
+                bool warp = InWarp;
+                double range = Ranges[RangeIndex];
+                double scanner = ScannerRange;
+                var current = Player.Targets ? Player.Targets.Current : null;
+                var route = Player.Route ? Player.Route.Waypoint : null;
+                var rep = Player.Contracts ? Player.Contracts.Reputation : null;
+                var mainBody = Player.Sectors && Player.Sectors.Current && Player.Sectors.Current.bodies.Count > 0 ? Player.Sectors.Current.bodies[0].id : null;
+                int rocks = 0;
+
+                foreach (var t in TargetRegistry.All)
+                {
+                    var d = t.Position - shipWorld;
+                    double dist = math.length(d);
+                    if (dist < 1) continue;
+                    if (!Scanner.Detects(t.Kind, dist, scanner)) continue;
+                    bool marked = ReferenceEquals(t, current);
+                    bool isRoute = ReferenceEquals(t, route);
+                    if (t.Kind == TargetKind.Asteroid && !marked && (warp || rocks++ > 160)) continue;
+                    bool important = t.Kind is TargetKind.Station or TargetKind.Body or TargetKind.Gate or TargetKind.Field;
+                    var dir = (Vector3)(float3)(d / dist);
+                    float x = Vector3.Dot(dir, right), y = Vector3.Dot(dir, up), z = Vector3.Dot(dir, fwd);
+
+                    // Raio no radar: linear no alcance escolhido; em dobra, escala logaritmica do setor.
+                    float k = warp ? RadarRadius(dist) : (float)(dist / range);
+                    var flat = new Vector2(x, z);
+                    if (flat.sqrMagnitude < 1e-8f) flat = new Vector2(0, 1e-4f);
+                    var flatDir = flat.normalized;
+                    var b = new Blip { target = t, color = BlipColor(t, rep), marked = marked, route = isRoute, dir = flatDir };
+                    if (k > 1f)
+                    {
+                        if (!important && !marked && !isRoute) continue;
+                        b.edge = true;
+                        b.plane = b.icon = c + new Vector2(flatDir.x * rx, -flatDir.y * ry);
+                        p.blips.Add(b);
+                        bool named = marked || isRoute || t.Kind == TargetKind.Gate || t.DisplayId == mainBody;
+                        if (named && used < p.edgeLabels.Count)
+                        {
+                            var l = p.edgeLabels[used++];
+                            l.style.display = DisplayStyle.Flex;
+                            l.text = TargetNames.Of(t);
+                            l.style.color = b.color;
+                            bool leftSide = flatDir.x < 0;
+                            l.EnableInClassList("cp-edge-left", leftSide);
+                            l.style.left = leftSide ? b.icon.x + 14 : b.icon.x - 214;
+                            l.style.top = b.icon.y - (flatDir.y > 0.6f ? 30 : flatDir.y < -0.6f ? -4 : 12);
+                        }
+                        continue;
+                    }
+                    float flatLen = flat.magnitude; // cos da elevacao
+                    b.plane = c + new Vector2(flatDir.x * flatLen * k * rx, -flatDir.y * flatLen * k * ry);
+                    b.icon = b.plane + new Vector2(0, -Mathf.Clamp(y * k * lift * 2.2f, -lift * 1.4f, lift * 1.4f));
+                    p.blips.Add(b);
+                }
+            }
+            for (int i = used; i < p.edgeLabels.Count; i++) p.edgeLabels[i].style.display = DisplayStyle.None;
+        }
+
+        void DrawRadar(MeshGenerationContext ctx, Panel p)
+        {
+            if (Player == null || !Player.Ship) return;
+            var rect = p.radar.contentRect;
+            if (rect.width < 10 || rect.height < 10) return;
+            var (c, rx, ry, _) = RadarFrame(rect);
+            var pz = ctx.painter2D;
+
+            // Elipses e eixos.
+            pz.lineWidth = 2f;
+            pz.strokeColor = new Color(1f, 0.6f, 0.17f, 0.9f);
+            Ellipse(pz, c, rx, ry);
+            pz.lineWidth = 1.2f;
+            pz.strokeColor = new Color(0.4f, 0.55f, 0.65f, 0.45f);
+            Ellipse(pz, c, rx * 0.66f, ry * 0.66f);
+            Ellipse(pz, c, rx * 0.33f, ry * 0.33f);
+            pz.BeginPath(); pz.MoveTo(c + new Vector2(-rx, 0)); pz.LineTo(c + new Vector2(rx, 0)); pz.Stroke();
+            pz.BeginPath(); pz.MoveTo(c + new Vector2(0, -ry)); pz.LineTo(c + new Vector2(0, ry)); pz.Stroke();
+
+            foreach (var b in p.blips)
+            {
+                if (b.edge) { Chevron(pz, b.icon, b.dir, b.color); continue; }
+                var col = b.color;
+                pz.strokeColor = new Color(col.r, col.g, col.b, 0.75f);
+                pz.lineWidth = 1.5f;
+                pz.BeginPath(); pz.MoveTo(b.plane); pz.LineTo(b.icon); pz.Stroke();
+                pz.fillColor = new Color(col.r, col.g, col.b, 0.8f);
+                pz.BeginPath(); pz.Arc(b.plane, 1.8f, 0, 360); pz.Fill();
+                DrawBlip(pz, b.icon, b.target, col);
+                if (b.marked) Ring(pz, b.icon, 12f, new Color(1f, 0.7f, 0.25f), 2.5f);
+                if (b.route) Diamond(pz, b.icon, 13f, new Color(0.75f, 0.45f, 1f));
             }
 
             // A propria nave no centro (nariz para cima).
-            pz.fillColor = new Color(0.4f, 1f, 0.6f);
+            pz.fillColor = new Color(1f, 0.6f, 0.17f);
             pz.BeginPath();
-            pz.MoveTo(c + new Vector2(0, -12)); pz.LineTo(c + new Vector2(9, 10)); pz.LineTo(c + new Vector2(-9, 10));
+            pz.MoveTo(c + new Vector2(0, -11)); pz.LineTo(c + new Vector2(8, 7)); pz.LineTo(c + new Vector2(-8, 7));
             pz.ClosePath();
             pz.Fill();
+        }
+
+        // Seta na borda da elipse apontando para fora, na cor do tipo.
+        static void Chevron(Painter2D pz, Vector2 p, Vector2 dir, Color col)
+        {
+            var d = new Vector2(dir.x, -dir.y).normalized;
+            var n = new Vector2(-d.y, d.x);
+            pz.strokeColor = col;
+            pz.lineWidth = 2.5f;
+            pz.BeginPath();
+            pz.MoveTo(p - d * 7f + n * 7f); pz.LineTo(p + d * 3f); pz.LineTo(p - d * 7f - n * 7f);
+            pz.Stroke();
+        }
+
+        static Color BlipColor(ITargetable t, Reputation rep)
+        {
+            switch (t.Kind)
+            {
+                case TargetKind.Station: return new Color(0.25f, 0.82f, 0.88f);
+                case TargetKind.Gate: return new Color(0.62f, 0.7f, 1f);
+                case TargetKind.Body: return new Color(0.9f, 0.86f, 0.75f);
+                case TargetKind.Field: return new Color(1f, 0.72f, 0.3f);
+                case TargetKind.Asteroid: return new Color(0.42f, 0.47f, 0.52f);
+                case TargetKind.Loot: return new Color(0.7f, 0.5f, 1f);
+                case TargetKind.Pirate: return new Color(1f, 0.3f, 0.3f);
+            }
+            var stance = HudIcons.StanceOf(t, rep);
+            return stance == HudIcons.Stance.Enemy ? new Color(1f, 0.3f, 0.3f)
+                : stance == HudIcons.Stance.Ally ? new Color(0.37f, 0.88f, 0.48f)
+                : new Color(0.95f, 0.95f, 0.97f);
         }
 
         public static float RadarRadius(double distance)
@@ -511,40 +917,58 @@ namespace PulseFactor
             return Mathf.Clamp01(0.1f + 0.9f * (float)(math.log10(distance / inner) / math.log10(outer / inner)));
         }
 
-        static void DrawBlip(Painter2D pz, Vector2 p, ITargetable t)
+        static void DrawBlip(Painter2D pz, Vector2 p, ITargetable t, Color col)
         {
             switch (HudIcons.For(t))
             {
-                case IconKind.Planet: Ring(pz, p, 7f, new Color(0.9f, 0.92f, 0.95f)); break;
-                case IconKind.Moon: Ring(pz, p, 5f, new Color(0.75f, 0.75f, 0.8f)); break;
-                case IconKind.Station:
-                    Ring(pz, p, 6f, new Color(0.3f, 0.86f, 1f));
-                    pz.fillColor = new Color(0.3f, 0.86f, 1f); pz.BeginPath(); pz.Arc(p, 2f, 0, 360); pz.Fill();
-                    break;
-                case IconKind.Gate: Ring(pz, p, 7f, new Color(0.6f, 0.67f, 1f)); Ring(pz, p, 4f, new Color(0.6f, 0.67f, 1f)); break;
+                case IconKind.Planet: Ring(pz, p, 7f, col, 2f); break;
+                case IconKind.Moon: Ring(pz, p, 5f, col, 2f); break;
+                case IconKind.Station: DiamondFill(pz, p, 6f, col); break;
+                case IconKind.Gate: Ring(pz, p, 7f, col, 2f); Ring(pz, p, 3.5f, col, 1.5f); break;
                 case IconKind.Field:
-                    foreach (var o in new[] { new Vector2(-4, 2), new Vector2(3, -3), new Vector2(3, 4) }) Ring(pz, p + o, 2.5f, new Color(1f, 0.75f, 0.3f));
+                    foreach (var o in new[] { new Vector2(-4, 2), new Vector2(3, -3), new Vector2(3, 4) }) Ring(pz, p + o, 2.5f, col, 1.5f);
                     break;
-                case IconKind.Asteroid: Ring(pz, p, 4f, new Color(1f, 0.75f, 0.3f)); break;
-                case IconKind.Pirate: Square(pz, p, 6f, new Color(1f, 0.25f, 0.2f)); break;
-                case IconKind.Loot: Square(pz, p, 3f, new Color(1f, 0.6f, 0.15f)); break;
-                default: Square(pz, p, 6f, new Color(0.9f, 0.9f, 0.95f)); break;
+                case IconKind.Asteroid: pz.fillColor = col; pz.BeginPath(); pz.Arc(p, 2f, 0, 360); pz.Fill(); break;
+                case IconKind.Loot: Square(pz, p, 3.5f, col, true); break;
+                default: Square(pz, p, 5.5f, col, true); break;
             }
         }
 
-        static void Ring(Painter2D pz, Vector2 p, float r, Color c)
+        static void Ellipse(Painter2D pz, Vector2 c, float rx, float ry)
         {
-            pz.strokeColor = c; pz.lineWidth = 2f;
+            pz.BeginPath();
+            const int n = 72;
+            for (int i = 0; i <= n; i++)
+            {
+                float a = i * Mathf.PI * 2f / n;
+                var q = c + new Vector2(Mathf.Cos(a) * rx, Mathf.Sin(a) * ry);
+                if (i == 0) pz.MoveTo(q); else pz.LineTo(q);
+            }
+            pz.Stroke();
+        }
+
+        static void Ring(Painter2D pz, Vector2 p, float r, Color c, float width)
+        {
+            pz.strokeColor = c; pz.lineWidth = width;
             pz.BeginPath(); pz.Arc(p, r, 0, 360); pz.Stroke();
         }
 
-        static void Square(Painter2D pz, Vector2 p, float h, Color c)
+        static void Square(Painter2D pz, Vector2 p, float h, Color c, bool fill)
         {
-            pz.strokeColor = c; pz.lineWidth = 2f;
             pz.BeginPath();
             pz.MoveTo(p + new Vector2(-h, -h)); pz.LineTo(p + new Vector2(h, -h)); pz.LineTo(p + new Vector2(h, h)); pz.LineTo(p + new Vector2(-h, h));
             pz.ClosePath();
-            pz.Stroke();
+            if (fill) { pz.fillColor = c; pz.Fill(); }
+            else { pz.strokeColor = c; pz.lineWidth = 2f; pz.Stroke(); }
+        }
+
+        static void DiamondFill(Painter2D pz, Vector2 p, float h, Color c)
+        {
+            pz.fillColor = c;
+            pz.BeginPath();
+            pz.MoveTo(p + new Vector2(0, -h)); pz.LineTo(p + new Vector2(h, 0)); pz.LineTo(p + new Vector2(0, h)); pz.LineTo(p + new Vector2(-h, 0));
+            pz.ClosePath();
+            pz.Fill();
         }
 
         static void Diamond(Painter2D pz, Vector2 p, float h, Color c)

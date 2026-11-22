@@ -31,6 +31,10 @@ namespace PulseFactor
         readonly List<(VisualElement marker, Label label)> markers = new();
         readonly List<(Label label, float until)> messageItems = new();
         VisualElement arrow;
+        VisualElement guided, guidedAlign, guidedCharge, guidedAlignRow, guidedChargeRow, guidedCancel;
+        Label guidedTitle, guidedAlignLabel, guidedChargeLabel, guidedInfo;
+        public VisualElement HudLayer => flight;
+        public VisualElement TopLayer => root;
 
         void OnEnable()
         {
@@ -102,6 +106,18 @@ namespace PulseFactor
             routeMarker = Add(hud, "route-marker");
             routeLabel = Text(hud, "label marker-label route-label");
             routeArrow = Add(hud, "arrow route-arrow");
+
+            // Dobra guiada: duas barras (alinhamento e carga), visiveis no cockpit e em terceira pessoa.
+            guided = Add(top, "guided");
+            guidedTitle = Text(guided, "guided-title");
+            guidedAlignRow = Add(guided, "guided-row");
+            guidedAlignLabel = Text(guidedAlignRow, "guided-label");
+            guidedAlign = Bar(guidedAlignRow, "guided-fill-align", "guided-bar");
+            guidedChargeRow = Add(guided, "guided-row");
+            guidedChargeLabel = Text(guidedChargeRow, "guided-label");
+            guidedCharge = Bar(guidedChargeRow, "guided-fill-charge", "guided-bar");
+            guidedInfo = Text(guided, "guided-info");
+            guidedCancel = Bar(guided, "guided-fill-cancel", "guided-cancel");
 
             centerDot = Add(hud, "center-dot");
             reticle = Add(hud, "reticle");
@@ -187,7 +203,41 @@ namespace PulseFactor
             UpdateReticle();
             UpdateMarkers();
             UpdateRoute();
+            UpdateGuided(cinematic);
             ExpireMessages();
+        }
+
+        void UpdateGuided(bool cinematic)
+        {
+            var warp = Player.Warp;
+            bool cancelled = warp && Time.unscaledTime - warp.GuidedCancelledAt < 2.5f;
+            bool busy = warp && warp.GuidedBusy;
+            guided.style.display = !cinematic && (busy || cancelled) ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!busy && !cancelled) return;
+            guided.EnableInClassList("guided-cancelled", cancelled && !busy);
+            if (!busy)
+            {
+                guidedTitle.text = Loc.T("hud.guided_cancelled");
+                guidedAlignRow.style.display = guidedChargeRow.style.display = DisplayStyle.None;
+                guidedInfo.text = "";
+                SetFill(guidedCancel, 0f);
+                return;
+            }
+            var drive = warp.Drive;
+            var target = warp.LockedTarget;
+            string name = target != null ? TargetNames.Of(target) : "";
+            bool travelling = drive.State is WarpState.Active or WarpState.Exiting;
+            guidedAlignRow.style.display = guidedChargeRow.style.display = travelling ? DisplayStyle.None : DisplayStyle.Flex;
+            guidedTitle.text = Loc.T("hud.guided_title", name);
+            guidedAlignLabel.text = Loc.T(drive.State == WarpState.Aligning && !warp.Aligned ? "hud.guided_align_off" : "hud.guided_align");
+            guidedAlignLabel.EnableInClassList("guided-warn", drive.State == WarpState.Aligning && !warp.Aligned);
+            SetFill(guidedAlign, drive.State == WarpState.Aligning ? drive.AlignProgress : 1f);
+            guidedChargeLabel.text = Loc.T("hud.guided_charge");
+            SetFill(guidedCharge, drive.State == WarpState.Charging ? drive.ChargeProgress : drive.State == WarpState.Aligning ? 0f : 1f);
+            guidedInfo.text = travelling
+                ? Loc.T("hud.guided_info_travel", HudModel.FormatDistance(warp.RemainingDistance), HudModel.FormatSpeed(drive.Speed))
+                : Loc.T("hud.guided_info_hold");
+            SetFill(guidedCancel, warp.CancelHoldProgress);
         }
 
         void UpdateContracts()
@@ -337,6 +387,7 @@ namespace PulseFactor
         }
 
         const float LabelReach = 170f; // largura tipica de "Nome  1.9 Mm" no painel do HUD
+        const float HoverReach = 70f;  // o nome aparece com a mira a esta distancia do icone (pixels do HUD)
 
         bool Hidden(Vector2 panelPoint)
         {
@@ -366,6 +417,7 @@ namespace PulseFactor
             var camWorld = origin.ToWorld(cam.transform.position);
             var current = Player.Targets ? Player.Targets.Current : null;
             UpdateBlockedAreas(cam);
+            var aimPanel = ToPanel(Player.Input ? Player.Input.ReticleScreenPosition : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f));
 
             int used = 0;
             foreach (var t in TargetRegistry.All)
@@ -380,8 +432,10 @@ namespace PulseFactor
                 marker.style.display = DisplayStyle.Flex;
                 label.style.display = DisplayStyle.Flex;
                 var p = ToPanel(screen);
+                // So icones; o nome aparece com a mira perto (alvo marcado e rota mostram sempre).
+                bool named = Vector2.Distance(p, aimPanel) < HoverReach;
                 // O nome vai a direita do icone: se icone ou nome cair numa tela do cockpit, esconde.
-                if (Hidden(p) || Hidden(p + new Vector2(LabelReach, 0f)) || Hidden(p + new Vector2(LabelReach * 0.5f, 0f)))
+                if (Hidden(p) || named && (Hidden(p + new Vector2(LabelReach, 0f)) || Hidden(p + new Vector2(LabelReach * 0.5f, 0f))))
                 {
                     marker.style.display = DisplayStyle.None;
                     label.style.display = DisplayStyle.None;
@@ -392,6 +446,7 @@ namespace PulseFactor
                 label.style.color = KindColor(t.Kind);
                 Place(marker, p);
                 Place(label, p);
+                label.style.display = named ? DisplayStyle.Flex : DisplayStyle.None;
                 label.text = $"{TargetNames.Of(t)}  {HudModel.FormatDistance(dist)}";
             }
             for (int i = used; i < markers.Count; i++)

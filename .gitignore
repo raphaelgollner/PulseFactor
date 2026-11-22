@@ -57,3 +57,7 @@ desktop.ini
 # Kit pago da Asset Store (licenca nao permite redistribuir; importar pelo Package Manager)
 /[Aa]ssets/_Creepy_Cat/
 /[Aa]ssets/_Creepy_Cat.meta
+
+# Pacote de naves modulares de terceiros (nao vai para o GitHub)
+/[Aa]ssets/HiRezSpaceshipsCreatorFree/
+/[Aa]ssets/HiRezSpaceshipsCreatorFree.meta

@@ -53,6 +53,15 @@ namespace PulseFactor.EditorTools
             WholeShip("cruise_combat_mk1", "Small/Scout/Cruise/Cruise_Combat_MK1", razzor, ShipClass.Scout, DockSize.P, 40, 215, 40, 88, std, 100, 170, 40, 5000, 150, 13000);
             WholeShip("cruise_combat_mk2", "Small/Scout/Cruise/Cruise_Combat_MK2", razzor, ShipClass.Scout, DockSize.P, 30, 205, 38, 85, mil, 120, 180, 42, 5000, 150, 18000);
             WholeShip("hulker", "Medium/Hulker", hauling, ShipClass.Cargo, DockSize.M, 600, 300, 40, 35, reinforcedHull, 250, 200, 40, 6000, 200, 87000);
+            // Naves modulares (PulseFactor/Generate Modular Ships); so entram se os prefabs existirem.
+            ModularShip("dart", razzor, ShipClass.Scout, 30, 290, 52, 100, std, 60, 130, 32, 5000, 220, 12000);
+            ModularShip("osprey", razzor, ShipClass.Scout, 60, 240, 44, 94, std, 80, 150, 35, 7000, 170, 12500);
+            ModularShip("lancer", cyber, ShipClass.Assault, 40, 230, 40, 88, std, 100, 170, 40, 5000, 150, 16000);
+            ModularShip("shrike", cyber, ShipClass.Assault, 40, 215, 38, 85, std, 110, 170, 38, 5000, 150, 17000);
+            ModularShip("kestrel", cyber, ShipClass.Assault, 50, 200, 34, 80, mil, 130, 190, 42, 5000, 150, 21000);
+            ModularShip("harrier", cyber, ShipClass.Assault, 60, 170, 26, 62, mil, 180, 260, 55, 5000, 150, 42000);
+            ModularShip("condor", hauling, ShipClass.Cargo, 260, 160, 24, 60, std, 120, 150, 32, 5000, 150, 20000);
+            ModularShip("bulwark", hauling, ShipClass.Cargo, 380, 140, 18, 50, mil, 160, 160, 34, 5000, 150, 26000);
             RemoveOldShips();
 
             // Primeira nave M: Hulker (Master Hauling), cargueira pesada sem asas. So NPC por enquanto.
@@ -611,6 +620,14 @@ namespace PulseFactor.EditorTools
             model.body = def;
             model.cockpit = model.tail = model.wing = null;
             EditorUtility.SetDirty(model);
+        }
+
+        static void ModularShip(string id, ManufacturerDef maker, ShipClass shipClass, int cargo, float maxSpeed, float accel, float turn,
+            HullTypeDef hull, float shield, float energy, float recharge, double scanner, float boost, int price)
+        {
+            string name = char.ToUpperInvariant(id[0]) + id.Substring(1);
+            if (!System.IO.File.Exists($"{ModularShipFactory.OutFolder}/{name}.prefab")) return;
+            WholeShip(id, "Modular/" + name, maker, shipClass, DockSize.P, cargo, maxSpeed, accel, turn, hull, shield, energy, recharge, scanner, boost, price);
         }
 
         // Tira do jogo as naves antigas de blocos (assets gerados; os prefabs novos nao sao tocados).

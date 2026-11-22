@@ -161,10 +161,10 @@ namespace PulseFactor
                 Destroy(quad.GetComponent<Collider>());
                 quad.name = "Shockwave";
                 quad.transform.SetParent(transform, false);
-                quad.transform.localScale = Vector3.one * 5f; // em vezes o clarao (ja virado para a camera pelo pai)
+                quad.transform.localScale = Vector3.one * 3f; // em vezes o clarao (ja virado para a camera pelo pai)
                 ring = quad.GetComponent<Renderer>();
                 ring.sharedMaterial = new Material(ringShader);
-                ring.sharedMaterial.SetColor("_Color", Color.Lerp(tint, Color.white, 0.4f) * 2f);
+                ring.sharedMaterial.SetColor("_Color", Color.Lerp(tint, Color.white, 0.3f));
                 ring.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             glow = gameObject.AddComponent<Light>();

@@ -29,11 +29,15 @@ namespace PulseFactor
             new() { deep = C(0.003f, 0.012f, 0.014f), a = C(0.04f, 0.3f, 0.24f), b = C(0.06f, 0.14f, 0.42f), core = C(0.75f, 1f, 0.9f), density = 0.5f, seed = new(5.5f, 14.1f, 26.6f), band = new(0.6f, 1f, 0.2f) },
             // vermelho escuro com azul frio
             new() { deep = C(0.012f, 0.004f, 0.006f), a = C(0.4f, 0.06f, 0.05f), b = C(0.05f, 0.13f, 0.34f), core = C(1f, 0.75f, 0.7f), density = 0.5f, seed = new(40.3f, 8.8f, 17.2f), band = new(-0.2f, 1f, -0.3f) },
+            // gelo: azul palido com ciano (Glacio)
+            new() { deep = C(0.004f, 0.008f, 0.016f), a = C(0.12f, 0.24f, 0.42f), b = C(0.05f, 0.32f, 0.38f), core = C(0.85f, 0.95f, 1f), density = 0.45f, seed = new(9.2f, 33.1f, 12.5f), band = new(0.3f, 1f, 0.5f) },
+            // violeta com verde-agua (Nymora)
+            new() { deep = C(0.008f, 0.006f, 0.018f), a = C(0.18f, 0.1f, 0.38f), b = C(0.04f, 0.3f, 0.3f), core = C(0.9f, 0.85f, 1f), density = 0.55f, seed = new(17.7f, 4.6f, 22.9f), band = new(-0.5f, 1f, -0.1f) },
         };
 
         static readonly Dictionary<string, int> known = new()
         {
-            { "aster", 0 }, { "centaurus", 1 }, { "cinturao", 2 }, { "venera", 3 },
+            { "aster", 0 }, { "centaurus", 1 }, { "cinturao", 2 }, { "venera", 3 }, { "nulus", 4 }, { "glacio", 5 }, { "nymora", 6 },
         };
 
         public static Palette For(string sectorId)

@@ -50,6 +50,14 @@ namespace PulseFactor
         public LocalizedString displayName;
         public string dominantCorporationId; // ex.: aster -> nova
 
+        [Header("Mapa do sistema")]
+        [Tooltip("Distancia ate a estrela no mapa, em fracao do raio do sistema (0..1).")]
+        public float mapOrbit = 0.5f;
+        public float mapAngleDeg;
+
+        // Posicao do setor no mapa do sistema (circulo unitario, estrela no centro; y para cima).
+        public Vector2 MapPosition => new Vector2(Mathf.Cos(mapAngleDeg * Mathf.Deg2Rad), Mathf.Sin(mapAngleDeg * Mathf.Deg2Rad)) * mapOrbit;
+
         [Header("Sol ao fundo")]
         public Vector3 sunDirection = new(0.3f, 0.2f, 1f);
         public double sunDistance = 1.5e11;

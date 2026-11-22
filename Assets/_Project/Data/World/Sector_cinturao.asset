@@ -23,8 +23,10 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   dominantCorporationId: atlas
-  sunDirection: {x: -0.2, y: 0.4, z: -1}
-  sunDistance: 150000000000
+  mapOrbit: 0.53
+  mapAngleDeg: 305
+  sunDirection: {x: -0.57357633, y: 0.18, z: 0.8191521}
+  sunDistance: 158999991416.93115
   sunRadius: 700000000
   bodies:
   - id: cinturao
@@ -45,19 +47,19 @@ MonoBehaviour:
       angleDeg: 0
       elevationDeg: 0
     faceTowardStationId: 
+  - def: {fileID: 11400000, guid: 1b16a70fcaf48034cb711f9ff0b9c994, type: 2}
+    at:
+      parentId: cinturao
+      distance: 800000
+      angleDeg: 180
+      elevationDeg: 6
+    faceTowardStationId: 
   - def: {fileID: 11400000, guid: 37b5a0741da5602409742861713037fe, type: 2}
     at:
       parentId: cinturao
       distance: 300000
       angleDeg: 90
-      elevationDeg: 0
-    faceTowardStationId: 
-  - def: {fileID: 11400000, guid: b6dc637753778d744a9be8b7865799ad, type: 2}
-    at:
-      parentId: cinturao
-      distance: 1200000
-      angleDeg: 270
-      elevationDeg: 0
+      elevationDeg: -4
     faceTowardStationId: 
   fields:
   - def: {fileID: 11400000, guid: aff0a61fa0a15e94092ded9fda86ce21, type: 2}
@@ -75,11 +77,19 @@ MonoBehaviour:
       elevationDeg: 0
     pirates: 1
   gates:
+  - id: gate_cinturao_venera
+    at:
+      parentId: cinturao
+      distance: 3000000
+      angleDeg: 142.84776
+      elevationDeg: 0
+    target: {fileID: 11400000, guid: 0ec5edbe9f54438478974a080d322388, type: 2}
+    targetGateId: gate_venera_cinturao
   - id: gate_cinturao_aster
     at:
       parentId: cinturao
       distance: 3000000
-      angleDeg: 60
+      angleDeg: 86.60483
       elevationDeg: 0
     target: {fileID: 11400000, guid: d2d9e9fee89b1f743b341b604b83b40f, type: 2}
     targetGateId: gate_aster_cinturao
@@ -87,10 +97,18 @@ MonoBehaviour:
     at:
       parentId: cinturao
       distance: 3000000
-      angleDeg: 240
+      angleDeg: 175.80672
       elevationDeg: 0
     target: {fileID: 11400000, guid: a320cf454d731b0468b708e188cd69c5, type: 2}
     targetGateId: gate_centaurus_cinturao
+  - id: gate_cinturao_nulus
+    at:
+      parentId: cinturao
+      distance: 3000000
+      angleDeg: 27.1165
+      elevationDeg: 0
+    target: {fileID: 11400000, guid: 2c0bb9ce2227d924aa0459c8d0ce16e9, type: 2}
+    targetGateId: gate_nulus_cinturao
   references:
     version: 2
     RefIds: []

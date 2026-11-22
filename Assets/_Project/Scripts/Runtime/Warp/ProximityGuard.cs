@@ -44,6 +44,7 @@ namespace PulseFactor
 
         ShipController ship;
         float evasionLeft;
+        bool steering; // so limpa a mira/acelerador que ele mesmo escreveu (a dobra guiada tambem usa)
         Vector3 escape;
         readonly List<(double3 center, double radius)> bodies = new();
         readonly List<string> ids = new();
@@ -78,11 +79,16 @@ namespace PulseFactor
                 evasionLeft -= Time.deltaTime;
                 ship.AimOverride = escape;
                 ship.ThrottleOverride = 1f;
+                steering = true;
             }
             else
             {
-                ship.AimOverride = null;
-                ship.ThrottleOverride = null;
+                if (steering)
+                {
+                    ship.AimOverride = null;
+                    ship.ThrottleOverride = null;
+                    steering = false;
+                }
                 AlertActive = danger;
             }
         }

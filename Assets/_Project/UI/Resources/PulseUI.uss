@@ -214,7 +214,7 @@
 .message { font-size: 15px; letter-spacing: 1px; color: rgb(226, 238, 245); background-color: rgba(7, 13, 20, 0.55); padding: 4px 14px; margin-bottom: 4px; border-left-width: 2px; border-color: rgba(110, 215, 250, 0.7); }
 
 /* Em volta da mira e cantos de baixo */
-.bottom-center { position: absolute; left: 0; right: 0; top: 50%; margin-top: 150px; align-items: center; }
+.bottom-center { position: absolute; left: 0; right: 0; top: 50%; margin-top: 108px; align-items: center; }
 .bottom-left { position: absolute; left: 30px; bottom: 30px; }
 .bottom-right { position: absolute; right: 30px; bottom: 30px; align-items: flex-end; }
 .weapon-list { font-size: 15px; letter-spacing: 1px; color: rgb(226, 238, 245); padding: 6px 12px; margin-bottom: 4px; background-color: rgba(7, 13, 20, 0.55); border-left-width: 3px; border-color: rgb(255, 158, 44); -unity-text-outline-width: 0.5px; -unity-text-outline-color: rgba(0, 0, 0, 0.6); }
@@ -243,7 +243,7 @@
 .panel .label { font-size: 18px; }
 
 /* Terminal da estacao: painel a esquerda; a nave pousada aparece a direita (o estaleiro usa a tela toda) */
-.terminal { position: absolute; left: 2.5%; width: 57%; top: 5%; bottom: 8%; background-color: rgba(6, 12, 18, 0.9); border-left-width: 3px; border-color: rgb(255, 158, 44); padding: 22px 26px; transition-property: width; transition-duration: 0.25s; }
+.terminal { position: absolute; left: 2.5%; width: 60%; top: 5%; bottom: 8%; background-color: rgba(6, 12, 18, 0.9); border-left-width: 3px; border-color: rgb(255, 158, 44); padding: 22px 26px; transition-property: width; transition-duration: 0.25s; }
 .terminal-wide { width: 95%; }
 .terminal-header { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-shrink: 0; min-height: 60px; }
 .terminal-tabs { flex-direction: row; margin-bottom: 14px; flex-shrink: 0; height: 40px; border-bottom-width: 1px; border-color: rgba(120, 190, 220, 0.25); }
@@ -257,9 +257,11 @@
 .market-row:hover { background-color: rgba(110, 215, 250, 0.06); }
 .cell { width: 13%; font-size: 15px; color: rgb(214, 230, 240); }
 .cell-wide { width: 18%; }
-.market-row > .cell { width: 11%; }
-.market-row > .cell-wide { width: 18%; }
+.market-row > .cell { width: 9%; }
+.market-row > .cell-wide { width: 19%; }
 .market-row > .cell-narrow { width: 9%; }
+.market-row > .cell-qty { width: 15%; align-items: center; }
+.market-row .btn { padding: 4px 9px; margin-left: 3px; }
 .demand-high { color: rgb(120, 230, 120); -unity-font-style: bold; }
 .demand-medium { color: rgb(235, 210, 110); }
 .demand-low { color: rgb(150, 160, 170); }
@@ -276,4 +278,134 @@
 .btn-launch:hover { background-color: rgb(255, 205, 130); }
 .cargo-bar { height: 6px; margin-top: 8px; background-color: rgba(8, 16, 24, 0.8); border-width: 1px; border-color: rgba(120, 190, 220, 0.25); }
 .cargo-fill { height: 100%; background-color: rgb(110, 215, 250); }
-.qty { width: 60px; font-size: 15px; -unity-text-align: middle-center; color: rgb(240, 250, 255); }
+.qty { width: 38px; font-size: 15px; -unity-text-align: middle-center; color: rgb(240, 250, 255); }
+
+/* ---------- Paineis da nave (2026-11-22): central, externo (4) e interno (5) ---------- */
+.cp { flex-grow: 1; padding: 0; color: rgb(220, 232, 240); }
+.cp-physical { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgb(7, 11, 16); border-width: 3px; border-color: rgb(46, 60, 76); }
+.cp-header { -unity-text-align: middle-center; font-size: 34px; letter-spacing: 2px; color: rgb(255, 160, 60); -unity-font-style: bold; padding: 8px 0; background-color: rgb(18, 25, 33); border-bottom-width: 2px; border-color: rgb(46, 60, 76); }
+.cp-radar { flex-grow: 1; overflow: hidden; }
+.cp-footer { flex-direction: row; justify-content: space-between; padding: 6px 16px; background-color: rgb(18, 25, 33); border-top-width: 2px; border-color: rgb(46, 60, 76); }
+.cp-footer-text { font-size: 24px; color: rgb(220, 232, 240); }
+.cp-footer-right { color: rgb(130, 148, 164); -unity-text-align: middle-right; }
+.cp-edge-label { position: absolute; width: 200px; font-size: 20px; -unity-text-align: middle-right; -unity-text-outline-width: 0.5px; -unity-text-outline-color: rgba(0, 0, 0, 0.8); }
+.cp-edge-left { -unity-text-align: middle-left; }
+.cp-tabs { flex-direction: row; padding: 8px 10px; background-color: rgb(18, 25, 33); border-bottom-width: 2px; border-color: rgb(46, 60, 76); flex-shrink: 0; }
+.cp-tab { flex-grow: 1; margin: 0 4px; padding: 6px 4px; font-size: 22px; letter-spacing: 1px; background-color: rgba(0, 0, 0, 0); color: rgb(130, 148, 164); border-width: 0; border-radius: 4px; -unity-font-style: bold; }
+.cp-tab:hover { color: rgb(240, 245, 250); background-color: rgba(255, 158, 44, 0.18); }
+.cp-tab-active { background-color: rgb(255, 150, 45); color: rgb(26, 14, 3); }
+.cp-tab-active:hover { background-color: rgb(255, 175, 90); color: rgb(26, 14, 3); }
+.cp-body { flex-grow: 1; padding: 8px 18px; overflow: hidden; }
+.cp-row { padding: 5px 0; border-bottom-width: 1px; border-color: rgba(60, 78, 96, 0.6); }
+.cp-line { flex-direction: row; align-items: center; }
+.cp-text { flex-grow: 1; flex-shrink: 1; font-size: 25px; color: rgb(220, 232, 240); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-right { font-size: 23px; color: rgb(150, 168, 184); margin-left: 12px; -unity-text-align: middle-right; }
+.cp-button { font-size: 19px; padding: 4px 12px; margin: 0 0 0 10px; background-color: rgba(0, 0, 0, 0); color: rgb(220, 232, 240); border-width: 2px; border-color: rgb(60, 78, 96); border-radius: 4px; -unity-font-style: bold; }
+.cp-button:hover { border-color: rgb(255, 158, 44); color: rgb(255, 190, 120); }
+.cp-button-active { background-color: rgb(255, 150, 45); border-color: rgb(255, 150, 45); color: rgb(26, 14, 3); }
+.cp-button-active:hover { color: rgb(26, 14, 3); background-color: rgb(255, 175, 90); }
+.cp-bar { height: 14px; margin-top: 4px; background-color: rgb(24, 33, 43); border-radius: 2px; }
+.cp-bar-fill { height: 100%; border-radius: 2px; background-color: rgb(200, 210, 220); }
+.cp-fill-hull { background-color: rgb(255, 90, 77); }
+.cp-fill-shield { background-color: rgb(77, 139, 255); }
+.cp-fill-energy { background-color: rgb(255, 179, 71); }
+.cp-fill-boost { background-color: rgb(120, 255, 210); }
+.cp-fill-cargo { background-color: rgb(63, 208, 224); }
+.cp-fill-ally { background-color: rgb(94, 224, 122); }
+.cp-fill-neutral { background-color: rgb(170, 180, 190); }
+.cp-fill-hostile { background-color: rgb(255, 77, 77); }
+.cp-title-row .cp-text { font-size: 28px; color: rgb(255, 170, 70); -unity-font-style: bold; }
+.cp-muted .cp-text { color: rgb(130, 148, 164); }
+.cp-station .cp-text { color: rgb(63, 208, 224); }
+.cp-gate .cp-text { color: rgb(160, 180, 255); }
+.cp-hostile .cp-text { color: rgb(255, 90, 80); }
+.cp-ally .cp-text { color: rgb(94, 224, 122); }
+.cp-feed .cp-text { white-space: normal; font-size: 22px; }
+.cp-feed.feed-orange .cp-text { color: rgb(255, 150, 50); }
+.cp-feed.feed-red .cp-text { color: rgb(255, 85, 70); }
+.cp-feed.feed-green .cp-text { color: rgb(110, 225, 120); }
+.cp-feed.feed-blue .cp-text { color: rgb(90, 190, 255); }
+.cp-contract .cp-text { font-size: 22px; }
+.cp-standby { position: absolute; left: 0; top: 0; right: 0; bottom: 0; justify-content: center; align-items: center; background-color: rgb(5, 8, 12); }
+.cp-standby-text { font-size: 30px; letter-spacing: 3px; color: rgb(70, 86, 102); -unity-font-style: bold; }
+.cp-top-system { -unity-text-align: middle-center; font-size: 34px; color: rgb(255, 160, 60); -unity-font-style: bold; margin-top: 30px; }
+.cp-top-line { -unity-text-align: middle-center; font-size: 26px; color: rgb(170, 186, 200); }
+.cp-top-feed { font-size: 22px; color: rgb(200, 215, 228); white-space: normal; padding: 2px 10px; }
+
+/* Terceira pessoa: radar embaixo e paineis laterais entrando pela borda */
+.cp-screen { position: absolute; background-color: rgba(7, 11, 16, 0.86); border-width: 1px; border-color: rgba(70, 90, 110, 0.8); }
+.cp-screen-center { left: 50%; bottom: 16px; width: 460px; height: 250px; margin-left: -230px; }
+.cp-screen-left, .cp-screen-right { top: 20%; width: 500px; height: 330px; opacity: 0; transition-property: translate, opacity; transition-duration: 0.22s; }
+.cp-screen-left { left: 22px; translate: -560px 0; }
+.cp-screen-right { right: 22px; translate: 560px 0; }
+.cp-screen-left.cp-screen-open, .cp-screen-right.cp-screen-open { translate: 0 0; opacity: 1; }
+.cp-screen .cp-header { font-size: 15px; padding: 4px 0; border-bottom-width: 1px; }
+.cp-screen .cp-footer { padding: 3px 10px; border-top-width: 1px; }
+.cp-screen .cp-footer-text { font-size: 12px; }
+.cp-screen .cp-edge-label { font-size: 11px; width: 140px; }
+.cp-screen .cp-tabs { padding: 5px 6px; border-bottom-width: 1px; }
+.cp-screen .cp-tab { font-size: 12px; padding: 4px 2px; margin: 0 2px; }
+.cp-screen .cp-body { padding: 4px 12px; }
+.cp-screen .cp-row { padding: 3px 0; }
+.cp-screen .cp-text { font-size: 14px; }
+.cp-screen .cp-right { font-size: 13px; margin-left: 8px; }
+.cp-screen .cp-button { font-size: 11px; padding: 2px 7px; margin-left: 6px; border-width: 1px; }
+.cp-screen .cp-bar { height: 7px; margin-top: 2px; }
+.cp-screen .cp-title-row .cp-text { font-size: 16px; }
+.cp-screen .cp-feed .cp-text, .cp-screen .cp-contract .cp-text { font-size: 13px; }
+.cp-screen .panel-chat-header { font-size: 22px; margin-bottom: 40px; }
+.cp-screen .panel-chat-line { font-size: 13px; margin-top: 4px; }
+.cp-screen .cp-standby { display: none; }
+
+/* Dobra guiada: barras de alinhamento e carga (cockpit e terceira pessoa) */
+.guided { position: absolute; left: 50%; top: 29%; width: 420px; margin-left: -210px; padding: 8px 14px 10px 14px; background-color: rgba(7, 11, 16, 0.78); border-top-width: 2px; border-color: rgb(255, 158, 44); border-radius: 4px; }
+.guided-cancelled { border-color: rgb(255, 85, 70); }
+.guided-title { -unity-text-align: middle-center; font-size: 16px; letter-spacing: 2px; color: rgb(255, 175, 80); margin-bottom: 6px; }
+.guided-cancelled .guided-title { color: rgb(255, 110, 95); }
+.guided-row { flex-direction: row; align-items: center; margin-bottom: 5px; }
+.guided-label { width: 130px; font-size: 13px; letter-spacing: 1px; color: rgb(200, 214, 226); }
+.guided-warn { color: rgb(255, 120, 90); }
+.guided-bar { flex-grow: 1; height: 10px; background-color: rgb(24, 33, 43); border-radius: 2px; }
+.guided-fill-align { height: 100%; background-color: rgb(63, 208, 224); border-radius: 2px; }
+.guided-fill-charge { height: 100%; background-color: rgb(255, 158, 44); border-radius: 2px; }
+.guided-info { -unity-text-align: middle-center; font-size: 12px; color: rgb(150, 168, 184); margin-top: 2px; }
+.guided-cancel { height: 3px; margin-top: 4px; }
+.guided-fill-cancel { height: 100%; background-color: rgb(255, 85, 70); }
+
+/* ---------- Mapa de Tau Ceti (2026-11-22) ---------- */
+.tcm { background-color: rgb(4, 7, 11); }
+.tcm-top { position: absolute; left: 0; right: 0; top: 0; height: 74px; flex-direction: row; justify-content: space-between; align-items: center; padding: 0 28px; background-color: rgb(12, 17, 23); border-bottom-width: 2px; border-color: rgb(46, 60, 76); }
+.tcm-title-box { flex-direction: column; }
+.tcm-title { font-size: 26px; letter-spacing: 4px; color: rgb(255, 165, 65); -unity-font-style: bold; }
+.tcm-hint { font-size: 12px; letter-spacing: 1px; color: rgb(130, 148, 164); }
+.tcm-stats { flex-direction: row; }
+.tcm-stat { margin-left: 34px; align-items: flex-end; }
+.tcm-stat-caption { font-size: 11px; letter-spacing: 2px; color: rgb(110, 128, 144); }
+.tcm-stat-value { font-size: 18px; color: rgb(226, 236, 244); -unity-font-style: bold; }
+.tcm-canvas { position: absolute; left: 372px; right: 372px; top: 74px; bottom: 0; overflow: hidden; }
+.tcm-side { position: absolute; top: 74px; bottom: 0; width: 360px; padding: 18px 18px; background-color: rgb(9, 13, 18); }
+.tcm-left { left: 0; border-right-width: 2px; border-color: rgb(30, 40, 52); }
+.tcm-right { right: 0; border-left-width: 2px; border-color: rgb(30, 40, 52); }
+.tcm-side-title { font-size: 15px; letter-spacing: 3px; color: rgb(255, 165, 65); -unity-font-style: bold; margin-bottom: 10px; }
+.tcm-search { margin: 0 0 10px 0; }
+.tcm-search .unity-base-text-field__input { font-size: 16px; padding: 6px 10px; background-color: rgb(18, 25, 33); color: rgb(226, 236, 244); border-width: 1px; border-color: rgb(60, 78, 96); border-radius: 4px; }
+.tcm-results { flex-shrink: 0; margin-bottom: 12px; }
+.tcm-result { flex-direction: row; align-items: center; padding: 6px 4px; border-bottom-width: 1px; border-color: rgba(60, 78, 96, 0.6); }
+.tcm-result-text { flex-grow: 1; flex-shrink: 1; }
+.tcm-result-name { font-size: 15px; color: rgb(226, 236, 244); }
+.tcm-result-sector { font-size: 12px; color: rgb(130, 148, 164); }
+.tcm-small-btn { font-size: 12px; padding: 4px 8px; margin-left: 4px; }
+.tcm-muted { font-size: 13px; color: rgb(110, 128, 144); white-space: normal; margin: 4px 0; }
+.tcm-info { padding: 14px; background-color: rgb(14, 20, 27); border-left-width: 3px; border-color: rgb(255, 158, 44); }
+.tcm-info-name { font-size: 20px; color: rgb(240, 248, 255); -unity-font-style: bold; white-space: normal; }
+.tcm-info-line { font-size: 13px; color: rgb(170, 186, 200); }
+.tcm-info-buttons { flex-direction: row; margin-top: 8px; }
+.tcm-info-buttons > .btn { margin: 0 6px 0 0; }
+.tcm-contracts { flex-grow: 1; }
+.tcm-contract { padding: 10px 12px; margin-bottom: 8px; background-color: rgb(14, 20, 27); border-left-width: 3px; border-color: rgb(63, 208, 224); }
+.tcm-contract-type { font-size: 12px; letter-spacing: 2px; color: rgb(63, 208, 224); }
+.tcm-contract-text { font-size: 15px; color: rgb(226, 236, 244); white-space: normal; margin: 3px 0; }
+.tcm-contract-where { font-size: 12px; color: rgb(130, 148, 164); }
+.tcm-contract-btn { align-self: flex-start; margin: 6px 0 0 0; font-size: 12px; padding: 4px 10px; }
+.tcm .map-label { width: auto; translate: -50% 0; font-size: 13px; color: rgb(226, 236, 244); background-color: rgba(7, 11, 16, 0.8); padding: 1px 6px; -unity-text-align: upper-center; }
+.tcm-gate-label { color: rgb(160, 180, 255); background-color: rgba(0, 0, 0, 0); font-size: 12px; }

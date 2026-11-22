@@ -42,3 +42,12 @@ Referência: print de "PAD 04" do Elite Dangerous (enviado no chat).
 - Remover do `PrimitiveBlockFactory` os construtores das naves antigas de blocos (hoje sem uso) e os testes de troca de peças, se a decisão de modelos inteiros ficar.
 - Mapa de rugosidade dos planetas/luas (hoje só cor e normal); usar o modelo de asteroide de `Prefabs/Asteroids`.
 - Usar `Outposts/Science_Outpost_01` no jogo (o construtor de prefab já suporta `Landing_Area_P`).
+
+## Apresentação — pendências da revisão de 2026-11-10
+- Fonte própria para a interface (hoje é a padrão do Unity); precisa de um arquivo de fonte com licença livre.
+- Material das estações geradas por código (casco cinza liso): shader triplanar com painéis.
+- Telas do cockpit: reduzir texto e aproveitar o espaço (pedido do autor em 2026-11-02).
+- Oclusão de ambiente (SSAO) no renderer do URP.
+- Sons: os efeitos atuais são sintetizados; trocar por gravações/biblioteca quando houver. Música.
+- Migrar os textos de `LocExtra` para o `LocalizationSeed` na próxima vez que as tabelas forem regeradas.
+- Câmera de docagem dentro de hangares fechados do kit: conferir se o enquadramento não atravessa paredes.

@@ -23,13 +23,15 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   dominantCorporationId: magna
-  sunDirection: {x: -0.6, y: 0.1, z: 0.8}
-  sunDistance: 150000000000
+  mapOrbit: 0.17
+  mapAngleDeg: 250
+  sunDirection: {x: 0.34202006, y: 0.18, z: 0.9396926}
+  sunDistance: 51000000536.4418
   sunRadius: 700000000
   bodies:
   - id: venera
     parentId: 
-    radius: 5000000
+    radius: 11000000
     orbitDistance: 0
     orbitAngleDeg: 0
     color: {r: 0.85, g: 0.65, b: 0.35, a: 1}
@@ -37,55 +39,71 @@ MonoBehaviour:
     mesh: {fileID: 0}
     material: {fileID: 0}
     ring: {fileID: 0}
-  - id: venera_i
+  - id: calico
     parentId: venera
-    radius: 1200000
-    orbitDistance: 300000000
+    radius: 2400000
+    orbitDistance: 600000000
     orbitAngleDeg: 200
-    color: {r: 0.55, g: 0.5, b: 0.45, a: 1}
+    color: {r: 0.72, g: 0.64, b: 0.55, a: 1}
     isStar: 0
-    mesh: {fileID: 0}
-    material: {fileID: 0}
+    mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
+    material: {fileID: 2100000, guid: ab9926d704497994cb611001daf39d77, type: 2}
     ring: {fileID: 0}
   stations:
   - def: {fileID: 11400000, guid: 7a10a2748ad7f304180bec8f3ae19e9e, type: 2}
     at:
       parentId: venera
-      distance: 18000000
+      distance: 22000000
       angleDeg: 90
-      elevationDeg: 0
+      elevationDeg: 8
     faceTowardStationId: 
   - def: {fileID: 11400000, guid: 3b35b8049198396419fce29778feef77, type: 2}
     at:
       parentId: venera
-      distance: 24000000
+      distance: 28000000
       angleDeg: 200
-      elevationDeg: 0
+      elevationDeg: -12
     faceTowardStationId: 
   - def: {fileID: 11400000, guid: 31ca3b9f383b8534d91bab68430e0658, type: 2}
     at:
-      parentId: venera_i
-      distance: 3000000
+      parentId: calico
+      distance: 3400000
       angleDeg: 0
-      elevationDeg: 0
+      elevationDeg: 6
     faceTowardStationId: 
   fields:
   - def: {fileID: 11400000, guid: 7af3d8e664334594aac32cd93442e96e, type: 2}
     at:
       parentId: venera
-      distance: 20000000
+      distance: 25000000
       angleDeg: 95
       elevationDeg: 0
     pirates: 1
   gates:
-  - id: gate_venera_aster
+  - id: gate_venera_nymora
     at:
       parentId: venera
-      distance: 40000000
-      angleDeg: 300
+      distance: 160000000
+      angleDeg: 95.423904
       elevationDeg: 0
-    target: {fileID: 11400000, guid: d2d9e9fee89b1f743b341b604b83b40f, type: 2}
-    targetGateId: gate_aster_venera
+    target: {fileID: 11400000, guid: 6f975626afc0808429671d8b61ab9a59, type: 2}
+    targetGateId: gate_nymora_venera
+  - id: gate_venera_cinturao
+    at:
+      parentId: venera
+      distance: 160000000
+      angleDeg: -37.15224
+      elevationDeg: 0
+    target: {fileID: 11400000, guid: 84caf2eed680f714883bbb6fc6a46360, type: 2}
+    targetGateId: gate_cinturao_venera
+  - id: gate_venera_centaurus
+    at:
+      parentId: venera
+      distance: 160000000
+      angleDeg: -155.80849
+      elevationDeg: 0
+    target: {fileID: 11400000, guid: a320cf454d731b0468b708e188cd69c5, type: 2}
+    targetGateId: gate_centaurus_venera
   references:
     version: 2
     RefIds: []

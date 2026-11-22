@@ -4,7 +4,7 @@ Shader "PulseFactor/Atmosphere"
     Properties
     {
         _Color ("Color", Color) = (0.35, 0.6, 1, 1)
-        _Intensity ("Intensity", Float) = 1.6
+        _Intensity ("Intensity", Float) = 0.6
     }
     SubShader
     {
@@ -41,7 +41,7 @@ Shader "PulseFactor/Atmosphere"
                 float3 n = normalize(i.n);
                 float f = saturate(dot(n, normalize(i.v)));
                 // Zero na borda de fora da casca, pico no limbo do planeta, quase nada no centro do disco.
-                float glow = smoothstep(0.0, 0.32, f) * pow(1.0 - f, 2.6);
+                float glow = smoothstep(0.0, 0.26, f) * pow(1.0 - f, 4.5);
                 float lit = saturate(dot(n, normalize(_MainLightPosition.xyz)) * 1.3 + 0.3);
                 return fixed4(_Color.rgb * (glow * lit * _Intensity), 1);
             }

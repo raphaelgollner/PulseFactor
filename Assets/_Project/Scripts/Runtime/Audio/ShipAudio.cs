@@ -57,9 +57,9 @@ namespace PulseFactor
         {
             switch (state)
             {
-                case WarpState.Charging: Sfx.Play("warp_charge", 0.8f); break;
-                case WarpState.Active: Sfx.Play("warp_enter"); break;
-                case WarpState.Exiting: Sfx.Play("warp_exit"); break;
+                case WarpState.Charging: Sfx.Play("warp_charge", 0.35f); break;
+                case WarpState.Active: Sfx.Play("warp_enter", 0.5f); break;
+                case WarpState.Exiting: Sfx.Play("warp_exit", 0.45f); break;
             }
         }
 
@@ -102,20 +102,21 @@ namespace PulseFactor
             float throttle = Mathf.Abs(ship.Input.throttle);
             float strafe = Mathf.Clamp01(ship.Input.strafe.magnitude) * 0.5f;
             float drive = Mathf.Clamp01(Mathf.Max(throttle, strafe) * 0.6f + speed * 0.5f);
-            float engineTarget = docked || dead || ship.ControlsLocked ? 0f : 0.16f + 0.5f * drive;
-            if (warping) engineTarget = 0.25f;
+            // Volumes baixos de proposito: sao sons continuos, ficam de fundo.
+            float engineTarget = docked || dead || ship.ControlsLocked ? 0f : 0.05f + 0.2f * drive;
+            if (warping) engineTarget = 0.08f;
             engineLevel = Mathf.Lerp(engineLevel, engineTarget, 1f - Mathf.Exp(-4f * dt));
-            Sfx.SetLoop(engine, engineLevel, 0.75f + 0.5f * drive + (warping ? 0.4f : 0f));
+            Sfx.SetLoop(engine, engineLevel, 0.9f + 0.2f * drive);
 
             bool boosting = Player.Boost && Player.Boost.Active && !dead;
-            if (boosting && !wasBoosting) Sfx.Play("boost_start", 0.8f);
+            if (boosting && !wasBoosting) Sfx.Play("boost_start", 0.35f);
             wasBoosting = boosting;
-            boostLevel = Mathf.Lerp(boostLevel, boosting ? 0.7f : 0f, 1f - Mathf.Exp(-(boosting ? 8f : 3f) * dt));
-            Sfx.SetLoop(boost, boostLevel, 0.9f + 0.2f * boostLevel);
+            boostLevel = Mathf.Lerp(boostLevel, boosting ? 0.28f : 0f, 1f - Mathf.Exp(-(boosting ? 5f : 3f) * dt));
+            Sfx.SetLoop(boost, boostLevel);
 
-            warpLevel = Mathf.Lerp(warpLevel, warping ? 0.6f : 0f, 1f - Mathf.Exp(-3f * dt));
+            warpLevel = Mathf.Lerp(warpLevel, warping ? 0.22f : 0f, 1f - Mathf.Exp(-2f * dt));
             float level = warping ? Player.Warp.Drive.Level : 1;
-            Sfx.SetLoop(warp, warpLevel, 0.85f + 0.08f * level);
+            Sfx.SetLoop(warp, warpLevel, 0.95f + 0.03f * level);
 
             bool firing = Player.Laser && Player.Laser.Firing && !dead;
             miningLevel = Mathf.Lerp(miningLevel, firing ? 0.5f : 0f, 1f - Mathf.Exp(-14f * dt));

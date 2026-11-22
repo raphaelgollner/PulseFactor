@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b8e58ca67f2a80468e913898b96bf45, type: 3}
+  m_Name: Sector_nymora
+  m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.SectorDef
+  id: nymora
+  displayName:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  dominantCorporationId: nova
+  mapOrbit: 0.29
+  mapAngleDeg: 110
+  sunDirection: {x: 0.34202012, y: 0.18, z: -0.9396926}
+  sunDistance: 86999997496.60492
+  sunRadius: 700000000
+  bodies:
+  - id: nymora
+    parentId: 
+    radius: 13000000
+    orbitDistance: 0
+    orbitAngleDeg: 0
+    color: {r: 0.55, g: 0.46, b: 0.72, a: 1}
+    isStar: 0
+    mesh: {fileID: 0}
+    material: {fileID: 0}
+    ring: {fileID: 0}
+  - id: kaelos
+    parentId: nymora
+    radius: 4600000
+    orbitDistance: 900000000
+    orbitAngleDeg: 140
+    color: {r: 0.7, g: 0.7, b: 0.74, a: 1}
+    isStar: 0
+    mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
+    material: {fileID: 2100000, guid: efcaf573d7015ae4fbb940859da05177, type: 2}
+    ring: {fileID: 0}
+  - id: lira
+    parentId: nymora
+    radius: 2200000
+    orbitDistance: 500000000
+    orbitAngleDeg: 300
+    color: {r: 0.62, g: 0.58, b: 0.66, a: 1}
+    isStar: 0
+    mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
+    material: {fileID: 2100000, guid: 3134c72917bebb849b4356b1f74a0c30, type: 2}
+    ring: {fileID: 0}
+  stations:
+  - def: {fileID: 11400000, guid: 343b967dcb4dc994c9bd43939f4da8d2, type: 2}
+    at:
+      parentId: nymora
+      distance: 30000000
+      angleDeg: 320
+      elevationDeg: 15
+    faceTowardStationId: 
+  - def: {fileID: 11400000, guid: a8f2ca2fb415cbd46886ce9f4f54ee22, type: 2}
+    at:
+      parentId: lira
+      distance: 3000000
+      angleDeg: 60
+      elevationDeg: -6
+    faceTowardStationId: 
+  fields: []
+  gates:
+  - id: gate_nymora_venera
+    at:
+      parentId: nymora
+      distance: 180000000
+      angleDeg: 275.4239
+      elevationDeg: 0
+    target: {fileID: 11400000, guid: 0ec5edbe9f54438478974a080d322388, type: 2}
+    targetGateId: gate_venera_nymora
+  - id: gate_nymora_aster
+    at:
+      parentId: nymora
+      distance: 180000000
+      angleDeg: -4.0791216
+      elevationDeg: 0
+    target: {fileID: 11400000, guid: d2d9e9fee89b1f743b341b604b83b40f, type: 2}
+    targetGateId: gate_aster_nymora
+  - id: gate_nymora_glacio
+    at:
+      parentId: nymora
+      distance: 180000000
+      angleDeg: 162.3489
+      elevationDeg: 0
+    target: {fileID: 11400000, guid: c4dd9b100c5755f4185da5fcae51f6b8, type: 2}
+    targetGateId: gate_glacio_nymora
+  references:
+    version: 2
+    RefIds: []

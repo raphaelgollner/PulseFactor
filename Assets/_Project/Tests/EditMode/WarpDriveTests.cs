@@ -82,24 +82,24 @@ namespace PulseFactor.Tests
         {
             var d = Active();
             Assert.AreEqual(1, d.Level);
-            Assert.Less(d.Tick(0.1f, Far, NoTarget, false), 5e5 * 0.5);
-            Assert.AreEqual(5e5, Run(d, 4f), 1.0);
+            Assert.Less(d.Tick(0.1f, Far, NoTarget, false), 1e6 * 0.5);
+            Assert.AreEqual(1e6, Run(d, 4f), 1.0);
         }
 
         [Test]
-        public void Levels_cap_at_500_1500_5000_kms()
+        public void Levels_cap_at_1000_3000_10000_kms()
         {
             var d = Active();
-            Assert.AreEqual(5e5, Run(d, 5f), 1.0);
+            Assert.AreEqual(1e6, Run(d, 5f), 1.0);
             d.ShiftUp();
-            Assert.AreEqual(1.5e6, Run(d, 5f), 1.0);
+            Assert.AreEqual(3e6, Run(d, 5f), 1.0);
             d.ShiftUp();
-            Assert.AreEqual(5e6, Run(d, 5f), 1.0);
+            Assert.AreEqual(1e7, Run(d, 5f), 1.0);
             d.ShiftUp();
             Assert.AreEqual(3, d.Level);
             d.ShiftDown(); d.ShiftDown(); d.ShiftDown();
             Assert.AreEqual(1, d.Level);
-            Assert.AreEqual(5e5, Run(d, 5f), 1.0);
+            Assert.AreEqual(1e6, Run(d, 5f), 1.0);
         }
 
         [Test]
@@ -115,7 +115,7 @@ namespace PulseFactor.Tests
         public void Does_not_brake_when_not_heading_to_target()
         {
             var d = Active();
-            Assert.AreEqual(5e5, Run(d, 5f, Far, 1e5, false), 1.0);
+            Assert.AreEqual(1e6, Run(d, 5f, Far, 1e5, false), 1.0);
         }
 
         [Test]

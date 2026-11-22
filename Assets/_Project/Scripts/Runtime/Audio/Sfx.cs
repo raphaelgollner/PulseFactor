@@ -20,15 +20,9 @@ namespace PulseFactor
         static bool loaded;
         static float master = 0.8f, effects = 0.8f, uiVolume = 0.7f;
 
-        public static float Master { get { Load(); return master; } set { master = Mathf.Clamp01(value); Store(MasterKey, master); AudioListener.volume = master; } }
-        public static float Effects { get { Load(); return effects; } set { effects = Mathf.Clamp01(value); Store(EffectsKey, effects); } }
-        public static float Interface { get { Load(); return uiVolume; } set { uiVolume = Mathf.Clamp01(value); Store(UiKey, uiVolume); } }
-
-        static void Store(string key, float value)
-        {
-            Load();
-            PlayerPrefs.SetFloat(key, value);
-        }
+        public static float Master { get { Load(); return master; } set { Load(); master = Mathf.Clamp01(value); PlayerPrefs.SetFloat(MasterKey, master); AudioListener.volume = master; } }
+        public static float Effects { get { Load(); return effects; } set { Load(); effects = Mathf.Clamp01(value); PlayerPrefs.SetFloat(EffectsKey, effects); } }
+        public static float Interface { get { Load(); return uiVolume; } set { Load(); uiVolume = Mathf.Clamp01(value); PlayerPrefs.SetFloat(UiKey, uiVolume); } }
 
         static void Load()
         {

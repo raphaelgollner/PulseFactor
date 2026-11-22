@@ -39,8 +39,8 @@ Shader "PulseFactor/Shockwave"
             fixed4 frag (v2f i) : SV_Target
             {
                 float r = length(i.uv - 0.5) * 2.0;
-                float ring = smoothstep(_Radius - 0.12, _Radius, r) * (1.0 - smoothstep(_Radius, _Radius + 0.03, r));
-                return fixed4(_Color.rgb, ring * _Fade);
+                float ring = smoothstep(_Radius - 0.05, _Radius, r) * (1.0 - smoothstep(_Radius, _Radius + 0.015, r));
+                return fixed4(_Color.rgb, ring * _Fade * 0.5);
             }
             ENDCG
         }

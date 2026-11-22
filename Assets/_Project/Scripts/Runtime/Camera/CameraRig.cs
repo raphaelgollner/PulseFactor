@@ -14,9 +14,9 @@ namespace PulseFactor
         [SerializeField] float showcaseSpeed = 12f; // graus/s
 
         [Header("Terceira pessoa")]
-        [SerializeField] float distanceFactor = 1.05f; // distancia = tamanho da nave x isto
-        [SerializeField] float minDistance = 7.5f;
-        [SerializeField] float heightFactor = 0.27f;   // altura sobre a nave, em fracao da distancia
+        [SerializeField] float distanceFactor = 1.55f; // distancia = tamanho da nave x isto
+        [SerializeField] float minDistance = 10f;
+        [SerializeField] float heightFactor = 0.34f;   // altura sobre a nave, em fracao da distancia
         [SerializeField] float offsetFollow = 4.5f;    // rapidez do recuo / deslize da camera
         [SerializeField] float baseFov = 60f;
         [SerializeField] float speedFov = 5f;          // graus a mais na velocidade maxima
@@ -27,12 +27,16 @@ namespace PulseFactor
         [SerializeField] float dockAzimuth = -38f;     // graus em volta da nave (0 = de frente)
         [SerializeField] float dockElevation = 13f;
         [SerializeField] float dockSway = 9f;          // vai e vem lento em volta da nave
-        [SerializeField] float dockFrameShift = 0.36f; // nave deslocada para a direita (fracao do meio campo de visao)
+        [SerializeField] float dockFrameShift = 0.62f; // nave deslocada para a direita (fracao do meio campo de visao)
 
         public Mode CurrentMode { get; private set; } = Mode.ThirdPerson;
 
         // Olhar livre (Z): yaw/pitch em graus somados a camera, em qualquer modo de voo.
         public PlayerShipInput LookSource;
+
+        // Painel lateral aberto (cockpit): a camera vira ate a tela e fecha o campo de visao para ler.
+        public CockpitPanels Panels;
+        [SerializeField] float panelFill = 0.82f; // fracao da tela que o painel ocupa na largura
         Quaternion Look => LookSource ? Quaternion.Euler(LookSource.LookAngles.y, LookSource.LookAngles.x, 0f) : Quaternion.identity;
 
         Camera cam;
@@ -150,7 +154,10 @@ namespace PulseFactor
             {
                 case Mode.Cockpit:
                     var eye = ship.EyePoint ? ship.EyePoint : ship.transform;
-                    transform.SetPositionAndRotation(eye.position, ship.transform.rotation * Quaternion.Euler(ship.EyePitchDeg, 0f, 0f) * Look * Shake());
+                    var view = ship.transform.rotation * Quaternion.Euler(ship.EyePitchDeg, 0f, 0f) * Look;
+                    var focus = PanelFocus(eye.position, out _);
+                    if (focus.HasValue) view = Quaternion.Slerp(view, focus.Value, Mathf.SmoothStep(0f, 1f, Panels.FocusAmount));
+                    transform.SetPositionAndRotation(eye.position, view * Shake());
                     break;
                 case Mode.ThirdPerson:
                     followRotation = ship.transform.rotation;
@@ -200,7 +207,27 @@ namespace PulseFactor
                 speed = Mathf.Clamp01(controller.Velocity.magnitude / Mathf.Max(1f, controller.Flight.EffectiveMaxSpeed(0f)));
             float third = CurrentMode == Mode.ThirdPerson ? 1f : 0.5f; // no cockpit o efeito e mais contido
             float fov = baseFov + (speed * speedFov + rush * boostFov) * third;
+            if (CurrentMode == Mode.Cockpit && ship && PanelFocus((ship.EyePoint ? ship.EyePoint : ship.transform).position, out float panelFov).HasValue)
+                fov = Mathf.Lerp(fov, panelFov, Mathf.SmoothStep(0f, 1f, Panels.FocusAmount));
             cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 1f - Mathf.Exp(-6f * dt));
+        }
+
+        // Rotacao que enquadra a tela do painel aberto e o campo de visao (vertical) para ela caber legivel.
+        Quaternion? PanelFocus(Vector3 eye, out float fov)
+        {
+            fov = baseFov;
+            var mount = Panels ? Panels.FocusMount : null;
+            if (!mount || Panels.FocusAmount <= 0f || !ship) return null;
+            var to = mount.position - eye;
+            float d = to.magnitude;
+            if (d < 1e-3f) return null;
+            float w = Mathf.Abs(mount.lossyScale.x), h = Mathf.Abs(mount.lossyScale.y);
+            float aspect = cam ? Mathf.Max(0.5f, cam.aspect) : 16f / 9f;
+            float halfH = Mathf.Atan(w * 0.5f / d) / panelFill;              // meia largura necessaria
+            float vFromW = 2f * Mathf.Atan(Mathf.Tan(halfH) / aspect) * Mathf.Rad2Deg;
+            float vFromH = 2f * Mathf.Atan(h * 0.5f / d) / 0.8f * Mathf.Rad2Deg;
+            fov = Mathf.Clamp(Mathf.Max(vFromW, vFromH), 18f, baseFov);
+            return Quaternion.LookRotation(to / d, ship.transform.up);
         }
 
         // Tremor: ruido suave, mais forte no boost e logo depois de um tranco.
@@ -233,7 +260,7 @@ namespace PulseFactor
             var center = t.TransformPoint(shipCenter);
             float az = dockAzimuth + Mathf.Sin(dockTime * 0.17f) * dockSway;
             var dir = Quaternion.AngleAxis(az, t.up) * Quaternion.AngleAxis(-dockElevation, t.right) * t.forward;
-            float d = Mathf.Max(11f, shipSize * 1.45f);
+            float d = Mathf.Max(8f, shipSize * 0.95f);
             // Parede ou teto do hangar no caminho: a camera chega mais perto em vez de atravessar.
             if (Physics.Raycast(center, dir, out var hit, d + 1f, ~0, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(t))
                 d = Mathf.Max(shipSize * 0.6f, hit.distance - 1f);

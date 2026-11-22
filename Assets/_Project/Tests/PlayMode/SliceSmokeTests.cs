@@ -37,16 +37,17 @@ namespace PulseFactor.Tests
             Assert.AreEqual("aster", sectors.Current.id);
             Assert.GreaterOrEqual(sectors.Stations.Count, 1);
             Assert.GreaterOrEqual(sectors.Fields.Count, 1);
-            Assert.AreEqual(2, sectors.Gates.Count);
-            Assert.AreEqual(5, sectors.Stations.Count, "Gollner + Apollo + Kepler + Halden + Federal");
+            Assert.AreEqual(3, sectors.Gates.Count, "Aster liga com Nymora, Cinturao Interno e Nulus");
+            Assert.AreEqual(4, sectors.Stations.Count, "Gollner + Apollo + Halden + Federal");
         }
 
         [UnityTest]
-        public IEnumerator Every_sector_has_two_new_outposts_with_three_pads()
+        public IEnumerator Every_sector_has_an_outpost_with_three_pads()
         {
             var styles = new[] { StationStyle.IndustrialOutpost, StationStyle.ScienceOutpost, StationStyle.MilitaryOutpost };
+            Assert.AreEqual(7, boot.galaxy.sectors.Count, "Tau Ceti: sete setores");
             foreach (var sector in boot.galaxy.sectors)
-                Assert.GreaterOrEqual(sector.stations.Count(p => styles.Contains(p.def.style)), 2, sector.id);
+                Assert.GreaterOrEqual(sector.stations.Count(p => styles.Contains(p.def.style)), 1, sector.id);
             var halden = boot.Player.Sectors.Stations.First(s => s.DisplayId == "halden_foundry");
             Assert.AreEqual(3, halden.Docks.Length);
             yield return null;
@@ -57,7 +58,7 @@ namespace PulseFactor.Tests
         {
             var sectors = boot.Player.Sectors;
             var venera = boot.galaxy.sectors.First(s => s.id == "venera");
-            sectors.Jump(venera, "gate_venera_aster");
+            sectors.Jump(venera, "gate_venera_nymora");
             yield return null;
             Assert.IsTrue(sectors.Stations.Any(s => s.DisplayId == "magna"));
             Assert.AreEqual(7, sectors.Stations.First(s => s.DisplayId == "magna").Docks.Length);
@@ -152,7 +153,7 @@ namespace PulseFactor.Tests
         public IEnumerator Pirates_stay_alive_in_Venera()
         {
             var sectors = boot.Player.Sectors;
-            sectors.Jump(boot.galaxy.sectors.First(s => s.id == "venera"), "gate_venera_aster");
+            sectors.Jump(boot.galaxy.sectors.First(s => s.id == "venera"), "gate_venera_nymora");
             yield return null;
             int start = Object.FindObjectsByType<PiratePatrol>(FindObjectsSortMode.None).Length;
             Assert.Greater(start, 0);
@@ -183,7 +184,7 @@ namespace PulseFactor.Tests
         {
             var sectors = boot.Player.Sectors;
             var venera = boot.galaxy.sectors.First(s => s.id == "venera");
-            sectors.Jump(venera, "gate_venera_aster");
+            sectors.Jump(venera, "gate_venera_nymora");
             yield return null;
             var pirates = Object.FindObjectsByType<PiratePatrol>(FindObjectsSortMode.None);
             Assert.Greater(pirates.Length, 0);

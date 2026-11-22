@@ -58,7 +58,7 @@ namespace PulseFactor
         {
             var shader = Resources.Load<Shader>("Atmosphere");
             if (!shader) return;
-            var shell = Shell(PrimitiveType.Sphere, "Atmosphere", 1.05f / meshUnit);
+            var shell = Shell(PrimitiveType.Sphere, "Atmosphere", 1.035f / meshUnit);
             var m = new Material(shader);
             m.SetColor("_Color", color);
             shell.sharedMaterial = m;

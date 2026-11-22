@@ -218,6 +218,7 @@ namespace PulseFactor
                 Lbl(row, "cell").text = reserved > 0 ? Loc.T("terminal.reserved", cargo.Count(r), reserved) : cargo.Count(r).ToString();
 
                 var qtyBox = Row(row, "cell");
+                qtyBox.AddToClassList("cell-qty");
                 qtyBox.style.flexDirection = FlexDirection.Row;
                 Btn(qtyBox, "−", () => { quantities[r] = Step(quantities[r], -1); Refresh(); }, "btn");
                 Lbl(qtyBox, "qty").text = quantities[r].ToString();

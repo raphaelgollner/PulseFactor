@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b8e58ca67f2a80468e913898b96bf45, type: 3}
+  m_Name: Sector_glacio
+  m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.SectorDef
+  id: glacio
+  displayName:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  dominantCorporationId: atlas
+  mapOrbit: 0.77
+  mapAngleDeg: 145
+  sunDirection: {x: 0.81915206, y: 0.18, z: -0.57357645}
+  sunDistance: 230999994277.9541
+  sunRadius: 700000000
+  bodies:
+  - id: glacio
+    parentId: 
+    radius: 8000000
+    orbitDistance: 0
+    orbitAngleDeg: 0
+    color: {r: 0.76, g: 0.86, b: 0.95, a: 1}
+    isStar: 0
+    mesh: {fileID: 0}
+    material: {fileID: 0}
+    ring: {fileID: 0}
+  stations:
+  - def: {fileID: 11400000, guid: b6dc637753778d744a9be8b7865799ad, type: 2}
+    at:
+      parentId: glacio
+      distance: 14000000
+      angleDeg: 270
+      elevationDeg: 20
+    faceTowardStationId: 
+  fields:
+  - def: {fileID: 11400000, guid: ecc5a2cadefa0c5468a54d106a9febd7, type: 2}
+    at:
+      parentId: glacio
+      distance: 18000000
+      angleDeg: 100
+      elevationDeg: 0
+    pirates: 0
+  gates:
+  - id: gate_glacio_nymora
+    at:
+      parentId: glacio
+      distance: 120000000
+      angleDeg: 342.3489
+      elevationDeg: 0
+    target: {fileID: 11400000, guid: 6f975626afc0808429671d8b61ab9a59, type: 2}
+    targetGateId: gate_nymora_glacio
+  - id: gate_glacio_centaurus
+    at:
+      parentId: glacio
+      distance: 120000000
+      angleDeg: 276.88165
+      elevationDeg: 0
+    target: {fileID: 11400000, guid: a320cf454d731b0468b708e188cd69c5, type: 2}
+    targetGateId: gate_centaurus_glacio
+  references:
+    version: 2
+    RefIds: []

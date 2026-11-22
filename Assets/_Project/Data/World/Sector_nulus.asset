@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b8e58ca67f2a80468e913898b96bf45, type: 3}
+  m_Name: Sector_nulus
+  m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.SectorDef
+  id: nulus
+  displayName:
+    m_TableReference:
+      m_TableCollectionName: 
+    m_TableEntryReference:
+      m_KeyId: 0
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  dominantCorporationId: federation
+  mapOrbit: 0.87
+  mapAngleDeg: 350
+  sunDirection: {x: -0.9848077, y: 0.18, z: 0.17364846}
+  sunDistance: 261000001430.51147
+  sunRadius: 700000000
+  bodies:
+  - id: nulus
+    parentId: 
+    radius: 4000000
+    orbitDistance: 0
+    orbitAngleDeg: 0
+    color: {r: 0.5, g: 0.36, b: 0.32, a: 1}
+    isStar: 0
+    mesh: {fileID: 0}
+    material: {fileID: 0}
+    ring: {fileID: 0}
+  - id: sulun
+    parentId: nulus
+    radius: 1800000
+    orbitDistance: 220000000
+    orbitAngleDeg: 120
+    color: {r: 0.55, g: 0.52, b: 0.5, a: 1}
+    isStar: 0
+    mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
+    material: {fileID: 2100000, guid: 1fd51a20e6c579c48b88ab57871568a8, type: 2}
+    ring: {fileID: 0}
+  stations:
+  - def: {fileID: 11400000, guid: 1bda0653d148a6541aa71542c45dee8f, type: 2}
+    at:
+      parentId: nulus
+      distance: 7000000
+      angleDeg: 0
+      elevationDeg: -15
+    faceTowardStationId: 
+  fields:
+  - def: {fileID: 11400000, guid: 477266d8faf6eb540a978fe55c639c9b, type: 2}
+    at:
+      parentId: sulun
+      distance: 5000000
+      angleDeg: 200
+      elevationDeg: 0
+    pirates: 1
+  gates:
+  - id: gate_nulus_aster
+    at:
+      parentId: nulus
+      distance: 90000000
+      angleDeg: 142.60298
+      elevationDeg: 0
+    target: {fileID: 11400000, guid: d2d9e9fee89b1f743b341b604b83b40f, type: 2}
+    targetGateId: gate_aster_nulus
+  - id: gate_nulus_cinturao
+    at:
+      parentId: nulus
+      distance: 90000000
+      angleDeg: 207.1165
+      elevationDeg: 0
+    target: {fileID: 11400000, guid: 84caf2eed680f714883bbb6fc6a46360, type: 2}
+    targetGateId: gate_cinturao_nulus
+  references:
+    version: 2
+    RefIds: []

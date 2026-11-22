@@ -27,6 +27,7 @@ namespace PulseFactor
         void OnEnable()
         {
             Time.timeScale = 1f;
+            AudioListener.pause = false;
             UnityEngine.Cursor.lockState = CursorLockMode.None;
             UnityEngine.Cursor.visible = true;
 
@@ -100,7 +101,7 @@ namespace PulseFactor
 
             // Aviso de pre-alpha por cima de tudo; "BELEZA, ZE" libera o menu.
             notice = new VisualElement();
-            notice.AddToClassList("death-overlay");
+            notice.AddToClassList("pause-overlay");
             root.Add(notice);
             var noticeBox = new VisualElement();
             noticeBox.AddToClassList("pause-box");

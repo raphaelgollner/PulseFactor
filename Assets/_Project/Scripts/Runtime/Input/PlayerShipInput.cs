@@ -21,13 +21,16 @@ namespace PulseFactor
         // Deslocamento do reticulo em fracao da altura da tela (centro = 0).
         public Vector2 ReticleOffset { get; private set; }
 
-        public event Action OnToggleCamera, OnWarp, OnRequestDock, OnInteract, OnSelectTarget, OnPause, OnMap, OnClearTarget, OnPanelNext, OnPanelPrev, OnToggleMarkers, OnToggleWeapons;
+        public event Action OnToggleCamera, OnWarp, OnRequestDock, OnInteract, OnSelectTarget, OnPause, OnMap, OnClearTarget, OnPanelNext, OnPanelPrev, OnToggleMarkers, OnToggleWeapons, OnPanelLeft, OnPanelRight, OnRadarRange;
         public event Action<bool> OnFirePrimary, OnFireSecondary;
         public event Action<int> OnSkill;
 
         public bool FirePrimaryHeld => Controls.FirePrimary.IsPressed() && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
         public bool BoostHeld => Controls.Flight.enabled && Controls.Boost.IsPressed();
         public bool FireSecondaryHeld => Controls.FireSecondary.IsPressed() && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
+
+        // Dobra guiada (carregando/viajando): o mouse so gira a camera; a nave ignora os controles de voo.
+        public bool CameraOnly;
 
         void Awake()
         {
@@ -50,6 +53,9 @@ namespace PulseFactor
             Controls.ToggleWeapons.performed += _ => OnToggleWeapons?.Invoke();
             Controls.PanelNext.performed += _ => OnPanelNext?.Invoke();
             Controls.PanelPrev.performed += _ => OnPanelPrev?.Invoke();
+            Controls.PanelLeft.performed += _ => OnPanelLeft?.Invoke();
+            Controls.PanelRight.performed += _ => OnPanelRight?.Invoke();
+            Controls.RadarRange.performed += _ => OnRadarRange?.Invoke();
             Controls.Pause.performed += _ => OnPause?.Invoke();
             Controls.DockedBack.performed += _ => OnPause?.Invoke();
             Controls.FirePrimary.started += _ => OnFirePrimary?.Invoke(true);
@@ -88,7 +94,7 @@ namespace PulseFactor
             if (!mouseValid) mouse = Vector2.zero;
 
             // Z segurado: o mouse gira a camera (olhar ao redor); a mira da nave fica parada.
-            FreeLooking = Controls.FreeLook.IsPressed();
+            FreeLooking = Controls.FreeLook.IsPressed() || CameraOnly;
             Vector2 stick = Controls.AimStick.ReadValue<Vector2>();
             if (FreeLooking)
             {
@@ -108,9 +114,10 @@ namespace PulseFactor
             Vector3 aim = ReticleOffset.magnitude > deadZone ? AimDirection : Ship.transform.forward;
 
             var input = Ship.Input;
-            input.throttle = Controls.Throttle.ReadValue<float>();
-            input.strafe = new Vector2(Controls.Strafe.ReadValue<float>(), Controls.Vertical.ReadValue<float>());
-            input.roll = Controls.Roll.ReadValue<float>();
+            input.throttle = CameraOnly ? 0f : Controls.Throttle.ReadValue<float>();
+            input.strafe = CameraOnly ? Vector2.zero : new Vector2(Controls.Strafe.ReadValue<float>(), Controls.Vertical.ReadValue<float>());
+            input.roll = CameraOnly ? 0f : Controls.Roll.ReadValue<float>();
+            if (CameraOnly) { aim = Ship.transform.forward; ReticleOffset = Vector2.zero; }
             input.aimDirection = aim;
             if (cruisePressed) { input.cruiseToggle = true; cruisePressed = false; }
             Ship.Input = input;

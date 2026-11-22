@@ -23,13 +23,15 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   dominantCorporationId: nova
-  sunDirection: {x: 0.4, y: 0.15, z: 1}
-  sunDistance: 150000000000
+  mapOrbit: 0.42
+  mapAngleDeg: 35
+  sunDirection: {x: -0.81915206, y: 0.18, z: -0.57357645}
+  sunDistance: 125999996066.09344
   sunRadius: 700000000
   bodies:
   - id: aster
     parentId: 
-    radius: 6000000
+    radius: 12500000
     orbitDistance: 0
     orbitAngleDeg: 0
     color: {r: 0.3, g: 0.5, b: 0.85, a: 1}
@@ -37,15 +39,15 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 4196f60bb2a66514b8ff380eca3b3a3e, type: 3}
     material: {fileID: 2100000, guid: 06dc7ea713414b9448cd8fd7ef3d2f6c, type: 2}
     ring: {fileID: 2800000, guid: 501adf93651eaed43809867a12cb6460, type: 3}
-  - id: aster_i
+  - id: luna
     parentId: aster
-    radius: 1700000
-    orbitDistance: 400000000
+    radius: 3500000
+    orbitDistance: 800000000
     orbitAngleDeg: 30
-    color: {r: 0.6, g: 0.6, b: 0.62, a: 1}
+    color: {r: 0.78, g: 0.78, b: 0.8, a: 1}
     isStar: 0
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
-    material: {fileID: 2100000, guid: 90c078d7b3bd33e4d83f80f36de01793, type: 2}
+    material: {fileID: 2100000, guid: 9ee91664c3afb994d83b108a9fce3ecf, type: 2}
     ring: {fileID: 0}
   stations:
   - def: {fileID: 11400000, guid: 3564da4e5c8a4bf41930779a57044e8f, type: 2}
@@ -57,9 +59,9 @@ MonoBehaviour:
     faceTowardStationId: 
   - def: {fileID: 11400000, guid: df11addb3f06f324bae7a293403ae00e, type: 2}
     at:
-      parentId: aster_i
-      distance: 2400000
-      angleDeg: -148.50311
+      parentId: luna
+      distance: 4600000
+      angleDeg: -149.26799
       elevationDeg: 0
     faceTowardStationId: gollner
   - def: {fileID: 11400000, guid: 1ac9924d89b59eb4bb1863d61b954e01, type: 2}
@@ -67,47 +69,48 @@ MonoBehaviour:
       parentId: aster
       distance: 23000000
       angleDeg: 300
-      elevationDeg: 0
-    faceTowardStationId: 
-  - def: {fileID: 11400000, guid: a8f2ca2fb415cbd46886ce9f4f54ee22, type: 2}
-    at:
-      parentId: aster
-      distance: 26000000
-      angleDeg: 60
-      elevationDeg: 0
+      elevationDeg: 10
     faceTowardStationId: 
   - def: {fileID: 11400000, guid: ceed37d0a25b53e42aca3bf02a3b9bb5, type: 2}
     at:
-      parentId: aster_i
-      distance: 4000000
+      parentId: luna
+      distance: 5000000
       angleDeg: 180
-      elevationDeg: 0
+      elevationDeg: -8
     faceTowardStationId: 
   fields:
   - def: {fileID: 11400000, guid: 89d3ee08d2184f54e8ae959b88d2b7b5, type: 2}
     at:
       parentId: aster
-      distance: 21500000
+      distance: 23000000
       angleDeg: 3
       elevationDeg: 0
     pirates: 0
   gates:
-  - id: gate_aster_venera
+  - id: gate_aster_nymora
     at:
       parentId: aster
-      distance: 40000000
-      angleDeg: 120
+      distance: 220000000
+      angleDeg: 175.92088
       elevationDeg: 0
-    target: {fileID: 11400000, guid: 0ec5edbe9f54438478974a080d322388, type: 2}
-    targetGateId: gate_venera_aster
+    target: {fileID: 11400000, guid: 6f975626afc0808429671d8b61ab9a59, type: 2}
+    targetGateId: gate_nymora_aster
   - id: gate_aster_cinturao
     at:
       parentId: aster
-      distance: 40000000
-      angleDeg: 240
+      distance: 220000000
+      angleDeg: -93.39517
       elevationDeg: 0
     target: {fileID: 11400000, guid: 84caf2eed680f714883bbb6fc6a46360, type: 2}
     targetGateId: gate_cinturao_aster
+  - id: gate_aster_nulus
+    at:
+      parentId: aster
+      distance: 220000000
+      angleDeg: -37.397022
+      elevationDeg: 0
+    target: {fileID: 11400000, guid: 2c0bb9ce2227d924aa0459c8d0ce16e9, type: 2}
+    targetGateId: gate_nulus_aster
   references:
     version: 2
     RefIds: []

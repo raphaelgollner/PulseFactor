@@ -24,7 +24,13 @@ namespace PulseFactor
 
         public static Station Build(StationDef def, GameConfig config, Reputation reputation, WorldPosition position, Material hull, Economy economy = null)
         {
-            var go = UnityEngine.Object.Instantiate(def.prefab);
+            // Entra inativa para os scripts do kit nao rodarem antes de sair (alguns usam o input antigo).
+            var holder = new GameObject("SpawnHolder");
+            holder.SetActive(false);
+            var go = UnityEngine.Object.Instantiate(def.prefab, holder.transform, false);
+            ShipModelSetup.StripScripts(go);
+            go.transform.SetParent(null, false);
+            UnityEngine.Object.Destroy(holder);
             go.name = "Station_" + def.id;
             // Muitos colisores: um corpo cinematico evita recalcular tudo a cada mudanca da origem flutuante.
             var rb = go.AddComponent<Rigidbody>();

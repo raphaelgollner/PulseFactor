@@ -13,8 +13,11 @@ MonoBehaviour:
   m_Name: Galaxy
   m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.GalaxyDef
   sectors:
-  - {fileID: 11400000, guid: d2d9e9fee89b1f743b341b604b83b40f, type: 2}
   - {fileID: 11400000, guid: 0ec5edbe9f54438478974a080d322388, type: 2}
-  - {fileID: 11400000, guid: a320cf454d731b0468b708e188cd69c5, type: 2}
+  - {fileID: 11400000, guid: 6f975626afc0808429671d8b61ab9a59, type: 2}
+  - {fileID: 11400000, guid: d2d9e9fee89b1f743b341b604b83b40f, type: 2}
   - {fileID: 11400000, guid: 84caf2eed680f714883bbb6fc6a46360, type: 2}
+  - {fileID: 11400000, guid: a320cf454d731b0468b708e188cd69c5, type: 2}
+  - {fileID: 11400000, guid: c4dd9b100c5755f4185da5fcae51f6b8, type: 2}
+  - {fileID: 11400000, guid: 2c0bb9ce2227d924aa0459c8d0ce16e9, type: 2}
   start: {fileID: 11400000, guid: d2d9e9fee89b1f743b341b604b83b40f, type: 2}

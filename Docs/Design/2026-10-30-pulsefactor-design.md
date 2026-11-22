@@ -518,3 +518,33 @@ Dividida em 3 entregas jogáveis: **4A** combate e piratas · **4B** lei, filia�
 - Marcadores nos prefabs: `Hardpoint*` (encaixes de arma; a quantidade vem deles), `Thruster*` (propulsores), telas `Painel_*`/`Screen` e `EyePoint` opcional. **[decisões do Claude]** O modelo entra girado 180° (o kit usa o nariz em -Z). Sem `Thruster`, usa a traseira dos reatores. Sem `EyePoint`, o olho fica acima da cadeira mais próxima do painel central. Hulker com 4 telas: sem o painel de sistema.
 - **[decisões do Claude]** Nave inicial: Rapid Fire Starter. Atributos por modelo na tabela do `PrimitiveBlockFactory` (para balancear). Cor: multiplica a textura do casco. Modelos 3D de arma só na nave do jogador, por desempenho.
 - Aster e Aster I usam os modelos novos (planeta com anel). Estação Federal de Aster (Federação) em órbita de Aster: 16 plataformas P e 4 M/G (metade M, metade G); plataformas sem `Landing_Area` são derivadas do piso. Portais usam `JumpGate_01` com o centro girando e copiado nos dois lados.
+
+## 20. Apresentação estilo Everspace 2 (pedido do autor, 2026-11-10)
+Pedido: revisar gráficos (luz, shaders, texturas), câmera e HUD de terceira pessoa, pouso com abertura do menu da estação, interface dos menus e sons de nave e de interface, tudo na linha do Everspace 2. Música fica para depois. **Tudo abaixo são [decisões do Claude]**, para o autor avaliar jogando.
+
+### 20.1 Imagem
+- **Céu**: nebulosa procedural (`SpaceSky.shader`) com uma paleta por setor (`SkyDirector`): Aster azul-petróleo com laranja, Centaurus roxo, Cinturão âmbar, Venera verde-água. Setor novo sem paleta recebe uma pelo id.
+- **Luz**: sol mais quente e forte; luz ambiente em três tons e uma luz de preenchimento, ambas na cor da nebulosa, para o lado sem sol nunca ficar preto. Sombras suaves em 4 cascatas até 450 m.
+- **Corpos**: halo de atmosfera no planeta do setor (`Atmosphere.shader`) e brilho em volta do sol (`SunGlow.shader`).
+- **Pós-processamento** (`PostFx`): bloom, ACES, mais contraste e saturação, sombras frias com luzes quentes, vinheta, SMAA. Boost e dobra puxam a imagem (aberração cromática e distorção).
+- **Combate**: tiros como raios luminosos (`Bolt.shader`), clarão macio no impacto, e explosões com onda de choque e luz.
+
+### 20.2 Câmera
+- **Terceira pessoa**: mais perto e mais baixa (a nave fica no terço de baixo da tela). A câmera atrasa na rotação, recua com a velocidade e o boost, desliza para o lado da manobra, abre o campo de visão no boost e treme ao levar tiro.
+- O jogo volta na última visão usada (V); a primeira vez é em terceira pessoa. A abertura com a Sable continua no cockpit.
+- **Docagem**: quando o pouso automático começa, a câmera sai da nave e acompanha de fora, com faixas de cinema. Docado, a nave fica em cena do lado direito e o terminal ocupa a esquerda. Ao decolar, volta a visão de voo.
+
+### 20.3 HUD da terceira pessoa
+- Arcos em segmentos dos dois lados da mira: escudo e casco à esquerda, boost e energia das armas à direita. Velocidade e dobra logo abaixo.
+- Alvo marcado no alto (nome, distância e, se for nave, escudo e casco). Setor e contratos no canto de cima à esquerda; créditos à direita; armas por botão embaixo à esquerda; carga embaixo à direita.
+- O cockpit continua com as telas físicas (o texto delas fica para a revisão que o autor pediu depois).
+
+### 20.4 Interface
+- Um estilo só para todas as telas (`PulseUI.uss`): painéis escuros translúcidos com barra de acento laranja, títulos espaçados, abas sublinhadas, botões que viram laranja ao passar o mouse.
+- Menu principal com logo e lista à esquerda sobre a nebulosa girando devagar. Opções com idioma e três volumes (geral, efeitos, interface), também no menu do Esc.
+- Terminal da estação: painel à esquerda; estaleiro e armazenamento usam a tela toda. Boas-vindas vira uma faixa embaixo, sem cobrir a cena.
+
+### 20.5 Som
+- Efeitos sintetizados por `Docs/Audio/make_sfx.py` (nenhum arquivo de terceiros): motor (segue acelerador e velocidade), boost, dobra (aquecendo, entrada, loop, saída), portal, armas, impactos em escudo e casco, explosão, mineração, docagem, ambiente de estação e interface (passar o mouse, clique, aba, abrir, fechar, erro, compra, aviso, alerta, alvo, saque).
+- `Sfx` toca por nome; `ShipAudio` cuida da nave do jogador; `UiSounds` liga os botões de qualquer tela. O menu do Esc pausa os sons do mundo.
+- Textos novos ficam em `LocExtra` (consultado antes das tabelas), então não é preciso regerar as String Tables.

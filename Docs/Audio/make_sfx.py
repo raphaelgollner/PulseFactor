@@ -118,34 +118,33 @@ def ship():
     # Motor: ronco grave com batimento lento + ruido escuro. O jogo sobe volume e tom com o acelerador.
     d = 4.0
     x = t(d)
-    rumble = loop_tone(d, 55) * 0.6 + loop_tone(d, 82.5) * 0.35 + loop_tone(d, 110.25) * 0.3 + loop_tone(d, 165.5) * 0.12
-    wobble = 1 + 0.18 * np.sin(2 * np.pi * 2 * x / d * 3)
-    save("engine_loop", rumble * wobble + 1.6 * noise(d, 40, 420, -0.3) + 0.25 * noise(d, 900, 3500), 0.8)
+    rumble = loop_tone(d, 55) * 0.6 + loop_tone(d, 82.5) * 0.25 + loop_tone(d, 110.25) * 0.12
+    wobble = 1 + 0.05 * np.sin(2 * np.pi * x / d * 2)
+    save("engine_loop", rumble * wobble + 1.4 * noise(d, 35, 220, -0.6), 0.8)
 
     d = 3.0
-    roar = 1.0 * noise(d, 120, 2600, -0.2) + 0.5 * noise(d, 2500, 9000)
-    whine = 0.12 * loop_tone(d, 620) + 0.08 * loop_tone(d, 931)
-    save("boost_loop", roar * (1 + 0.1 * np.sin(2 * np.pi * 9 * t(d) / d * 3)) + whine, 0.85)
+    roar = 1.0 * noise(d, 60, 700, -0.5) + 0.12 * noise(d, 700, 2200, -0.5)
+    save("boost_loop", roar * (1 + 0.04 * np.sin(2 * np.pi * t(d) / d * 3)) + 0.2 * loop_tone(d, 73), 0.85)
 
     d = 0.7
-    burst = noise(d, 150, 6000) * env(d, 0.02, 5.5) + 0.6 * sweep(d, 90, 320, curve=0.5) * env(d, 0.02, 6)
+    burst = noise(d, 80, 1400, -0.4) * env(d, 0.05, 5.5) + 0.5 * sweep(d, 60, 140, curve=0.5) * env(d, 0.05, 6)
     save("boost_start", fade(burst), 0.85)
 
     # Dobra
     d = 3.2
     k = t(d) / d
-    charge = sweep(d, 70, 520, "saw", 1.6) * 0.25 + sweep(d, 140, 1040, curve=1.6) * 0.4
-    charge = charge * (0.2 + 0.8 * k ** 1.5) + noise(d, 300, 5000) * (k ** 2) * 0.5
+    charge = sweep(d, 55, 220, curve=1.4) * 0.6 + sweep(d, 110, 440, curve=1.4) * 0.2
+    charge = charge * (0.2 + 0.8 * k ** 1.5) + noise(d, 100, 1200, -0.4) * (k ** 2) * 0.3
     save("warp_charge", fade(charge, 0.05, 0.03), 0.75)
     d = 1.5
-    boom = sweep(d, 160, 32, curve=0.5) * env(d, 0.004, 3.2) + noise(d, 200, 8000) * env(d, 0.01, 4.5) * 0.9
+    boom = sweep(d, 140, 32, curve=0.5) * env(d, 0.01, 3.2) + noise(d, 60, 1500, -0.4) * env(d, 0.02, 4.5) * 0.7
     save("warp_enter", fade(boom, 0.002, 0.05), 0.95)
     d = 4.0
-    drone = loop_tone(d, 98) * 0.4 + loop_tone(d, 147.25) * 0.3 + loop_tone(d, 196.5) * 0.2 + loop_tone(d, 392.75) * 0.08
-    air = noise(d, 500, 6000) * (0.6 + 0.4 * np.sin(2 * np.pi * 2 * t(d) / d))
-    save("warp_loop", drone + 0.9 * air, 0.7)
+    drone = loop_tone(d, 65.5) * 0.5 + loop_tone(d, 98) * 0.3 + loop_tone(d, 131) * 0.12
+    air = noise(d, 120, 900, -0.5) * (0.8 + 0.2 * np.sin(2 * np.pi * t(d) / d))
+    save("warp_loop", drone + 0.8 * air, 0.7)
     d = 1.1
-    out = sweep(d, 900, 70, curve=0.5) * env(d, 0.01, 3.5) * 0.6 + noise(d, 100, 5000) * env(d, 0.01, 5) * 0.8
+    out = sweep(d, 300, 50, curve=0.5) * env(d, 0.02, 3.5) * 0.6 + noise(d, 60, 1200, -0.4) * env(d, 0.02, 5) * 0.7
     save("warp_exit", fade(out, 0.004, 0.05), 0.85)
     d = 1.6
     gate = noise(d, 200, 7000) * np.sin(np.pi * t(d) / d) ** 2 + 0.5 * sweep(d, 110, 660, curve=1.4) * np.sin(np.pi * t(d) / d) ** 2

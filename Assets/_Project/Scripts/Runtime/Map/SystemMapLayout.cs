@@ -12,6 +12,7 @@ namespace PulseFactor
         public MapNodeKind kind;
         public Vector2 position; // no circulo unitario do setor (corpo principal no centro)
         public float orbitRadius;
+        public float height;     // seno da elevacao em relacao ao plano do corpo principal (-1..1)
     }
 
     // Layout esquematico do mapa: setores em quadrantes em volta da estrela e,
@@ -57,6 +58,7 @@ namespace PulseFactor
                     kind = r.kind,
                     orbitRadius = radius,
                     position = r.kind == MapNodeKind.MainBody ? Vector2.zero : new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius,
+                    height = dist > 1 ? (float)(d.y / dist) : 0f,
                 });
             }
             return nodes;

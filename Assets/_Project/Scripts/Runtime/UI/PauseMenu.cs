@@ -31,7 +31,7 @@ namespace PulseFactor
             "controls.aim", "controls.throttle", "controls.strafe", "controls.vertical", "controls.roll",
             "controls.boost", "controls.cruise", "controls.fire", "controls.warp", "controls.target",
             "controls.clear", "controls.dock", "controls.interact", "controls.camera", "controls.freelook",
-            "controls.map", "controls.map_zoom", "controls.map_select", "controls.map_route", "controls.tabs", "controls.markers", "controls.weapons", "controls.menu", "controls.debug", "controls.newgame",
+            "controls.map", "controls.map_zoom", "controls.map_select", "controls.map_route", "controls.panels", "controls.tabs", "controls.radar", "controls.markers", "controls.weapons", "controls.menu", "controls.debug", "controls.newgame",
         };
 
         void OnEnable()
@@ -126,6 +126,7 @@ namespace PulseFactor
             IsOpen = true;
             lockPending = false;
             Time.timeScale = 0f;
+            AudioListener.pause = true; // motor e ambiente param com o jogo; os sons de interface continuam
             root.style.display = DisplayStyle.Flex;
             UnityEngine.Cursor.lockState = CursorLockMode.None;
             UnityEngine.Cursor.visible = true;
@@ -137,6 +138,7 @@ namespace PulseFactor
             if (IsOpen) Sfx.Ui("ui_close");
             IsOpen = false;
             Time.timeScale = 1f;
+            AudioListener.pause = false;
             root.style.display = DisplayStyle.None;
             lockPending = ShouldLockCursorOnResume();
             LockIfReady();
@@ -160,6 +162,7 @@ namespace PulseFactor
         void OnDisable()
         {
             Time.timeScale = 1f;
+            AudioListener.pause = false;
             Loc.LanguageChanged -= OnLanguageChanged;
         }
 

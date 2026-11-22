@@ -410,6 +410,7 @@ namespace PulseFactor
 
         void BuildUi()
         {
+            var rig = Player.CameraRig;
             var hud = Doc("HUD", screenPanel, 0).AddComponent<ScreenHud>();
             hud.Player = Player;
             hud.gameObject.SetActive(true);
@@ -429,7 +430,10 @@ namespace PulseFactor
             var panels = cockpitPanels = new GameObject("CockpitPanels").AddComponent<CockpitPanels>();
             panels.Player = Player;
             panels.BaseSettings = cockpitPanelBase;
+            panels.Galaxy = galaxy;
+            panels.Hud = hud;
             panels.Build(Player.Visual);
+            rig.Panels = panels;
 
             // Frota: compra, modificacao e troca de nave (estaleiro/armazenamento).
             var fleet = new GameObject("Fleet").AddComponent<FleetService>();
@@ -450,7 +454,6 @@ namespace PulseFactor
 
             var input = Player.Input;
             var docking = Player.Docking;
-            var rig = Player.CameraRig;
             input.OnToggleCamera += () =>
             {
                 if (intro && intro.Running) return;
@@ -474,16 +477,19 @@ namespace PulseFactor
             docking.UndockStarted += () => rig.SetMode(flightView);
             docking.Undocked += () => input.SetDocked(false);
             Player.Health.Damaged += (amount, _) => rig.AddShake(Mathf.Clamp(amount / 60f, 0.15f, 0.6f));
-            // F: docado abre o terminal; em voo (cockpit) liga/desliga o modo mouse das telas.
+            // F: docado abre o terminal.
             input.OnInteract += () =>
             {
                 if (docking.Current == DockingAutopilot.Phase.Docked) { if (!terminal.IsOpen) terminal.Open(); return; }
-                if (map.IsOpen) return;
-                if (rig.CurrentMode == CameraRig.Mode.Cockpit) panels.SetMouseMode(!panels.MouseMode);
             };
+            // 4 = painel externo, 5 = painel interno (de novo troca a aba, segurar fecha); 6/7 trocam a aba.
+            bool PanelsAllowed() => !map.IsOpen && (!intro || !intro.Running) && docking.Current != DockingAutopilot.Phase.Docked;
+            input.OnPanelLeft += () => { if (PanelsAllowed()) panels.Press(CockpitPanels.Side.Left); };
+            input.OnPanelRight += () => { if (PanelsAllowed()) panels.Press(CockpitPanels.Side.Right); };
             input.OnPanelNext += panels.NextTab;
             input.OnPanelPrev += panels.PrevTab;
-            input.OnMap += map.Toggle;
+            input.OnRadarRange += panels.CycleRange;
+            input.OnMap += () => { panels.Close(); map.Toggle(); };
             input.OnToggleMarkers += () =>
             {
                 ScreenHud.MarkersVisible = !ScreenHud.MarkersVisible;
@@ -499,7 +505,8 @@ namespace PulseFactor
             // Esc: fecha mapa / modo mouse; senao abre/fecha o menu (Continuar, Controles, Sair).
             var pauseGo = Doc("PauseMenu", terminalPanel, 40);
             var pause = pauseMenu = pauseGo.AddComponent<PauseMenu>();
-            pause.ShouldLockCursorOnResume = () => docking.Current != DockingAutopilot.Phase.Docked && !map.IsOpen;
+            pause.ShouldLockCursorOnResume = () => docking.Current != DockingAutopilot.Phase.Docked && !map.IsOpen && !panels.MouseMode;
+            panels.ShouldLockCursorOnClose = () => docking.Current != DockingAutopilot.Phase.Docked && !map.IsOpen && !pause.IsOpen;
             pause.BeforeQuit = Save;
             pauseGo.SetActive(true);
 
@@ -520,7 +527,7 @@ namespace PulseFactor
             {
                 if (pause.IsOpen) { pause.Close(); return; }
                 if (map.IsOpen) { map.Close(); return; }
-                if (panels.MouseMode) { panels.SetMouseMode(false); return; }
+                if (panels.MouseMode) { panels.Close(); return; }
                 pause.Open();
             };
             Player.Wallet.Changed += terminal.Refresh;
