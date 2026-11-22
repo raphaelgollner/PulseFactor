@@ -198,6 +198,35 @@ namespace PulseFactor.Tests
             yield return Shot("19_guided_travel", hud);
         }
 
+        // Asteroides: campo do Cinturao (rocha do kit com LOD) e rochas soltas em Aster.
+        [UnityTest]
+        public IEnumerator Capture_asteroids()
+        {
+            yield return LoadSlice();
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
+            var belt = boot.galaxy.sectors.Find(s => s.id == "cinturao");
+            player.Sectors.Jump(belt, belt.gates[0].id);
+            yield return null;
+            var field = player.Sectors.Fields[0];
+            var pos = field.Center + new Unity.Mathematics.double3(0, 400, -3500);
+            player.Ship.GetComponent<WorldAnchor>().SetWorld(pos);
+            FloatingOrigin.Instance.Rebase(pos);
+            yield return null;
+            var ship = player.Ship.transform;
+            ship.rotation = Quaternion.LookRotation(field.Center.ToLocal(FloatingOrigin.Instance.Origin) - ship.position);
+            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+            yield return new WaitForSeconds(0.5f);
+            yield return Shot("20_asteroid_field", hud);
+            // Espaco aberto do Cinturao: as rochas soltas.
+            var open = field.Center + new Unity.Mathematics.double3(2e5, 0, 2e5);
+            player.Ship.GetComponent<WorldAnchor>().SetWorld(open);
+            FloatingOrigin.Instance.Rebase(open);
+            yield return new WaitForSeconds(0.5f);
+            yield return Shot("21_loose_asteroids", hud);
+        }
+
         static IEnumerator LoadSlice()
         {
             if (!File.Exists(SlicePath)) Assert.Ignore("Cena Slice ainda nao gerada");
@@ -222,17 +251,30 @@ namespace PulseFactor.Tests
         // Camera numa textura, interface (o painel do documento) em outra, e as duas somadas num PNG.
         static IEnumerator Shot(string name, UIDocument ui)
         {
+            // Os paineis de terceira pessoa ficam num documento proprio (ShipPanels): entram na foto junto.
+            var extra = GameObject.Find("ShipPanels");
+            var docs = new System.Collections.Generic.List<UIDocument> { ui };
+            if (extra && ui && extra.GetComponent<UIDocument>().panelSettings != ui.panelSettings) docs.Add(extra.GetComponent<UIDocument>());
+            yield return ShotMany(name, docs);
+        }
+
+        // Camera numa textura, cada interface (painel do documento) em outra, e tudo somado num PNG.
+        static IEnumerator ShotMany(string name, System.Collections.Generic.List<UIDocument> uis)
+        {
             yield return null;
             yield return null;
             var cam = Camera.main;
             var scene = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32);
-            var overlay = new RenderTexture(Width, Height, 0, RenderTextureFormat.ARGB32);
-            var panel = ui ? ui.panelSettings : null;
-            if (panel)
+            var overlays = new System.Collections.Generic.List<(PanelSettings panel, RenderTexture rt)>();
+            foreach (var ui in uis)
             {
+                var panel = ui ? ui.panelSettings : null;
+                if (!panel || overlays.Exists(o => o.panel == panel)) continue;
+                var rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32);
                 panel.clearColor = true;
                 panel.colorClearValue = Color.clear;
-                panel.targetTexture = overlay;
+                panel.targetTexture = rt;
+                overlays.Add((panel, rt));
             }
             for (int i = 0; i < 4; i++) yield return null;
 
@@ -240,27 +282,29 @@ namespace PulseFactor.Tests
             cam.Render();
             cam.targetTexture = null;
             var frame = Read(scene);
-            if (panel)
+            var a = frame.GetPixels();
+            // Ordem dos paineis: o de menor sortingOrder embaixo.
+            overlays.Sort((x, y) => x.panel.sortingOrder.CompareTo(y.panel.sortingOrder));
+            foreach (var (panel, rt) in overlays)
             {
-                var top = Read(overlay);
-                var a = frame.GetPixels();
+                var top = Read(rt);
                 var b = top.GetPixels();
                 for (int i = 0; i < a.Length; i++)
                 {
                     float k = b[i].a;
                     a[i] = new Color(a[i].r * (1f - k) + b[i].r * k, a[i].g * (1f - k) + b[i].g * k, a[i].b * (1f - k) + b[i].b * k, 1f);
                 }
-                frame.SetPixels(a);
-                frame.Apply();
                 panel.targetTexture = null;
                 panel.clearColor = false;
                 Object.Destroy(top);
+                rt.Release();
             }
+            frame.SetPixels(a);
+            frame.Apply();
             Directory.CreateDirectory(Folder);
             File.WriteAllBytes(Path.Combine(Folder, name + ".png"), frame.EncodeToPNG());
             Object.Destroy(frame);
             scene.Release();
-            overlay.Release();
             yield return null;
         }
 

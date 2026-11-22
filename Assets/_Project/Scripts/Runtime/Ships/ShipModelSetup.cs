@@ -84,6 +84,8 @@ namespace PulseFactor
             }
             if (ship.Thrusters.Count == 0) AddThrustersFromReactors(ship, body);
             BuildScreens(ship, body, all);
+            FixSides(ship, "Left", "Right");
+            FixSides(ship, "TopLeft", "TopRight");
             if (!ship.EyePoint) AddEyePoint(ship, body, all);
             ClearCockpitView(ship, body);
             if (bp.paint != null) Tint(body, bp.paint.body.primary);
@@ -134,6 +136,19 @@ namespace PulseFactor
                     if (t.TryGetComponent<MeshRenderer>(out var r)) ship.ScreenMounts.Add(Mount(ship, body, r, four));
                 }
             }
+        }
+
+        // Esquerda e direita do piloto (nariz em +Z): se a tela "Left" estiver a direita da "Right", troca os nomes.
+        static void FixSides(AssembledShip ship, string left, string right)
+        {
+            var l = ship.ScreenMounts.Find(m => m && m.name == "ScreenMount_" + left);
+            var r = ship.ScreenMounts.Find(m => m && m.name == "ScreenMount_" + right);
+            if (!l || !r) return;
+            float xl = ship.transform.InverseTransformPoint(l.position).x;
+            float xr = ship.transform.InverseTransformPoint(r.position).x;
+            if (xl <= xr) return;
+            l.name = "ScreenMount_" + right;
+            r.name = "ScreenMount_" + left;
         }
 
         // Quad do nosso painel exatamente sobre a tela modelada; a tela original deixa de ser desenhada.

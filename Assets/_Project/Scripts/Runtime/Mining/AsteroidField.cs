@@ -36,7 +36,16 @@ namespace PulseFactor
 
         Asteroid Spawn(int i, WorldPosition pos, float size, ResourceDef resource, int amount, System.Random rng, Material material)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            GameObject go;
+            if (AsteroidLooks.Ready)
+            {
+                // Rocha do kit com LOD; o colisor continua uma esfera (o laser de mineracao mira nele).
+                go = new GameObject();
+                go.AddComponent<SphereCollider>().radius = 0.5f;
+                AsteroidLooks.Dress(go, size > 60f);
+                material = null;
+            }
+            else go = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             go.name = $"Asteroid_{i}_{resource?.id}";
             go.transform.SetParent(transform, false);
             go.transform.localScale = new Vector3(

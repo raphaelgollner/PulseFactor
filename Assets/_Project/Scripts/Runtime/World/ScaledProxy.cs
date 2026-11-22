@@ -19,6 +19,17 @@ namespace PulseFactor
         CelestialBody body;
         float meshUnit = 1f; // diametro da malha = 1 / meshUnit (esfera primitiva: 1)
 
+        // LOD por tamanho na tela (raio em pixels): modelo completo perto, esfera leve longe,
+        // nada abaixo de ~1 pixel (o icone do HUD ja marca o corpo).
+        public const float LowDetailPixels = 40f, HiddenPixels = 0.8f, ShellPixels = 3f;
+        public enum Detail { Full, Low, Hidden }
+        public Detail CurrentDetail { get; private set; } = Detail.Full;
+        public float PixelRadius { get; private set; }
+        MeshFilter filter;
+        MeshRenderer visualRenderer;
+        Mesh fullMesh, lowMesh;
+        readonly System.Collections.Generic.List<Renderer> shells = new();
+
         void Awake()
         {
             body = GetComponent<CelestialBody>();
@@ -28,6 +39,13 @@ namespace PulseFactor
             sphere.transform.SetParent(transform, false);
             if (Material) sphere.GetComponent<Renderer>().sharedMaterial = Material;
             Visual = sphere.transform;
+            filter = sphere.GetComponent<MeshFilter>();
+            visualRenderer = sphere.GetComponent<MeshRenderer>();
+            // Corpos ficam a 40 km da camera, fora da distancia de sombra: sem custo de sombra.
+            visualRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            visualRenderer.receiveShadows = false;
+            fullMesh = filter.sharedMesh;
+            lowMesh = LowSphere(1f);
         }
 
         public void SetMaterial(Material m)
@@ -39,8 +57,9 @@ namespace PulseFactor
         // Modelo proprio do corpo (normalizado pelo tamanho da malha) e anel opcional.
         public void SetModel(Mesh mesh, Material material, Texture2D ring)
         {
-            Visual.GetComponent<MeshFilter>().sharedMesh = mesh;
+            filter.sharedMesh = fullMesh = mesh;
             meshUnit = 1f / Mathf.Max(mesh.bounds.size.y, 1e-3f);
+            lowMesh = LowSphere(1f / meshUnit);
             SetMaterial(material);
             if (!ring) return;
             float r = mesh.bounds.extents.y;
@@ -50,7 +69,10 @@ namespace PulseFactor
             go.AddComponent<MeshFilter>().sharedMesh = RingMesh(r * 1.3f, r * 2.2f, 128);
             var m = PadBuilder.Transparent(Color.white);
             m.SetTexture("_BaseMap", ring);
-            go.AddComponent<MeshRenderer>().sharedMaterial = m;
+            var ringRenderer = go.AddComponent<MeshRenderer>();
+            ringRenderer.sharedMaterial = m;
+            ringRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            shells.Add(ringRenderer);
         }
 
         // Halo de atmosfera em volta do corpo (casca aditiva; ver Atmosphere.shader).
@@ -86,7 +108,42 @@ namespace PulseFactor
             var r = go.GetComponent<Renderer>();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
+            shells.Add(r);
             return r;
+        }
+
+        // Esfera UV leve (24 x 16) com o mesmo diametro do modelo; a textura do modelo continua valendo
+        // de longe (o corpo ocupa poucos pixels).
+        static Mesh LowSphere(float diameter)
+        {
+            const int lon = 24, lat = 16;
+            float r = diameter * 0.5f;
+            var v = new Vector3[(lon + 1) * (lat + 1)];
+            var n = new Vector3[v.Length];
+            var uv = new Vector2[v.Length];
+            for (int y = 0; y <= lat; y++)
+                for (int x = 0; x <= lon; x++)
+                {
+                    float a = x * Mathf.PI * 2f / lon, b = Mathf.PI * y / lat;
+                    var d = new Vector3(Mathf.Sin(b) * Mathf.Cos(a), Mathf.Cos(b), Mathf.Sin(b) * Mathf.Sin(a));
+                    int i = y * (lon + 1) + x;
+                    v[i] = d * r;
+                    n[i] = d;
+                    uv[i] = new Vector2(1f - (float)x / lon, 1f - (float)y / lat);
+                }
+            var t = new int[lon * lat * 6];
+            int k = 0;
+            for (int y = 0; y < lat; y++)
+                for (int x = 0; x < lon; x++)
+                {
+                    int a = y * (lon + 1) + x, b = a + lon + 1;
+                    t[k++] = a; t[k++] = a + 1; t[k++] = b;
+                    t[k++] = a + 1; t[k++] = b + 1; t[k++] = b;
+                }
+            var mesh = new Mesh { name = "BodyLow", vertices = v, normals = n, uv = uv, triangles = t };
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+            return mesh;
         }
 
         // Coroa plana: U vai de dentro para fora (a textura do anel e uma faixa radial).
@@ -136,6 +193,24 @@ namespace PulseFactor
                 DrawnRadius = (float)body.Radius;
             }
             Visual.localScale = Vector3.one * (DrawnRadius * 2f * meshUnit);
+            ApplyDetail(cam, dist);
+        }
+
+        void ApplyDetail(Camera cam, double dist)
+        {
+            double angular = dist > body.Radius ? math.asin(body.Radius / dist) : math.PI / 2;
+            float halfFov = cam.fieldOfView * 0.5f * Mathf.Deg2Rad;
+            PixelRadius = (float)(angular / halfFov) * cam.pixelHeight * 0.5f;
+            if (body.EmitsLight) return; // a estrela e o brilho dela ficam sempre
+            var want = PixelRadius < HiddenPixels ? Detail.Hidden : PixelRadius < LowDetailPixels ? Detail.Low : Detail.Full;
+            if (want != CurrentDetail || visualRenderer.enabled == (want == Detail.Hidden))
+            {
+                CurrentDetail = want;
+                visualRenderer.enabled = want != Detail.Hidden;
+                if (want != Detail.Hidden) filter.sharedMesh = want == Detail.Low ? lowMesh : fullMesh;
+            }
+            bool shellsOn = PixelRadius >= ShellPixels;
+            foreach (var r in shells) if (r && r.enabled != shellsOn) r.enabled = shellsOn;
         }
     }
 }

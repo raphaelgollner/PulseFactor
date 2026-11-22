@@ -28,6 +28,10 @@ namespace PulseFactor
         public Material planetMaterial, sunMaterial, hullMaterial, lightMaterial, asteroidMaterial;
         public Material gateMaterial, portalMaterial, beamMaterial, starMaterial, dustMaterial;
 
+        [Header("Asteroides (malha do kit em niveis de detalhe)")]
+        public Mesh[] asteroidLods;
+        public Material asteroidRockMaterial;
+
         [Header("Interface")]
         public PanelSettings screenPanel, terminalPanel, cockpitPanelBase;
 
@@ -45,6 +49,9 @@ namespace PulseFactor
             var save = SkipSave ? null : SaveSystem.Load(SaveSystem.DefaultPath);
             loaded = save;
             WeaponCatalog.Register(weapons);
+            AsteroidLooks.Lods = asteroidLods;
+            AsteroidLooks.Material = asteroidRockMaterial;
+            if (asteroidRockMaterial) asteroidRockMaterial.enableInstancing = true;
             EngineTrails.FlameSmall = thrusterFlameSmall;
             EngineTrails.FlameBig = thrusterFlameBig;
             origin = new GameObject("FloatingOrigin").AddComponent<FloatingOrigin>();
@@ -82,6 +89,9 @@ namespace PulseFactor
             };
             Player.Sectors = sectors;
             var sky = SkyDirector.Create(cam);
+            var scatter = new GameObject("AsteroidScatter").AddComponent<AsteroidScatter>();
+            scatter.Camera = cam;
+            scatter.Sectors = sectors;
             sectors.Loaded += s => sky.Apply(s.id, s.sunDirection);
 
             var route = new GameObject("Route").AddComponent<RouteService>();
@@ -432,6 +442,14 @@ namespace PulseFactor
             panels.BaseSettings = cockpitPanelBase;
             panels.Galaxy = galaxy;
             panels.Hud = hud;
+            // Paineis de terceira pessoa num documento acima do terminal: nenhum menu fechado rouba o clique.
+            var shipPanelsGo = Doc("ShipPanels", terminalPanel, 15);
+            shipPanelsGo.SetActive(true);
+            var shipPanelsRoot = shipPanelsGo.GetComponent<UIDocument>().rootVisualElement;
+            shipPanelsRoot.pickingMode = PickingMode.Ignore;
+            var sheet = Resources.Load<StyleSheet>("PulseUI");
+            if (sheet) shipPanelsRoot.styleSheets.Add(sheet);
+            panels.ScreenHost = shipPanelsRoot;
             panels.Build(Player.Visual);
             rig.Panels = panels;
 

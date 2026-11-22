@@ -37,7 +37,7 @@ namespace PulseFactor
             rb.isKinematic = true;
             var anchor = go.AddComponent<WorldAnchor>();
             var station = go.AddComponent<Station>();
-            foreach (var audio in go.GetComponentsInChildren<AudioSource>(true)) audio.mute = true;
+            Optimize(go);
 
             var docks = new List<Dock>();
             int big = 0;
@@ -53,6 +53,30 @@ namespace PulseFactor
             station.Initialize(def, config, docks.ToArray(), reputation, economy);
             anchor.SetWorld(position);
             return station;
+        }
+
+        // Medido em 2026-11-22: o Anel Ptolemy custava ~380 ms por quadro. As pecas que giram (Turn_Move do kit)
+        // levavam milhares de colisores, e mexer colisores dentro do corpo da estacao refaz a fisica dela inteira
+        // a cada quadro. Pecas que giram ficam sem colisor; audio do kit sai; luzes do kit sem sombra; e a
+        // estacao some (LOD) quando vira um ponto na tela.
+        public static void Optimize(GameObject go)
+        {
+            foreach (var script in go.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (!script || script.GetType().Name != "Turn_Move") continue;
+                foreach (var c in script.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.Destroy(c);
+            }
+            foreach (var audio in go.GetComponentsInChildren<AudioSource>(true)) UnityEngine.Object.Destroy(audio);
+            foreach (var light in go.GetComponentsInChildren<Light>(true))
+            {
+                light.shadows = LightShadows.None;
+                light.renderMode = LightRenderMode.Auto;
+            }
+            var renderers = go.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length == 0) return;
+            var lod = go.AddComponent<LODGroup>();
+            lod.SetLODs(new[] { new LOD(0.002f, renderers) });
+            lod.RecalculateBounds();
         }
 
         static Bounds PadBounds(Transform pad)

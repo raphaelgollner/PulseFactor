@@ -661,6 +661,22 @@ namespace PulseFactor.EditorTools
             boot.mediumTrader = AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_hulker.asset");
             boot.corporations = new[] { "nova", "magna", "atlas", "federation" }
                 .Select(id => AssetDatabase.LoadAssetAtPath<CorporationDef>($"{WorldData}/Corp_{id}.asset")).Where(c => c).ToList();
+            // Asteroides: a rocha do kit em tres niveis (perto, meio, longe) e um material proprio com instancing.
+            const string KitMeshes = "Assets/_Creepy_Cat/_3D Scifi Kit Vol 3/Meshes";
+            boot.asteroidLods = new[] { "Medium", "Low", "Small" }
+                .Select(l => AssetDatabase.LoadAllAssetsAtPath($"{KitMeshes}/Asteroid_01_{l}.FBX").OfType<Mesh>().FirstOrDefault())
+                .Where(x => x).ToArray();
+            var kitRock = AssetDatabase.LoadAssetAtPath<Material>($"{KitMeshes}/Materials/Asteroid_01_Dif.mat");
+            if (kitRock)
+            {
+                var rock = Asset<Material>($"{MatDir}/M_AsteroidRock.mat", () => new Material(kitRock));
+                rock.CopyPropertiesFromMaterial(kitRock);
+                rock.shader = kitRock.shader;
+                rock.enableInstancing = true;
+                EditorUtility.SetDirty(rock);
+                boot.asteroidRockMaterial = rock;
+            }
+            if (boot.asteroidLods.Length == 0 || !boot.asteroidRockMaterial) Debug.LogWarning("[PulseFactor] Asteroides do kit nao encontrados: campos com esferas simples.");
             boot.planetMaterial = m.planet; boot.sunMaterial = m.sun; boot.hullMaterial = m.hull; boot.lightMaterial = m.light;
             boot.asteroidMaterial = m.asteroid; boot.gateMaterial = m.gate; boot.portalMaterial = m.portal;
             boot.beamMaterial = m.beam; boot.starMaterial = m.star; boot.dustMaterial = m.dust;

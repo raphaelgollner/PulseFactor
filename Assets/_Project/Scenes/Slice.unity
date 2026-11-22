@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &1009274024
+--- !u!1 &1438185647
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,9 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1009274027}
-  - component: {fileID: 1009274026}
-  - component: {fileID: 1009274025}
+  - component: {fileID: 1438185650}
+  - component: {fileID: 1438185649}
+  - component: {fileID: 1438185648}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -137,21 +137,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &1009274025
+--- !u!81 &1438185648
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1009274024}
+  m_GameObject: {fileID: 1438185647}
   m_Enabled: 1
---- !u!20 &1009274026
+--- !u!20 &1438185649
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1009274024}
+  m_GameObject: {fileID: 1438185647}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
@@ -196,13 +196,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &1009274027
+--- !u!4 &1438185650
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1009274024}
+  m_GameObject: {fileID: 1438185647}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -211,7 +211,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1315238463
+--- !u!1 &1891060503
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -219,8 +219,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1315238465}
-  - component: {fileID: 1315238464}
+  - component: {fileID: 1891060505}
+  - component: {fileID: 1891060504}
   m_Layer: 0
   m_Name: GameBootstrap
   m_TagString: Untagged
@@ -228,13 +228,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1315238464
+--- !u!114 &1891060504
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1315238463}
+  m_GameObject: {fileID: 1891060503}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c8a81b93f8f3fe642b97f00889eb80f8, type: 3}
@@ -305,16 +305,21 @@ MonoBehaviour:
   beamMaterial: {fileID: 2100000, guid: bcbefb04d6875a04fb02474377969e3f, type: 2}
   starMaterial: {fileID: 2100000, guid: 6ea24ce1eedeaf14d83a662f19bd4106, type: 2}
   dustMaterial: {fileID: 2100000, guid: f7a8cf73af98d62488d325b13c799653, type: 2}
+  asteroidLods:
+  - {fileID: 4300000, guid: 4dbf08d3fa8aeb049b2deb097f18bc65, type: 3}
+  - {fileID: 4300000, guid: c134378ff4e1c8a47ad9ac52738b1588, type: 3}
+  - {fileID: 4300000, guid: 8c11560152a111749a0fd51161f11aa0, type: 3}
+  asteroidRockMaterial: {fileID: 2100000, guid: 4379051740a96a844ab389b8b228012a, type: 2}
   screenPanel: {fileID: 11400000, guid: 9b8c2e60fcafb304691efc9e13c4ea3e, type: 2}
   terminalPanel: {fileID: 11400000, guid: 24bad13a287e1ef40a1dede822dd0894, type: 2}
   cockpitPanelBase: {fileID: 11400000, guid: 6fd0a9e365eb5ff4a8d30215fc55cdad, type: 2}
---- !u!4 &1315238465
+--- !u!4 &1891060505
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1315238463}
+  m_GameObject: {fileID: 1891060503}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -327,5 +332,5 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1009274027}
-  - {fileID: 1315238465}
+  - {fileID: 1438185650}
+  - {fileID: 1891060505}

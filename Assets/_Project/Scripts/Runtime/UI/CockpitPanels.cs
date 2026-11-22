@@ -30,7 +30,8 @@ namespace PulseFactor
         public PlayerContext Player;
         public PanelSettings BaseSettings;
         public GalaxyDef Galaxy;
-        public ScreenHud Hud;                    // terceira pessoa: os paineis vao para a camada do HUD
+        public ScreenHud Hud;                    // terceira pessoa (se nao houver ScreenHost): camada do HUD
+        public VisualElement ScreenHost;         // terceira pessoa: documento proprio, acima do terminal
         public Func<bool> ShouldLockCursorOnClose;
 
         public Side Open { get; private set; }
@@ -127,7 +128,7 @@ namespace PulseFactor
             var p = new Panel { kind = kind, texture = rt, mount = mount, physical = true };
             // Painel em textura: nao recebe cliques da tela (senao "rouba" os do terminal). So aberto e mirando
             // a propria tela fisica (cockpit) ele aceita clique.
-            settings.SetScreenToPanelSpaceFunction(_ => ScreenToPanel(p));
+            settings.SetScreenToPanelSpaceFunction(_ => new Vector2(float.NaN, float.NaN));
 
             var go = new GameObject("Panel_" + mount.name);
             go.transform.SetParent(transform, false);
@@ -157,7 +158,8 @@ namespace PulseFactor
         // Versoes de tela (terceira pessoa): radar embaixo e os laterais entrando pela borda.
         void BuildScreenPanels()
         {
-            if (screenPanels.Count > 0 || !Hud || Hud.HudLayer == null) return;
+            var host = ScreenHost ?? (Hud ? Hud.HudLayer : null);
+            if (screenPanels.Count > 0 || host == null) return;
             foreach (var kind in new[] { "Center", "Left", "Right" })
             {
                 var p = new Panel { kind = kind };
@@ -166,7 +168,7 @@ namespace PulseFactor
                 p.root.AddToClassList("cp-screen");
                 p.root.AddToClassList("cp-screen-" + kind.ToLowerInvariant());
                 if (kind != "Center") p.root.pickingMode = PickingMode.Position;
-                Hud.HudLayer.Add(p.root);
+                host.Add(p.root);
                 Layout(p);
                 screenPanels.Add(p);
             }
@@ -202,7 +204,8 @@ namespace PulseFactor
                     {
                         int index = i;
                         var side = p.kind == "Left" ? Side.Left : Side.Right;
-                        var b = new Button(() => SetTab(side, index));
+                        Action act = () => SetTab(side, index);
+                        var b = new Button(act) { userData = act };
                         b.AddToClassList("cp-tab");
                         p.tabs.Add(b);
                         p.tabButtons.Add(b);
@@ -342,7 +345,7 @@ namespace PulseFactor
             var invalid = new Vector2(float.NaN, float.NaN);
             var cam = Camera.main;
             string open = Open == Side.Left ? "Left" : Open == Side.Right ? "Right" : null;
-            if (open == null || p.kind != open || !Cockpit || !cam || Mouse.current == null || !p.mount) return invalid;
+            if (open == null || p.kind != open || !cam || Mouse.current == null || !p.mount) return invalid;
             var ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
             var plane = new Plane(p.mount.forward, p.mount.position);
             if (!plane.Raycast(ray, out float t)) return invalid;
@@ -355,11 +358,49 @@ namespace PulseFactor
 
         float refreshTimer;
 
+        // Clique na tela fisica aberta (cockpit): raio do mouse ate a tela, elemento sob o ponto e a acao do botao.
+        // Feito a mao porque o painel em textura nao pode disputar os cliques com os menus da tela.
+        void ClickPhysical()
+        {
+            string open = Open == Side.Left ? "Left" : "Right";
+            foreach (var p in panels)
+            {
+                if (p.kind != open || p.doc == null) continue;
+                var pos = ScreenToPanel(p);
+                if (float.IsNaN(pos.x)) return;
+                var panel = p.doc.rootVisualElement.panel;
+                for (var e = panel?.Pick(pos); e != null; e = e.parent)
+                    if (e.userData is Action act) { act(); Sfx.Ui("ui_click", 0.7f); return; }
+                return;
+            }
+        }
+
+        float wheelCooldown;
+
+        // Painel aberto: cursor solto (nada pode travar de volta), scroll troca a aba, clique nas telas do cockpit.
+        void HandleOpenPanelInput()
+        {
+            if (Open == Side.None) return;
+            if (UnityEngine.Cursor.lockState != CursorLockMode.None) UnityEngine.Cursor.lockState = CursorLockMode.None;
+            UnityEngine.Cursor.visible = true;
+            var mouse = Mouse.current;
+            if (mouse == null) return;
+            wheelCooldown -= Time.unscaledDeltaTime;
+            float wheel = mouse.scroll.ReadValue().y;
+            if (Mathf.Abs(wheel) > 0.01f && wheelCooldown <= 0f)
+            {
+                if (wheel < 0) NextTab(); else PrevTab();
+                wheelCooldown = 0.12f;
+            }
+            if (Cockpit && mouse.leftButton.wasPressedThisFrame) ClickPhysical();
+        }
+
         void LateUpdate()
         {
             if (Player == null || !Player.Ship) return;
             BuildScreenPanels();
             TrackHold();
+            HandleOpenPanelInput();
 
             var docking = Player.Docking;
             bool docked = docking && docking.Current == DockingAutopilot.Phase.Docked;
@@ -551,7 +592,7 @@ namespace PulseFactor
             }
             foreach (var (label, act, active) in r.buttons)
             {
-                var b = new Button(act) { text = label };
+                var b = new Button(act) { text = label, userData = act };
                 b.AddToClassList("cp-button");
                 b.EnableInClassList("cp-button-active", active);
                 line.Add(b);
