@@ -1,0 +1,42 @@
+{
+  "id": "forja_test_m_cockpit",
+  "type": "Cockpit",
+  "size": "M",
+  "originClass": "Cargo",
+  "multiclass": false,
+  "manufacturer": "cybertech",
+  "hardpoints": 0,
+  "toolVersion": "0.1.0",
+  "params": [
+    {
+      "uid": "cockpit",
+      "partId": "cockpit_cargo",
+      "values": [
+        {
+          "key": "length",
+          "value": 3
+        },
+        {
+          "key": "width",
+          "value": 2.6
+        },
+        {
+          "key": "height",
+          "value": 1.3
+        },
+        {
+          "key": "cabHeight",
+          "value": 1.8
+        },
+        {
+          "key": "cabDepth",
+          "value": 2.2
+        },
+        {
+          "key": "windows",
+          "value": 4
+        }
+      ]
+    }
+  ]
+}

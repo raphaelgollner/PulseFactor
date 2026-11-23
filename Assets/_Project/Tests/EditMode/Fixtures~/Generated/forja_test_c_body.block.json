@@ -1,0 +1,38 @@
+{
+  "id": "forja_test_c_body",
+  "type": "Body",
+  "size": "C",
+  "originClass": "Assault",
+  "multiclass": false,
+  "manufacturer": "cybertech",
+  "hardpoints": 0,
+  "toolVersion": "0.1.0",
+  "params": [
+    {
+      "uid": "spine",
+      "partId": "hull_spine",
+      "values": [
+        {
+          "key": "length",
+          "value": 6
+        },
+        {
+          "key": "spine",
+          "value": 0.8
+        },
+        {
+          "key": "ringRadius",
+          "value": 1.75
+        },
+        {
+          "key": "rings",
+          "value": 4
+        },
+        {
+          "key": "ringSides",
+          "value": 10
+        }
+      ]
+    }
+  ]
+}

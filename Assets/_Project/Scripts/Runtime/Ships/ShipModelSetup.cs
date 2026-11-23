@@ -23,7 +23,7 @@ namespace PulseFactor
             ["Painel_Inferior_Direito"] = "Right",
             ["Painel_Superior_Esquerdo"] = "TopLeft",
             ["Painel_Superior_Direito"] = "TopRight",
-            // Cabines novas (2026-11-22): tres telas, central 16:9 e laterais 2:1.
+            // Cabines novas (2026-11-22): tres telas, central 19:8 e laterais 2:1.
             ["Painel_Central"] = "Center",
             ["Painel_Esquerdo"] = "Left",
             ["Painel_Direito"] = "Right",

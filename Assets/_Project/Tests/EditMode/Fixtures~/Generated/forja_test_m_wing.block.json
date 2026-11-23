@@ -1,0 +1,38 @@
+{
+  "id": "forja_test_m_wing",
+  "type": "Wing",
+  "size": "M",
+  "originClass": "Cargo",
+  "multiclass": false,
+  "manufacturer": "cybertech",
+  "hardpoints": 0,
+  "toolVersion": "0.1.0",
+  "params": [
+    {
+      "uid": "wing",
+      "partId": "wing_delta",
+      "values": [
+        {
+          "key": "span",
+          "value": 3.5
+        },
+        {
+          "key": "rootChord",
+          "value": 3
+        },
+        {
+          "key": "tipChord",
+          "value": 0.6
+        },
+        {
+          "key": "sweep",
+          "value": 1.8
+        },
+        {
+          "key": "thickness",
+          "value": 0.28
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@
     "rootNamespace": "PulseFactor.Tests",
     "references": [
         "PulseFactor.Runtime",
+        "PulseFactor.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Unity.InputSystem",

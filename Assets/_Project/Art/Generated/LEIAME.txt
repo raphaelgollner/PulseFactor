@@ -1,0 +1,4 @@
+Solte aqui os pares <id>.glb + <id>.block.json exportados pelo SpaceshipMaker.
+O importador (Scripts/Editor/Generated) cria o prefab em Prefabs/Blocks/Generated,
+os materiais em Materials/Generated/<id> e o BlockDef em Data/Ships/Blocks/Generated.
+Menu: PulseFactor > Reimportar blocos gerados.

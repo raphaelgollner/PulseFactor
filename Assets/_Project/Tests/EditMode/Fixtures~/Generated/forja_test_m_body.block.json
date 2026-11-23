@@ -1,0 +1,84 @@
+{
+  "id": "forja_test_m_body",
+  "type": "Body",
+  "size": "M",
+  "originClass": "Cargo",
+  "multiclass": false,
+  "manufacturer": "cybertech",
+  "hardpoints": 1,
+  "toolVersion": "0.1.0",
+  "params": [
+    {
+      "uid": "body",
+      "partId": "hull_box",
+      "values": [
+        {
+          "key": "length",
+          "value": 6
+        },
+        {
+          "key": "width",
+          "value": 3
+        },
+        {
+          "key": "height",
+          "value": 2.25
+        },
+        {
+          "key": "panels",
+          "value": 3
+        },
+        {
+          "key": "bands",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "uid": "cont_l",
+      "partId": "container_1x2",
+      "values": [
+        {
+          "key": "height",
+          "value": 1
+        },
+        {
+          "key": "ribs",
+          "value": 3
+        },
+        {
+          "key": "stripe",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "uid": "cont_r",
+      "partId": "container_1x2",
+      "values": [
+        {
+          "key": "height",
+          "value": 1
+        },
+        {
+          "key": "ribs",
+          "value": 3
+        },
+        {
+          "key": "stripe",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "uid": "gun",
+      "partId": "weapon_mount",
+      "values": [
+        {
+          "key": "elevation",
+          "value": 0
+        }
+      ]
+    }
+  ]
+}
