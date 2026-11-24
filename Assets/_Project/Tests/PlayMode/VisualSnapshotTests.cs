@@ -315,6 +315,47 @@ namespace PulseFactor.Tests
             }
         }
 
+        // Identidade cassette futurism: menu principal, pausa, manual de voo, terminal com logo, mapa e HUD.
+        [UnityTest]
+        public IEnumerator Capture_identity()
+        {
+            string theme = PlayerPrefs.GetString("pulse.ui_theme", ""), phosphor = PlayerPrefs.GetString("pulse.ui_phosphor", "");
+            UiTheme.Set("crt");
+            UiTheme.SetPhosphor("amber");
+            if (File.Exists(MenuPath))
+            {
+                typeof(MainMenu).GetField("noticeShown", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.SetValue(null, true);
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(MenuPath, new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                yield return null;
+                yield return Shot("50_id_main_menu", Object.FindAnyObjectByType<MainMenu>().GetComponent<UIDocument>());
+            }
+            yield return LoadSlice();
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
+            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+            yield return new WaitForSeconds(0.4f);
+            yield return Shot("51_id_hud_station", hud);
+            var pause = Object.FindAnyObjectByType<PauseMenu>();
+            pause.Open();
+            yield return Shot("52_id_pause", pause.GetComponent<UIDocument>());
+            pause.Close();
+            pause.OpenAt(PauseMenu.Page.HowTo);
+            yield return Shot("53_id_manual", pause.GetComponent<UIDocument>());
+            pause.Close();
+            var map = Object.FindAnyObjectByType<SystemMapView>();
+            map.ShowSector(boot.galaxy.sectors.Find(s => s.id == "aster"), "gollner");
+            yield return new WaitForSeconds(0.8f);
+            yield return Shot("54_id_map_station", map.GetComponent<UIDocument>());
+            map.Close();
+            Assert.IsTrue(player.Docking.RestoreDocked(player.Sectors.Stations[0], -1), "doca livre");
+            yield return new WaitForSeconds(3f);
+            yield return Shot("55_id_terminal", Object.FindAnyObjectByType<StationTerminal>().GetComponent<UIDocument>());
+            PlayerPrefs.SetString("pulse.ui_theme", theme);
+            PlayerPrefs.SetString("pulse.ui_phosphor", phosphor);
+        }
+
         static IEnumerator LoadSlice()
         {
             if (!File.Exists(SlicePath)) Assert.Ignore("Cena Slice ainda nao gerada");

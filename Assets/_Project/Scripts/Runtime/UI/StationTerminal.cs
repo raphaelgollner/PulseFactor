@@ -17,6 +17,7 @@ namespace PulseFactor
 
         VisualElement root, window, content, fixedContent, welcome;
         Label title, corp, credits, testMode, cargoLabel, welcomeLabel;
+        Image corpLogo;
         VisualElement cargoFill;
         Button tabMarket, tabContracts, tabServices, tabShipyard, tabStorage, language;
         ShipyardView shipyard;
@@ -42,8 +43,15 @@ namespace PulseFactor
             root.Add(window);
 
             var header = Row(window, "terminal-header");
+            var leftRow = new VisualElement();
+            leftRow.style.flexDirection = FlexDirection.Row;
+            leftRow.style.alignItems = Align.Center;
+            header.Add(leftRow);
+            corpLogo = CorpLogo.Create(64, "terminal-logo");
+            corpLogo.style.marginRight = 14;
+            leftRow.Add(corpLogo);
             var left = new VisualElement();
-            header.Add(left);
+            leftRow.Add(left);
             title = Lbl(left, "label-big");
             corp = Lbl(left, "label-small");
             var right = new VisualElement();
@@ -53,6 +61,7 @@ namespace PulseFactor
             testMode.style.position = Position.Relative;
             language = Btn(right, "", () => Loc.SetLanguage(Loc.CurrentLanguage.StartsWith("pt") ? "en" : "pt-BR"), "btn");
 
+            UiTheme.Stripes(window);
             var tabs = Row(window, "terminal-tabs");
             tabMarket = Btn(tabs, "", () => SelectTab(Tab.Market), "tab");
             tabContracts = Btn(tabs, "", () => SelectTab(Tab.Contracts), "tab");
@@ -139,6 +148,7 @@ namespace PulseFactor
             var ship = Player.Ship;
             title.text = Loc.T("target." + Station.DisplayId);
             var corpId = Station.Def.CorpId;
+            CorpLogo.Show(corpLogo, corpId, false);
             var rep = Player.Contracts ? Player.Contracts.Reputation : null;
             corp.text = Loc.T("terminal.corp_rep", Loc.T("corp." + corpId), rep?.Get(corpId) ?? 0,
                 Mathf.RoundToInt((rep?.DiscountFor(corpId) ?? 0f) * 100));

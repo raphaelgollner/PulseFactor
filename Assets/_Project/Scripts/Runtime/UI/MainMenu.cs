@@ -49,12 +49,13 @@ namespace PulseFactor
             screen.AddToClassList("menu-screen");
             root.Add(screen);
             // Logo "PULSE FACTOR" (mesmo desenho de letras do icone "PF"); sem subtitulo.
-            var logoTex = Resources.Load<Texture2D>("PulseFactor_Logo");
+            var logoTex = LogoTexture();
             if (logoTex)
             {
                 var logo = new Image { image = logoTex, scaleMode = ScaleMode.ScaleToFit };
                 logo.AddToClassList("menu-logo-image");
                 screen.Add(logo);
+                UiTheme.Changed += () => { if (this) logo.image = LogoTexture(); };
             }
             else
             {
@@ -112,10 +113,15 @@ namespace PulseFactor
             box.SetEnabled(noticeShown);
 
             Loc.LanguageChanged += Refresh;
+            UiTheme.Changed += Refresh;
             Show(main);
         }
 
-        void OnDisable() => Loc.LanguageChanged -= Refresh;
+        void OnDisable()
+        {
+            Loc.LanguageChanged -= Refresh;
+            UiTheme.Changed -= Refresh;
+        }
 
         static bool HasSave => SaveSystem.Load(SaveSystem.DefaultPath) != null;
 
@@ -124,11 +130,11 @@ namespace PulseFactor
         void Show(VisualElement p)
         {
             page = p;
-            continueButton.text = Loc.T("menu.continue");
+            continueButton.text = UiTheme.Num(1, Loc.T("menu.continue"));
             continueButton.SetEnabled(HasSave);
-            newGame.text = Loc.T("menu.new_game");
-            optionsButton.text = Loc.T("menu.options");
-            quit.text = Loc.T("pause.quit");
+            newGame.text = UiTheme.Num(2, Loc.T("menu.new_game"));
+            optionsButton.text = UiTheme.Num(3, Loc.T("menu.options"));
+            quit.text = UiTheme.Num(4, Loc.T("pause.quit"));
             optionsBack.text = Loc.T("pause.back");
             languageLabel.text = Loc.T("pause.language");
             refreshVolumes?.Invoke();
@@ -183,6 +189,10 @@ namespace PulseFactor
             parent.Add(e);
             return e;
         }
+
+        // Tema CRT: logo cassette (faixas e aberracao cromatica); classico: o logo original.
+        static Texture2D LogoTexture() =>
+            (UiTheme.Crt ? Resources.Load<Texture2D>("PulseFactor_Logo_Cassette") : null) ?? Resources.Load<Texture2D>("PulseFactor_Logo");
 
         static Label Lbl(VisualElement parent, string cls)
         {

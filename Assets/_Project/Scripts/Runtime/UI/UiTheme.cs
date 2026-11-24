@@ -41,8 +41,8 @@ namespace PulseFactor
         {
             get
             {
-                var id = PlayerPrefs.GetString(PhosphorKey, "green");
-                return Array.IndexOf(Phosphors, id) >= 0 ? id : "green";
+                var id = PlayerPrefs.GetString(PhosphorKey, "amber"); // ambar e a assinatura da marca
+                return Array.IndexOf(Phosphors, id) >= 0 ? id : "amber";
             }
         }
 
@@ -123,6 +123,25 @@ namespace PulseFactor
             var sheet = Sheet();
             if (sheet && !root.styleSheets.Contains(sheet)) root.styleSheets.Add(sheet);
         }
+
+        // Faixas da marca (creme, amarelo, laranja, vermelho); so aparecem no tema CRT.
+        public static VisualElement Stripes(VisualElement parent, bool vertical = false)
+        {
+            var e = new VisualElement { pickingMode = PickingMode.Ignore };
+            e.AddToClassList(vertical ? "cf-stripes-v" : "cf-stripes");
+            for (int i = 1; i <= 4; i++)
+            {
+                var s = new VisualElement { pickingMode = PickingMode.Ignore };
+                s.AddToClassList("cf-stripe");
+                s.AddToClassList("cf-s" + i);
+                e.Add(s);
+            }
+            parent?.Add(e);
+            return e;
+        }
+
+        // "01  CONTINUAR" no tema CRT; o texto puro no classico.
+        public static string Num(int n, string text) => Crt ? $"{n:00}  {text}" : text;
 
         // Linha "INTERFACE" com um botao por tema (menus de opcoes).
         public static Action AddThemeRow(VisualElement parent)

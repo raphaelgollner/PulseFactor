@@ -16,7 +16,9 @@ namespace PulseFactor
 
         VisualElement root, main, controls, howTo, confirm, settings, page;
         Label title, controlsList, howToText, confirmText, confirmNote, languageLabel, banner;
-        Button resume, controlsButton, howToButton, settingsButton, menuButton, quit, back, howToBack, settingsBack, yes, no;
+        Button resume, controlsButton, howToButton, settingsButton, menuButton, quit, back, howToBack, settingsBack, yes, no, howPrev, howNext;
+        Label howHeader;
+        int howPage;
         bool closeOnBack; // abertura do jogo: a tela de controles fecha direto no "COMECAR"
 
         public enum Page { Main, Controls, HowTo }
@@ -48,6 +50,7 @@ namespace PulseFactor
             box.AddToClassList("pause-box");
             overlay.Add(box);
             title = Lbl(box, "pause-title");
+            UiTheme.Stripes(box);
 
             main = new VisualElement();
             box.Add(main);
@@ -71,7 +74,14 @@ namespace PulseFactor
             var howScroll = new ScrollView();
             howScroll.AddToClassList("pause-controls");
             howTo.Add(howScroll);
+            howHeader = Lbl(howTo, "manual-header");
+            howTo.Insert(0, howHeader);
             howToText = Lbl(howScroll, "pause-controls-text");
+            var howNav = new VisualElement();
+            howNav.AddToClassList("pause-row");
+            howTo.Add(howNav);
+            howPrev = Btn(howNav, () => { howPage--; Show(howTo); });
+            howNext = Btn(howNav, () => { howPage++; Show(howTo); });
             howToBack = Btn(howTo, () => Show(main));
 
             settings = new VisualElement();
@@ -102,6 +112,7 @@ namespace PulseFactor
 
             root.style.display = DisplayStyle.None;
             Loc.LanguageChanged += OnLanguageChanged;
+            UiTheme.Changed += OnLanguageChanged;
         }
 
         void OnLanguageChanged()
@@ -164,6 +175,7 @@ namespace PulseFactor
             Time.timeScale = 1f;
             AudioListener.pause = false;
             Loc.LanguageChanged -= OnLanguageChanged;
+            UiTheme.Changed -= OnLanguageChanged;
         }
 
         void Show(VisualElement page)
@@ -173,14 +185,24 @@ namespace PulseFactor
                 : page == howTo ? "pause.howto"
                 : page == confirm ? (confirmMenu ? "pause.menu_title" : "pause.quit_title")
                 : page == settings ? "pause.settings" : "pause.title");
-            resume.text = Loc.T("pause.resume");
-            controlsButton.text = Loc.T("pause.controls");
-            howToButton.text = Loc.T("pause.howto");
+            resume.text = UiTheme.Num(1, Loc.T("pause.resume"));
+            controlsButton.text = UiTheme.Num(2, Loc.T("pause.controls"));
+            howToButton.text = UiTheme.Num(3, Loc.T("pause.howto"));
+            settingsButton.text = UiTheme.Num(4, Loc.T("pause.settings"));
+            menuButton.text = UiTheme.Num(5, Loc.T("pause.main_menu"));
+            quit.text = UiTheme.Num(6, Loc.T("pause.quit"));
             howToBack.text = Loc.T("pause.back");
-            howToText.text = Loc.T("howto.text");
-            settingsButton.text = Loc.T("pause.settings");
-            menuButton.text = Loc.T("pause.main_menu");
-            quit.text = Loc.T("pause.quit");
+            // Manual de voo: uma secao por pagina ("TITULO\ntexto", separadas por linha em branco).
+            var sections = Loc.T("howto.text").Split(new[] { "\n\n" }, StringSplitOptions.RemoveEmptyEntries);
+            howPage = Mathf.Clamp(howPage, 0, Mathf.Max(0, sections.Length - 1));
+            var section = sections.Length > 0 ? sections[howPage] : "";
+            int cut = section.IndexOf('\n');
+            howHeader.text = Loc.T("manual.section", howPage + 1, sections.Length, cut > 0 ? section.Substring(0, cut) : section);
+            howToText.text = cut > 0 ? section.Substring(cut + 1) : "";
+            howPrev.text = Loc.T("manual.prev");
+            howNext.text = Loc.T("manual.next");
+            howPrev.SetEnabled(howPage > 0);
+            howNext.SetEnabled(howPage < sections.Length - 1);
             back.text = Loc.T(closeOnBack ? "pause.start" : "pause.back");
             settingsBack.text = Loc.T("pause.back");
             languageLabel.text = Loc.T("pause.language");

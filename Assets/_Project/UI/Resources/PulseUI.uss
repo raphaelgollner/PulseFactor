@@ -425,3 +425,8 @@
 
 /* Botao escolhido numa linha de opcoes (tema classico). */
 .btn-selected { background-color: rgb(255, 158, 44); color: rgb(12, 14, 16); }
+
+/* Faixas da marca: so no tema CRT (Theme_Crt.uss); escondidas no classico. */
+.cf-stripes, .cf-stripes-v { display: none; }
+.theme-crt .cf-stripes, .theme-crt .cf-stripes-v { display: flex; }
+.manual-header { font-size: 14px; letter-spacing: 2px; color: rgb(110, 215, 250); margin-bottom: 8px; }

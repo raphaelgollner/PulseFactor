@@ -26,6 +26,7 @@ namespace PulseFactor
         VisualElement root, canvas, nodeLayer, info, results, contractList, infoButtons;
         Label title, hint, infoName, infoDesc, infoFaction, infoCorp, infoTrade, topClock, topCredits, topShip, topWhere;
         TextField search;
+        Image infoLogo;
         Button routeButton, viewButton;
         SectorDef zoom;
         (SectorDef sector, string id) selected;
@@ -109,6 +110,8 @@ namespace PulseFactor
             }
             results = Box(left, "tcm-results");
             info = Box(left, "tcm-info");
+            infoLogo = CorpLogo.Create(44, "tcm-info-logo");
+            info.Add(infoLogo);
             infoName = Lbl(info, "tcm-info-name");
             infoDesc = Lbl(info, "map-desc");
             infoFaction = Lbl(info, "tcm-info-line");
@@ -793,6 +796,7 @@ namespace PulseFactor
 
             var station = selected.sector.stations.FirstOrDefault(s => s.def && s.def.id == id);
             var field = selected.sector.fields.FirstOrDefault(f => f.def && f.def.id == id)?.def;
+            CorpLogo.Show(infoLogo, station?.def ? station.def.CorpId : null, true);
             infoCorp.text = Loc.T("map.corporation", station?.def ? Loc.T("corp." + station.def.CorpId) : "—");
             if (station?.def)
             {

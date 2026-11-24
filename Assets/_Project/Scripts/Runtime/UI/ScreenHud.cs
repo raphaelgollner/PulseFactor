@@ -18,6 +18,7 @@ namespace PulseFactor
         Label gaugeLeft, gaugeRight, weaponList;
         VisualElement targetPanel, targetShield, targetHull, targetBars, cargoFill, cineTop, cineBottom;
         Label targetName, targetInfo, landing;
+        Image targetLogo;
         float weaponListTimer;
         WeaponChargeRing weaponRing;
         VisualElement leadMarker;
@@ -64,6 +65,8 @@ namespace PulseFactor
             landing = Text(top, "cine-label");
 
             targetPanel = Add(hud, "target-panel");
+            targetLogo = CorpLogo.Create(30, "target-panel-logo");
+            targetPanel.Add(targetLogo);
             targetName = Text(targetPanel, "target-panel-name");
             targetInfo = Text(targetPanel, "target-panel-info");
             targetBars = Add(targetPanel, "target-panel-bars");
@@ -514,6 +517,7 @@ namespace PulseFactor
             targetPanel.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             if (!show) return;
             targetName.text = TargetNames.WithKind(current);
+            CorpLogo.Show(targetLogo, current.Kind == TargetKind.Station && current is IAffiliated aff ? aff.CorpId : null, true);
             targetName.style.color = KindColor(current.Kind);
             targetInfo.text = HudModel.FormatDistance(Unity.Mathematics.math.length(current.Position - camWorld));
             var health = current is Component c && c ? c.GetComponent<ShipHealth>() : null;

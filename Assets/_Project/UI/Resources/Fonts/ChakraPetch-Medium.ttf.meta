@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: bce0f22c05688ba46bbb34e830253d0b
+guid: 02fd95b6377ecf745b157408b33fc802
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Cascadia Mono
+  - Chakra Petch
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

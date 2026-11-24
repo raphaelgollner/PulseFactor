@@ -1,5 +1,5 @@
 /* Tema "Terminal CRT" (cassette futurism): fosforo sobre preto, contorno fino, abas invertidas,
-   linhas de varredura nas telas grandes e fonte monoespacada (Cascadia Mono, licenca OFL).
+   linhas de varredura nas telas grandes e fonte de terminal Share Tech Mono e titulos em Chakra Petch italica (ambas OFL).
    Variaveis no elemento raiz de cada documento: .theme-crt + .phosphor-green / .phosphor-amber.
    Legibilidade: texto principal no fosforo cheio, secundario no fosforo medio (nunca abaixo de ~50%),
    perigo sempre em vermelho. */
@@ -14,7 +14,7 @@
     --bgh: rgba(3, 10, 6, 0.62);
     --hi: rgb(222, 255, 228);
     --warn: rgb(255, 84, 64);
-    -unity-font: resource("Fonts/CascadiaMono");
+    -unity-font: resource("Fonts/ShareTechMono-Regular");
     -unity-font-definition: initial;
     color: var(--p);
     text-shadow: 0 0 4px rgba(121, 255, 142, 0.35);
@@ -217,4 +217,41 @@
 .theme-crt .welcome-text { -unity-font-style: normal; }
 
 /* Fonte do terminal em todos os elementos (o tema padrao da Unity define a fonte por elemento). */
-.theme-crt * { -unity-font: resource("Fonts/CascadiaMono"); -unity-font-definition: initial; }
+.theme-crt * { -unity-font: resource("Fonts/ShareTechMono-Regular"); -unity-font-definition: initial; }
+
+/* ---------- Identidade cassette futurism (2026-11-24) ---------- */
+/* Titulos: Chakra Petch italica, creme, com o deslocamento vermelho da aberracao cromatica. */
+.theme-crt .label-big, .theme-crt .pause-title, .theme-crt .tcm-title, .theme-crt .death-title, .theme-crt .welcome-text,
+.theme-crt .map-title, .theme-crt .menu-logo, .theme-crt .cp-guided-title, .theme-crt .preparing-title, .theme-crt .shipyard-stat-title {
+    -unity-font: resource("Fonts/ChakraPetch-BoldItalic");
+    -unity-font-definition: initial;
+    -unity-font-style: normal;
+    color: rgb(239, 227, 200);
+    text-shadow: -2px 0 0 rgba(217, 64, 43, 0.75);
+    letter-spacing: 1px;
+}
+.theme-crt .label-big { font-size: 34px; }
+.theme-crt .pause-title { font-size: 30px; border-bottom-width: 0; margin-bottom: 6px; padding-bottom: 0; }
+.theme-crt .tcm-title { font-size: 28px; }
+.theme-crt .death-title { color: rgb(255, 217, 200); }
+
+/* Faixas da marca: creme, amarelo, laranja, vermelho. */
+.cf-stripes { flex-direction: column; margin: 4px 0 12px 0; flex-shrink: 0; }
+.cf-stripes > .cf-stripe { height: 4px; margin-bottom: 3px; }
+.cf-stripes > .cf-s1 { width: 100%; }
+.cf-stripes > .cf-s2 { width: 94%; }
+.cf-stripes > .cf-s3 { width: 88%; }
+.cf-stripes > .cf-s4 { width: 82%; }
+.cf-stripe.cf-s1 { background-color: rgb(239, 227, 200); }
+.cf-stripe.cf-s2 { background-color: rgb(242, 182, 50); }
+.cf-stripe.cf-s3 { background-color: rgb(236, 111, 30); }
+.cf-stripe.cf-s4 { background-color: rgb(217, 64, 43); }
+.cf-stripes-v { flex-direction: row; }
+.cf-stripes-v > .cf-stripe { width: 10px; height: 36px; margin-right: 5px; rotate: 22deg; }
+
+/* Logos das corporacoes. */
+.theme-crt .terminal-logo { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.theme-crt .target-panel-logo { margin-bottom: 2px; }
+.theme-crt .tcm-info-logo { margin-bottom: 6px; }
+.theme-crt .manual-header { color: rgb(239, 227, 200); font-size: 14px; letter-spacing: 2px; margin-bottom: 8px; }
+.theme-crt .menu-logo-image { width: 760px; height: 213px; }
