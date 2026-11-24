@@ -570,7 +570,8 @@ namespace PulseFactor.EditorTools
         static ShipClassDef Class(ShipClass c, float accel, float maxSpeed, float turn, int cargo, int weapons, HullTypeDef hull, string assetName = null)
         {
             var d = Asset<ShipClassDef>($"{ShipsData}/Class_{assetName ?? c.ToString()}.asset");
-            d.shipClass = c; d.acceleration = accel; d.maxSpeed = maxSpeed; d.turnRateDeg = turn;
+            // 2026-11-24 (autor): todas as naves P e M chegam a 300 m/s; a aceleracao continua de cada modelo.
+            d.shipClass = c; d.acceleration = accel; d.maxSpeed = Mathf.Max(maxSpeed, 300f); d.turnRateDeg = turn;
             d.cargoCapacity = cargo; d.weaponSlots = weapons; d.skillSlots = 1; d.startingHull = hull;
             d.fullCargoSpeedPenalty = 0.15f; d.releaseDecelFactor = 0.3f; d.cruiseAdjustRate = 60f;
             EditorUtility.SetDirty(d);
@@ -663,8 +664,8 @@ namespace PulseFactor.EditorTools
             c.shieldRegenDelay = 4f;
             c.energyCapacity = energy;
             c.energyRecharge = recharge;
-            c.strafeAccelFactor = 0.33f; // strafe 10% mais forte (2026-10-31)
-            c.strafeMaxFactor = 0.165f;
+            c.strafeAccelFactor = 0.4f;  // strafe mais forte (2026-11-24)
+            c.strafeMaxFactor = 0.14f;   // com vMax 300: ~42 m/s de lado
             EditorUtility.SetDirty(c);
         }
 

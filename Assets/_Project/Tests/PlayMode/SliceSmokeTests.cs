@@ -169,7 +169,7 @@ namespace PulseFactor.Tests
             yield return null;
             var visual = boot.Player.Visual;
             Assert.IsTrue(visual.Blueprint.body.wholeShip);
-            Assert.AreEqual(5, visual.ScreenMounts.Count, "telas do cockpit");
+            Assert.AreEqual(3, visual.ScreenMounts.Count, "tres telas do cockpit (central, esquerda, direita)");
             Assert.IsNotNull(visual.EyePoint);
             Assert.Greater(visual.Thrusters.Count, 0);
             Assert.AreEqual(ShipSlots.Count(visual.Blueprint), visual.WeaponMounts.Count);

@@ -217,7 +217,7 @@ namespace PulseFactor
         // A camera sai do olho do piloto e desliza ate ficar de frente para a tela escolhida, na distancia em
         // que ela ocupa ~85% da largura com campo de visao fixo. Trocar de painel anima de onde a camera
         // esta ate o proximo; soltar o foco volta ao olho. Pose guardada no referencial da nave.
-        const float FocusFov = 50f, FocusSeconds = 0.65f, FocusFill = 0.85f;
+        const float FocusFov = 50f, FocusSeconds = 0.65f, FocusFill = 0.97f; // mais perto da tela (2026-11-24)
         Transform focusMount;
         Vector3 fromLocalPos;
         Quaternion fromLocalRot = Quaternion.identity;

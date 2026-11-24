@@ -5,11 +5,12 @@ namespace PulseFactor
     // Aceleracao e frenagem em 3 niveis automaticos (decisao do autor, 2026-10-31):
     // segurando: 0-3 s 40%, 3-6 s 70%, depois 100% da aceleracao;
     // soltando: 0-3 s 120% (freia bem), 3-6 s 60%, depois 25% (ajuste fino).
+    // 2026-11-24 (autor: "aumente consideravelmente a desaceleracao"): soltando freia 220% / 130% / 60%.
     public static class ThrustStages
     {
         public const float StageSeconds = 3f;
         static readonly float[] accel = { 0.4f, 0.7f, 1f };
-        static readonly float[] brake = { 1.2f, 0.6f, 0.25f };
+        static readonly float[] brake = { 2.2f, 1.3f, 0.6f };
 
         static int Stage(float t) => t < StageSeconds ? 0 : t < StageSeconds * 2f ? 1 : 2;
         public static float Accel(float heldSeconds) => accel[Stage(heldSeconds)];
@@ -27,6 +28,11 @@ namespace PulseFactor
         public FlightModel(ShipClassDef def) { this.def = def; }
 
         public bool CruiseActive { get; private set; }
+
+        // Parada total (X): freia todos os eixos ate parar; qualquer comando de voo cancela.
+        public bool Stopping { get; private set; }
+        public const float FullStopBrake = 3f;   // x aceleracao
+        public const float ReverseBrake = 2.6f;  // S com a nave indo para frente: freio forte (x aceleracao)
 
         // Multiplicador da velocidade maxima (Boost 1,5; Sobrecarga de Motor 2,0).
         public float SpeedMultiplier { get; set; } = 1f;
@@ -61,6 +67,20 @@ namespace PulseFactor
             float limit = Boosting ? float.PositiveInfinity
                 : incoming > maxSpeed ? Mathf.Max(maxSpeed, incoming - accel * dt) : maxSpeed;
 
+            if (input.fullStop)
+            {
+                Stopping = true;
+                CruiseActive = false;
+            }
+            bool anyInput = Mathf.Abs(input.throttle) > 0.001f || input.strafe.sqrMagnitude > 1e-6f || Boosting;
+            if (Stopping && (anyInput || input.cruiseToggle)) Stopping = false;
+            if (Stopping)
+            {
+                local = Vector3.MoveTowards(local, Vector3.zero, accel * FullStopBrake * dt);
+                if (local.sqrMagnitude < 0.25f) { local = Vector3.zero; Stopping = false; }
+                return rotation * local;
+            }
+
             if (input.cruiseToggle)
             {
                 CruiseActive = !CruiseActive;
@@ -76,6 +96,11 @@ namespace PulseFactor
             {
                 CruiseTarget = Mathf.Clamp(CruiseTarget + input.throttle * def.cruiseAdjustRate * dt, 0f, maxSpeed);
                 local.z = Mathf.MoveTowards(local.z, CruiseTarget, accel * dt);
+            }
+            else if (input.throttle < -0.001f && local.z > 0f)
+            {
+                // S indo para frente: freio forte ate parar (depois vira re normal).
+                local.z = Mathf.MoveTowards(local.z, 0f, accel * ReverseBrake * -input.throttle * dt);
             }
             else if (Mathf.Abs(input.throttle) > 0.001f)
             {

@@ -25,12 +25,15 @@ namespace PulseFactor
         public event Action<bool> OnFirePrimary, OnFireSecondary;
         public event Action<int> OnSkill;
 
-        public bool FirePrimaryHeld => Controls.FirePrimary.IsPressed() && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
+        public bool FirePrimaryHeld => !PanelBlocked && Controls.FirePrimary.IsPressed() && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
         public bool BoostHeld => Controls.Flight.enabled && Controls.Boost.IsPressed();
-        public bool FireSecondaryHeld => Controls.FireSecondary.IsPressed() && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
+        public bool FireSecondaryHeld => !PanelBlocked && Controls.FireSecondary.IsPressed() && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
 
         // Dobra guiada (carregando/viajando): o mouse so gira a camera; a nave ignora os controles de voo.
         public bool CameraOnly;
+
+        // Painel da nave aberto: sem pilotar e sem atirar (a dobra nao e afetada).
+        public bool PanelBlocked;
 
         void Awake()
         {
@@ -67,9 +70,10 @@ namespace PulseFactor
             Controls.Skill2.performed += _ => OnSkill?.Invoke(1);
             Controls.Skill3.performed += _ => OnSkill?.Invoke(2);
             Controls.Cruise.performed += _ => cruisePressed = true;
+            Controls.FullStop.performed += _ => stopPressed = true;
         }
 
-        bool cruisePressed;
+        bool cruisePressed, stopPressed;
 
         void OnEnable() => SetDocked(false);
         void OnDisable() { Controls.Flight.Disable(); Controls.Docked.Disable(); }
@@ -115,12 +119,14 @@ namespace PulseFactor
             Vector3 aim = ReticleOffset.magnitude > deadZone ? AimDirection : Ship.transform.forward;
 
             var input = Ship.Input;
-            input.throttle = CameraOnly ? 0f : Controls.Throttle.ReadValue<float>();
-            input.strafe = CameraOnly ? Vector2.zero : new Vector2(Controls.Strafe.ReadValue<float>(), Controls.Vertical.ReadValue<float>());
-            input.roll = CameraOnly ? 0f : Controls.Roll.ReadValue<float>();
-            if (CameraOnly) { aim = Ship.transform.forward; ReticleOffset = Vector2.zero; }
+            bool frozen = CameraOnly || PanelBlocked;
+            input.throttle = frozen ? 0f : Controls.Throttle.ReadValue<float>();
+            input.strafe = frozen ? Vector2.zero : new Vector2(Controls.Strafe.ReadValue<float>(), Controls.Vertical.ReadValue<float>());
+            input.roll = frozen ? 0f : Controls.Roll.ReadValue<float>();
+            if (frozen) { aim = Ship.transform.forward; ReticleOffset = Vector2.zero; }
             input.aimDirection = aim;
-            if (cruisePressed) { input.cruiseToggle = true; cruisePressed = false; }
+            if (cruisePressed) { input.cruiseToggle = !PanelBlocked; cruisePressed = false; }
+            if (stopPressed) { input.fullStop = true; stopPressed = false; }
             Ship.Input = input;
         }
 

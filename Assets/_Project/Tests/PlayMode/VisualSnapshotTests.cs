@@ -172,7 +172,7 @@ namespace PulseFactor.Tests
             yield return new WaitForSeconds(0.8f);
             yield return Shot("16_cockpit_right_panel", hud);
             panels.SetOpen(CockpitPanels.Side.Center);
-            yield return new WaitForSeconds(0.9f);
+            yield return new WaitForSeconds(1f);
             yield return Shot("16b_cockpit_center_focus", hud);
             panels.Close();
         }

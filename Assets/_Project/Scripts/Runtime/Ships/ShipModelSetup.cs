@@ -87,6 +87,7 @@ namespace PulseFactor
             FixSides(ship, "Left", "Right");
             FixSides(ship, "TopLeft", "TopRight");
             if (!ship.EyePoint) AddEyePoint(ship, body, all);
+            DropUpperScreens(ship, all);
             ClearCockpitView(ship, body);
             if (bp.paint != null) Tint(body, bp.paint.body.primary);
         }
@@ -237,6 +238,25 @@ namespace PulseFactor
             marker.rotation = ship.transform.rotation;
             ship.EyePoint = marker;
             ship.EyePitchDeg = CockpitPitch;
+        }
+
+        // So tres telas em toda nave (2026-11-24): as de cima so servem para posicionar o olho do piloto e
+        // depois saem; os paineis superiores do modelo somem e a tela original da Hulker (Screen_C) volta.
+        static void DropUpperScreens(AssembledShip ship, Transform[] all)
+        {
+            for (int i = ship.ScreenMounts.Count - 1; i >= 0; i--)
+            {
+                var m = ship.ScreenMounts[i];
+                if (!m || m.name is not ("ScreenMount_TopLeft" or "ScreenMount_TopRight")) continue;
+                ship.ScreenMounts.RemoveAt(i);
+                Object.Destroy(m.gameObject);
+            }
+            foreach (var t in all)
+            {
+                if (!t) continue;
+                if (t.name.StartsWith("Painel_Superior")) t.gameObject.SetActive(false);
+                else if (t.name == "Screen_C" && t.parent && t.parent.name.StartsWith("Cockpit_Tech_01") && t.TryGetComponent<MeshRenderer>(out var r)) r.enabled = true;
+            }
         }
 
         const float CabinLightRange = 6f;

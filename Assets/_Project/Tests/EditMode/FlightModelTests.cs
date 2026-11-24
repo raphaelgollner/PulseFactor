@@ -56,17 +56,38 @@ namespace PulseFactor.Tests
             Assert.AreEqual(132f + 40f, v.z, 0.1f);
         }
 
-        // Soltou: freia forte nos primeiros 3 s (120%), depois 60% ate 6 s e 25% para ajuste fino.
+        // Soltou: freia forte nos primeiros 3 s (220%), depois 130% ate 6 s e 60% para ajuste fino (2026-11-24).
         [Test]
         public void Releasing_throttle_brakes_hard_first_then_gently()
         {
             var m = new FlightModel(Scout());
-            var v = Run(m, new Vector3(0, 0, 220), Throttle(0), 0f, 3f);
-            Assert.AreEqual(220f - 40f * 1.2f * 3f, v.z, 0.1f);
+            var v = Run(m, new Vector3(0, 0, 400), Throttle(0), 0f, 3f);
+            Assert.AreEqual(400f - 40f * 2.2f * 3f, v.z, 0.1f);
             v = Run(m, v, Throttle(0), 0f, 1f);
-            Assert.AreEqual(76f - 40f * 0.6f, v.z, 0.1f);
+            Assert.AreEqual(136f - 40f * 1.3f, v.z, 0.1f);
             v = Run(m, new Vector3(0, 0, 30), Throttle(0), 0f, 6.5f);
             Assert.AreEqual(0f, v.z, 0.01f, "para por completo");
+        }
+
+        // S indo para frente freia forte (2,6x a aceleracao) ate parar.
+        [Test]
+        public void Pressing_s_while_moving_forward_brakes_hard()
+        {
+            var m = new FlightModel(Scout());
+            var v = Run(m, new Vector3(0, 0, 200), Throttle(-1), 0f, 1f);
+            Assert.AreEqual(200f - 40f * FlightModel.ReverseBrake, v.z, 0.1f);
+        }
+
+        // X: parada total em todos os eixos; qualquer comando cancela.
+        [Test]
+        public void Full_stop_brakes_every_axis_until_still()
+        {
+            var m = new FlightModel(Scout());
+            var v = m.StepVelocity(new Vector3(20, 10, 150), Quaternion.identity, new FlightInput { fullStop = true, aimDirection = Vector3.forward }, 0f, Dt);
+            Assert.IsTrue(m.Stopping);
+            v = Run(m, v, Throttle(0), 0f, 2f);
+            Assert.AreEqual(0f, v.magnitude, 0.01f);
+            Assert.IsFalse(m.Stopping);
         }
 
         [Test]

@@ -503,8 +503,6 @@ namespace PulseFactor
             bool PanelsAllowed() => !map.IsOpen && (!intro || !intro.Running) && docking.Current != DockingAutopilot.Phase.Docked;
             input.OnPanelLeft += () => { if (PanelsAllowed()) panels.Press(CockpitPanels.Side.Left); };
             input.OnPanelRight += () => { if (PanelsAllowed()) panels.Press(CockpitPanels.Side.Right); };
-            input.OnPanelNext += panels.NextTab;
-            input.OnPanelPrev += panels.PrevTab;
             input.OnRadarRange += panels.CycleRange;
             input.OnPanelCenter += () => { if (PanelsAllowed() && rig.CurrentMode == CameraRig.Mode.Cockpit) panels.Press(CockpitPanels.Side.Center); };
             input.OnMap += () => { panels.Close(); map.Toggle(); };

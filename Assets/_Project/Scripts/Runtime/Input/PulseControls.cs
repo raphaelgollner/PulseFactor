@@ -14,7 +14,7 @@ namespace PulseFactor
 
         public readonly InputAction Throttle, Strafe, Vertical, Roll, AimDelta, AimStick;
         public readonly InputAction FirePrimary, FireSecondary, Skill1, Skill2, Skill3;
-        public readonly InputAction Cruise, Warp, RequestDock, ToggleCamera, Interact, SelectTarget, Pause, FreeLook, Map, ClearTarget, Boost, PanelNext, PanelPrev, ToggleMarkers, ToggleWeapons, PanelLeft, PanelRight, PanelCenter, RadarRange;
+        public readonly InputAction Cruise, FullStop, Warp, RequestDock, ToggleCamera, Interact, SelectTarget, Pause, FreeLook, Map, ClearTarget, Boost, PanelNext, PanelPrev, ToggleMarkers, ToggleWeapons, PanelLeft, PanelRight, PanelCenter, RadarRange;
         public readonly InputAction DockedInteract, DockedBack;
 
         public PulseControls()
@@ -27,7 +27,7 @@ namespace PulseFactor
             Throttle.AddBinding("<Gamepad>/leftStick/y");
             Strafe = Axis(Flight, "Strafe", "<Keyboard>/a", "<Keyboard>/d");
             Strafe.AddBinding("<Gamepad>/leftStick/x");
-            Vertical = Axis(Flight, "Vertical", "<Keyboard>/c", "<Keyboard>/space");
+            Vertical = Axis(Flight, "Vertical", "<Keyboard>/leftCtrl", "<Keyboard>/space"); // C virou o cruzeiro (2026-11-24)
             Vertical.AddCompositeBinding("1DAxis").With("Negative", "<Gamepad>/dpad/down").With("Positive", "<Gamepad>/dpad/up");
             Roll = Axis(Flight, "Roll", "<Keyboard>/q", "<Keyboard>/e");
             Roll.AddCompositeBinding("1DAxis").With("Negative", "<Gamepad>/leftShoulder").With("Positive", "<Gamepad>/rightShoulder");
@@ -41,7 +41,8 @@ namespace PulseFactor
             Skill2 = Button(Flight, "Skill2", "<Keyboard>/2", "<Gamepad>/dpad/right");
             Skill3 = Button(Flight, "Skill3", "<Keyboard>/3", null);
 
-            Cruise = Button(Flight, "Cruise", "<Keyboard>/x", "<Gamepad>/buttonEast");
+            Cruise = Button(Flight, "Cruise", "<Keyboard>/c", "<Gamepad>/buttonEast");
+            FullStop = Button(Flight, "FullStop", "<Keyboard>/x", null); // parada total
             Warp = Button(Flight, "Warp", "<Keyboard>/j", "<Gamepad>/buttonSouth");
             RequestDock = Button(Flight, "RequestDock", "<Keyboard>/l", "<Gamepad>/select");
             ToggleCamera = Button(Flight, "ToggleCamera", "<Keyboard>/v", "<Gamepad>/buttonNorth");

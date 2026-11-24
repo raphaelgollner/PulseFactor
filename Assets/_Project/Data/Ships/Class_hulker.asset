@@ -21,8 +21,8 @@ MonoBehaviour:
   fullCargoSpeedPenalty: 0.15
   releaseDecelFactor: 0.3
   cruiseAdjustRate: 60
-  strafeAccelFactor: 0.33
-  strafeMaxFactor: 0.165
+  strafeAccelFactor: 0.4
+  strafeMaxFactor: 0.14
   cargoCapacity: 600
   weaponSlots: 0
   skillSlots: 1

@@ -31,7 +31,8 @@ namespace PulseFactor
         Label credits, testMode, sector, speed, cruise, warp, cargo, slotLabel, skillLabel, targetLabel;
         readonly List<(VisualElement marker, Label label)> markers = new();
         readonly List<(Label label, float until)> messageItems = new();
-        VisualElement arrow;
+        VisualElement arrow, topStack;
+        bool cinematicNow;
         VisualElement guided, guidedAlign, guidedCharge, guidedAlignRow, guidedChargeRow, guidedCancel;
         Label guidedTitle, guidedAlignLabel, guidedChargeLabel, guidedInfo;
         public VisualElement HudLayer => flight;
@@ -128,6 +129,14 @@ namespace PulseFactor
             weaponState = Text(hud, "weapon-state");
             leadMarker = Add(hud, "lead-marker"); // onde atirar para acertar o alvo em movimento
 
+            // Topo da tela (2026-11-24): alvo, dobra guiada, alerta, aviso e mensagens numa pilha so, sem encavalar.
+            topStack = Add(top, "top-stack");
+            topStack.Add(targetPanel);
+            topStack.Add(guided);
+            topStack.Add(alert);
+            topStack.Add(notice);
+            topStack.Add(messages);
+
             GameMessages.Posted += OnMessage;
         }
 
@@ -162,7 +171,7 @@ namespace PulseFactor
             var l = Text(messages, tone == null ? "message" : "message " + tone);
             l.text = Loc.T(key, args);
             messageItems.Add((l, Time.unscaledTime + MessageSeconds));
-            while (messageItems.Count > 4) { messageItems[0].label.RemoveFromHierarchy(); messageItems.RemoveAt(0); }
+            while (messageItems.Count > 3) { messageItems[0].label.RemoveFromHierarchy(); messageItems.RemoveAt(0); }
         }
 
         void LateUpdate()
@@ -174,6 +183,7 @@ namespace PulseFactor
 
             // Camera de fora (pouso): some o HUD de voo e entram as faixas de cinema.
             bool cinematic = Player.CameraRig && Player.CameraRig.CurrentMode == CameraRig.Mode.Dock;
+            cinematicNow = cinematic;
             flight.style.display = cinematic ? DisplayStyle.None : DisplayStyle.Flex;
             cineTop.EnableInClassList("cine-on", cinematic);
             cineBottom.EnableInClassList("cine-on", cinematic);
@@ -513,7 +523,7 @@ namespace PulseFactor
         void UpdateTargetPanel(ITargetable current, WorldPosition camWorld)
         {
             bool cockpit = Player.CameraRig && Player.CameraRig.CurrentMode == CameraRig.Mode.Cockpit;
-            bool show = current != null && !cockpit;
+            bool show = current != null && !cockpit && !cinematicNow;
             targetPanel.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             if (!show) return;
             targetName.text = TargetNames.WithKind(current);
@@ -569,7 +579,9 @@ namespace PulseFactor
             {
                 var p = ToPanel(sp);
                 routeMarker.style.display = DisplayStyle.Flex;
-                routeLabel.style.display = DisplayStyle.Flex;
+                // O ponto da rota e o proprio alvo marcado: o nome ja aparece no alvo.
+                bool sameAsTarget = Player.Targets && ReferenceEquals(wp, Player.Targets.Current);
+                routeLabel.style.display = sameAsTarget ? DisplayStyle.None : DisplayStyle.Flex;
                 Place(routeMarker, p);
                 Place(routeLabel, p + new Vector2(16, 12));
                 routeLabel.text = route.WaypointIsGate

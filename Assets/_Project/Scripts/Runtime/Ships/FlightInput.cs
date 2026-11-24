@@ -9,5 +9,6 @@ namespace PulseFactor
         public float roll;            // -1..1 (Q/E)
         public Vector3 aimDirection;  // mundo, normalizado
         public bool cruiseToggle;     // pulso de um frame
+        public bool fullStop;         // pulso de um frame (X: parada total)
     }
 }

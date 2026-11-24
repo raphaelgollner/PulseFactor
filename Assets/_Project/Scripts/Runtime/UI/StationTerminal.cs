@@ -20,6 +20,19 @@ namespace PulseFactor
         VisualElement welcomeBox, welcomeStripes;
         IVisualElementScheduledItem welcomeAnim;
         Image corpLogo, welcomeLogo;
+        VisualElement crt, crtRoll;
+
+        // Tremida leve do tubo e a faixa clara que desce devagar pela tela (a cada ~7 s).
+        void AnimateCrt()
+        {
+            if (crt == null || !IsOpen) return;
+            if (crt.parent != window) window.Add(crt); // sempre por cima do conteudo
+            float t = Time.unscaledTime;
+            crt.style.opacity = 0.9f + 0.1f * Mathf.PerlinNoise(t * 6f, 0.3f);
+            float h = window.resolvedStyle.height;
+            if (float.IsNaN(h) || h <= 0f) return;
+            crtRoll.style.top = Mathf.Repeat(t / 7f, 1f) * (h + 120f) - 120f;
+        }
         VisualElement cargoFill;
         Button tabMarket, tabContracts, tabServices, tabShipyard, tabStorage, language;
         ShipyardView shipyard;
@@ -74,6 +87,12 @@ namespace PulseFactor
 
             UiTheme.Stripes(window);
             var tabs = Row(window, "terminal-tabs");
+            crt = new VisualElement { pickingMode = PickingMode.Ignore };
+            crt.AddToClassList("crt-overlay");
+            crtRoll = new VisualElement { pickingMode = PickingMode.Ignore };
+            crtRoll.AddToClassList("crt-roll");
+            crt.Add(crtRoll);
+            root.schedule.Execute(AnimateCrt).Every(40);
             tabMarket = Btn(tabs, "", () => SelectTab(Tab.Market), "tab");
             tabContracts = Btn(tabs, "", () => SelectTab(Tab.Contracts), "tab");
             tabServices = Btn(tabs, "", () => SelectTab(Tab.Services), "tab");
@@ -143,6 +162,7 @@ namespace PulseFactor
             string corpName = corpId != null ? Loc.T("corp." + corpId).ToUpperInvariant() : "";
             string lines = Loc.T("welcome.line1", name) + "\n" + Loc.T("welcome.line2", corpName) + "\n" + Loc.T("welcome.line3");
             string hello = Loc.T("welcome.hello");
+            welcomeLabel.style.fontSize = name.Length > 22 ? 28 : name.Length > 16 ? 34 : 40;
             float start = Time.unscaledTime;
             int typed = -1;
             welcomeLabel.text = welcomeLines.text = welcomeHello.text = "";

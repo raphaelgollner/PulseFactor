@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.ShipClassDef
   shipClass: 0
   acceleration: 50
-  maxSpeed: 280
+  maxSpeed: 300
   turnRateDeg: 95
   angularResponse: 4
   steerAngleDeg: 25
   fullCargoSpeedPenalty: 0.15
   releaseDecelFactor: 0.3
   cruiseAdjustRate: 60
-  strafeAccelFactor: 0.33
-  strafeMaxFactor: 0.165
+  strafeAccelFactor: 0.4
+  strafeMaxFactor: 0.14
   cargoCapacity: 50
   weaponSlots: 1
   skillSlots: 1

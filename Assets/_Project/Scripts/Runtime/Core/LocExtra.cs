@@ -130,7 +130,11 @@ namespace PulseFactor
 
             // Controles
             ["controls.interact"] = ("F — terminal (docado)", "F — terminal (docked)"),
-            ["controls.panels"] = ("4 / 5 / Tab — painel externo / interno / tela central (de novo: próxima aba; segure: fecha; roda do mouse: abas)", "4 / 5 / Tab — external / internal panel / centre screen (again: next tab; hold: close; mouse wheel: tabs)"),
+            ["controls.panels"] = ("4 / 5 / Tab — painel externo / interno / tela central (de novo ou clique fora: fecha; abas: clique ou roda do mouse)", "4 / 5 / Tab — external / internal panel / centre screen (again or click outside: close; tabs: click or mouse wheel)"),
+            ["controls.fullstop"] = ("X — parada total", "X — full stop"),
+            ["controls.cruise"] = ("C — modo cruzeiro (W/S ajustam a velocidade)", "C — cruise mode (W/S adjust the speed)"),
+            ["controls.vertical"] = ("Espaço / Ctrl esquerdo — subir / descer", "Space / Left Ctrl — up / down"),
+            ["cp.full_stop"] = ("PARADA TOTAL", "FULL STOP"),
             ["controls.tabs"] = ("6 / 7 — aba anterior / seguinte do painel aberto", "6 / 7 — previous / next tab of the open panel"),
             ["controls.radar"] = ("R — alcance do radar (2 / 10 / 50 km)", "R — radar range (2 / 10 / 50 km)"),
             ["controls.warp"] = ("J — dobra guiada: mire no alvo, espere as barras; segure J para cancelar", "J — guided warp: aim at the target, wait for the bars; hold J to cancel"),

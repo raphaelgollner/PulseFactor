@@ -64,6 +64,8 @@ namespace PulseFactor
             public readonly List<Button> tabButtons = new();
             public string signature;
             public readonly List<Blip> blips = new();
+            public Label speedLabel, speedUnit, stopIcon;
+            public VisualElement cruiseIcon;
             public readonly List<Label> edgeLabels = new();
         }
 
@@ -80,7 +82,12 @@ namespace PulseFactor
         public void Build(AssembledShip ship)
         {
             Clear();
-            foreach (var mount in ship.ScreenMounts) panels.Add(CreatePhysical(mount));
+            foreach (var mount in ship.ScreenMounts)
+            {
+                // So tres telas em toda nave (2026-11-24): as de cima dos cockpits antigos ficam apagadas.
+                if (KindOf(mount) is "TopLeft" or "TopRight") { mount.gameObject.SetActive(false); continue; }
+                panels.Add(CreatePhysical(mount));
+            }
             BuildScreenPanels();
             MessageLog.Changed -= MarkDirty;
             MessageLog.Changed += MarkDirty;
@@ -187,6 +194,13 @@ namespace PulseFactor
                     p.radar.generateVisualContent += ctx => DrawRadar(ctx, p);
                     p.root.Add(p.radar);
                     for (int i = 0; i < 6; i++) p.edgeLabels.Add(Lbl(p.radar, "cp-edge-label"));
+                    p.speedLabel = Lbl(p.radar, "cp-speed");
+                    p.speedUnit = Lbl(p.radar, "cp-speed-unit");
+                    p.cruiseIcon = new VisualElement { pickingMode = PickingMode.Ignore };
+                    p.cruiseIcon.AddToClassList("cp-cruise");
+                    p.cruiseIcon.style.backgroundImage = UiIcon.Texture("cruise");
+                    p.radar.Add(p.cruiseIcon);
+                    p.stopIcon = Lbl(p.radar, "cp-stop");
                     p.chat = new VisualElement();
                     p.chat.AddToClassList("panel-chat");
                     p.root.Add(p.chat);
@@ -269,35 +283,8 @@ namespace PulseFactor
         public void Press(Side side)
         {
             if (side == Side.None) return;
-            if (side == Side.Center) { SetOpen(Open == Side.Center ? Side.None : Side.Center); return; }
-            if (Open != side)
-            {
-                SetOpen(side);
-                pressedSide = Side.None; // o toque que abriu nao conta como "segurar"
-                return;
-            }
-            pressedSide = side;
-            pressTime = 0f;
-        }
-
-        Side pressedSide;
-        float pressTime;
-
-        void TrackHold()
-        {
-            if (pressedSide == Side.None) return;
-            var input = Player?.Input;
-            var action = input ? (pressedSide == Side.Left ? input.Controls.PanelLeft : input.Controls.PanelRight) : null;
-            bool held = action != null && action.IsPressed();
-            if (held)
-            {
-                pressTime += Time.unscaledDeltaTime;
-                if (pressTime >= HoldToClose) { pressedSide = Side.None; Close(); }
-                return;
-            }
-            var s = pressedSide;
-            pressedSide = Side.None;
-            if (Open == s) NextTab();
+            // 2026-11-24 (autor): a tecla so abre e fecha; a aba muda so com clique ou roda do mouse.
+            SetOpen(Open == side ? Side.None : side);
         }
 
         public void SetOpen(Side side)
@@ -332,7 +319,7 @@ namespace PulseFactor
             Sfx.Ui("ui_click", 0.6f);
         }
 
-        // 6/7 e o segundo toque: aba seguinte/anterior do painel aberto (dando a volta).
+        // Roda do mouse: aba seguinte/anterior do painel aberto (dando a volta).
         public void NextTab()
         {
             if (Open == Side.Left) SetTab(Side.Left, ((int)Left + 1) % 4);
@@ -393,7 +380,7 @@ namespace PulseFactor
             {
                 if (p.kind != open || p.doc == null) continue;
                 var pos = ScreenToPanel(p);
-                if (float.IsNaN(pos.x)) return;
+                if (float.IsNaN(pos.x)) { Close(); return; } // clique fora da tela: sai do painel
                 var panel = p.doc.rootVisualElement.panel;
                 for (var e = panel?.Pick(pos); e != null; e = e.parent)
                     if (e.userData is Action act) { act(); Sfx.Ui("ui_click", 0.7f); return; }
@@ -406,6 +393,12 @@ namespace PulseFactor
         // Painel aberto: cursor solto (nada pode travar de volta), scroll troca a aba, clique nas telas do cockpit.
         void HandleOpenPanelInput()
         {
+            // Tela central (so leitura): qualquer clique sai.
+            if (Open == Side.Center)
+            {
+                if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) Close();
+                return;
+            }
             if (Open is not (Side.Left or Side.Right)) return;
             if (UnityEngine.Cursor.lockState != CursorLockMode.None) UnityEngine.Cursor.lockState = CursorLockMode.None;
             UnityEngine.Cursor.visible = true;
@@ -418,15 +411,24 @@ namespace PulseFactor
                 if (wheel < 0) NextTab(); else PrevTab();
                 wheelCooldown = 0.12f;
             }
-            if (Cockpit && mouse.leftButton.wasPressedThisFrame) ClickPhysical();
+            if (!mouse.leftButton.wasPressedThisFrame) return;
+            if (Cockpit) { ClickPhysical(); return; }
+            // Terceira pessoa: clique fora do painel aberto fecha.
+            string kind = Open == Side.Left ? "Left" : "Right";
+            var sp = screenPanels.Find(x => x.kind == kind);
+            if (sp?.root?.panel == null) return;
+            var m = mouse.position.ReadValue();
+            var local = RuntimePanelUtils.ScreenToPanel(sp.root.panel, new Vector2(m.x, Screen.height - m.y));
+            if (!sp.root.worldBound.Contains(local)) Close();
         }
 
         void LateUpdate()
         {
             if (Player == null || !Player.Ship) return;
             BuildScreenPanels();
-            TrackHold();
             HandleOpenPanelInput();
+            // Painel aberto: a nave nao se move nem atira (a dobra continua).
+            if (Player.Input) Player.Input.PanelBlocked = Open != Side.None;
 
             var docking = Player.Docking;
             bool docked = docking && docking.Current == DockingAutopilot.Phase.Docked;
@@ -482,6 +484,7 @@ namespace PulseFactor
             p.radar.style.display = chat || guided ? DisplayStyle.None : DisplayStyle.Flex;
             p.chat.style.display = chat ? DisplayStyle.Flex : DisplayStyle.None;
             if (guided) { p.chat.style.display = DisplayStyle.None; return; }
+            UpdateSpeed(p, chat);
             if (!chat)
             {
                 BuildBlips(p);
@@ -562,6 +565,26 @@ namespace PulseFactor
             return true;
         }
 
+        // Velocidade (numero + fita segmentada desenhada no radar) e icones de cruzeiro / parada total.
+        void UpdateSpeed(Panel p, bool hidden)
+        {
+            var ship = Player.Ship;
+            bool warp = InWarp;
+            bool show = !hidden;
+            p.speedLabel.style.display = p.speedUnit.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            double v = warp ? Player.Warp.Drive.Speed : ship.Velocity.magnitude;
+            string text = HudModel.FormatSpeed(v);
+            int cut = text.LastIndexOf(' ');
+            p.speedLabel.text = cut > 0 ? text.Substring(0, cut) : text;
+            p.speedUnit.text = cut > 0 ? text.Substring(cut + 1).ToUpperInvariant() : "";
+            bool cruise = show && ship.Flight != null && ship.Flight.CruiseActive;
+            p.cruiseIcon.style.display = cruise ? DisplayStyle.Flex : DisplayStyle.None;
+            p.cruiseIcon.style.opacity = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 3f);
+            bool stopping = show && ship.Flight != null && ship.Flight.Stopping;
+            p.stopIcon.style.display = stopping ? DisplayStyle.Flex : DisplayStyle.None;
+            p.stopIcon.text = Loc.T("cp.full_stop");
+        }
+
         string SectorShortName()
         {
             var s = Player.Sectors ? Player.Sectors.Current : null;
@@ -575,8 +598,9 @@ namespace PulseFactor
         // Linha de conteudo: texto (e texto a direita), barra opcional e botoes.
         class Row
         {
-            public string text, right, cls, barCls;
+            public string text, right, cls, barCls, icon;
             public float bar = -1f;
+            public bool pills;
             public readonly List<(string label, Action act, bool active)> buttons = new();
         }
 
@@ -628,7 +652,7 @@ namespace PulseFactor
             sig.Append(active).Append(idle).Append('|');
             foreach (var r in rows)
             {
-                sig.Append(r.text).Append(r.right).Append(r.cls).Append(Mathf.RoundToInt(r.bar * 100));
+                sig.Append(r.text).Append(r.right).Append(r.cls).Append(r.pills ? Mathf.RoundToInt(r.bar * 10) : Mathf.RoundToInt(r.bar * 100));
                 foreach (var b in r.buttons) sig.Append(b.label).Append(b.active);
                 sig.Append(';');
             }
@@ -639,6 +663,14 @@ namespace PulseFactor
             foreach (var r in rows) p.body.Add(Render(r));
         }
 
+        static int RowIconColor(string barCls) => barCls switch
+        {
+            "cp-fill-hull" => 4,
+            "cp-fill-shield" => 1,
+            "cp-fill-energy" => 2,
+            _ => 3,
+        };
+
         static VisualElement Render(Row r)
         {
             var row = new VisualElement();
@@ -647,6 +679,14 @@ namespace PulseFactor
             var line = new VisualElement();
             line.AddToClassList("cp-line");
             row.Add(line);
+            if (!string.IsNullOrEmpty(r.icon))
+            {
+                var ic = new VisualElement { pickingMode = PickingMode.Ignore };
+                ic.AddToClassList("cp-row-icon");
+                ic.AddToClassList("ui-icon-c" + RowIconColor(r.barCls));
+                ic.style.backgroundImage = UiIcon.Texture(r.icon);
+                line.Add(ic);
+            }
             var text = new Label(r.text);
             text.AddToClassList("cp-text");
             line.Add(text);
@@ -663,7 +703,22 @@ namespace PulseFactor
                 b.EnableInClassList("cp-button-active", active);
                 line.Add(b);
             }
-            if (r.bar >= 0f)
+            if (r.bar >= 0f && r.pills)
+            {
+                // Pilulas: 10 capsulas acesas ate a fracao (estilo bateria).
+                var pills = new VisualElement();
+                pills.AddToClassList("cp-pills");
+                int lit = Mathf.RoundToInt(Mathf.Clamp01(r.bar) * 10f);
+                for (int i = 0; i < 10; i++)
+                {
+                    var pill = new VisualElement();
+                    pill.AddToClassList("cp-pill");
+                    if (i < lit) { pill.AddToClassList("cp-pill-on"); if (!string.IsNullOrEmpty(r.barCls)) pill.AddToClassList(r.barCls); }
+                    pills.Add(pill);
+                }
+                row.Add(pills);
+            }
+            else if (r.bar >= 0f)
             {
                 var bar = new VisualElement();
                 bar.AddToClassList("cp-bar");
@@ -769,19 +824,21 @@ namespace PulseFactor
             string model = bp != null && bp.body ? Loc.T("model." + bp.body.id.Replace("_body", "")) : "";
             R(Player.ShipName, model, "cp-title-row");
             var hp = Player.Health ? Player.Health.State : null;
-            Bar(Loc.T("panel.hull"), hp != null ? hp.HullFraction : 1f, "cp-fill-hull");
-            Bar(Loc.T("panel.shields"), hp != null ? hp.ShieldFraction : 1f, "cp-fill-shield");
-            Bar(Loc.T("hud.g_energy"), Player.Weapons ? Player.Weapons.Energy.Fraction : 1f, "cp-fill-energy");
-            Bar(Loc.T("panel.boost"), Player.Boost && Player.Boost.Tank != null ? Player.Boost.Tank.Fraction : 1f, "cp-fill-boost");
+            Bar(Loc.T("panel.hull"), hp != null ? hp.HullFraction : 1f, "cp-fill-hull", "hull");
+            Bar(Loc.T("panel.shields"), hp != null ? hp.ShieldFraction : 1f, "cp-fill-shield", "shield");
+            Bar(Loc.T("hud.g_energy"), Player.Weapons ? Player.Weapons.Energy.Fraction : 1f, "cp-fill-energy", "energy");
+            Bar(Loc.T("panel.boost"), Player.Boost && Player.Boost.Tank != null ? Player.Boost.Tank.Fraction : 1f, "cp-fill-boost", "boost");
             R(Loc.T("cp.cargo"), Loc.T("cp.cargo_value", ship.Cargo.Used, ship.Cargo.Capacity));
             R(Loc.T("cp.warp"), WarpHud.Text(Player.Warp));
         }
 
-        void Bar(string label, float fraction, string cls)
+        void Bar(string label, float fraction, string cls, string icon = null)
         {
             var r = R(label, Mathf.RoundToInt(Mathf.Clamp01(fraction) * 100) + "%");
             r.bar = fraction;
             r.barCls = cls;
+            r.icon = icon;
+            r.pills = icon != null;
         }
 
         void FillWeapons()
@@ -977,6 +1034,8 @@ namespace PulseFactor
             pz.BeginPath(); pz.MoveTo(c + new Vector2(-rx, 0)); pz.LineTo(c + new Vector2(rx, 0)); pz.Stroke();
             pz.BeginPath(); pz.MoveTo(c + new Vector2(0, -ry)); pz.LineTo(c + new Vector2(0, ry)); pz.Stroke();
 
+            DrawSpeedTape(pz, rect);
+
             foreach (var b in p.blips)
             {
                 if (b.edge) { Chevron(pz, b.icon, b.dir, b.color); continue; }
@@ -997,6 +1056,38 @@ namespace PulseFactor
             pz.MoveTo(c + new Vector2(0, -11)); pz.LineTo(c + new Vector2(8, 7)); pz.LineTo(c + new Vector2(-8, 7));
             pz.ClosePath();
             pz.Fill();
+        }
+
+        // Fita vertical a esquerda do radar: blocos acesos ate a fracao da velocidade maxima; marca do cruzeiro.
+        void DrawSpeedTape(Painter2D pz, Rect rect)
+        {
+            var ship = Player.Ship;
+            if (ship.Flight == null) return;
+            const int Segments = 14;
+            float x = rect.xMin + rect.width * 0.035f, w = Mathf.Max(8f, rect.width * 0.018f);
+            float top = rect.yMin + rect.height * 0.14f, bottom = rect.yMax - rect.height * 0.3f;
+            float gap = 2f, h = (bottom - top - gap * (Segments - 1)) / Segments;
+            float max = Mathf.Max(1f, ship.Flight.EffectiveMaxSpeed(ship.Cargo != null ? ship.Cargo.LoadFraction : 0f));
+            float frac = InWarp ? 1f : Mathf.Clamp01(ship.Velocity.magnitude / max);
+            int lit = Mathf.RoundToInt(frac * Segments);
+            var on = UiTheme.T(new Color(1f, 0.7f, 0.28f));
+            var off = new Color(on.r, on.g, on.b, 0.16f);
+            for (int i = 0; i < Segments; i++)
+            {
+                float y = bottom - (i + 1) * h - i * gap;
+                pz.fillColor = i < lit ? (i >= Segments - 2 ? UiTheme.T(new Color(1f, 0.93f, 0.78f)) : on) : off;
+                pz.BeginPath();
+                pz.MoveTo(new Vector2(x, y)); pz.LineTo(new Vector2(x + w, y)); pz.LineTo(new Vector2(x + w, y + h)); pz.LineTo(new Vector2(x, y + h));
+                pz.ClosePath();
+                pz.Fill();
+            }
+            if (ship.Flight.CruiseActive)
+            {
+                float cy = bottom - Mathf.Clamp01(ship.Flight.CruiseTarget / max) * (bottom - top);
+                pz.strokeColor = UiTheme.T(new Color(1f, 0.93f, 0.78f));
+                pz.lineWidth = 2f;
+                pz.BeginPath(); pz.MoveTo(new Vector2(x + w + 3f, cy)); pz.LineTo(new Vector2(x + w + 11f, cy - 5f)); pz.LineTo(new Vector2(x + w + 11f, cy + 5f)); pz.ClosePath(); pz.Stroke();
+            }
         }
 
         // Seta na borda da elipse apontando para fora, na cor do tipo.

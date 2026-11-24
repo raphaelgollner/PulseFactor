@@ -33,7 +33,7 @@ namespace PulseFactor
             "controls.aim", "controls.throttle", "controls.strafe", "controls.vertical", "controls.roll",
             "controls.boost", "controls.cruise", "controls.fire", "controls.warp", "controls.target",
             "controls.clear", "controls.dock", "controls.interact", "controls.camera", "controls.freelook",
-            "controls.map", "controls.map_zoom", "controls.map_select", "controls.map_route", "controls.panels", "controls.tabs", "controls.radar", "controls.markers", "controls.weapons", "controls.menu", "controls.debug", "controls.newgame",
+            "controls.map", "controls.map_zoom", "controls.map_select", "controls.map_route", "controls.panels", "controls.radar", "controls.fullstop", "controls.markers", "controls.weapons", "controls.menu", "controls.debug", "controls.newgame",
         };
 
         void OnEnable()

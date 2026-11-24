@@ -68,6 +68,7 @@ namespace PulseFactor
             if (ControlsLocked)
             {
                 Input.cruiseToggle = false;
+                Input.fullStop = false;
                 return;
             }
 
@@ -85,6 +86,7 @@ namespace PulseFactor
             body.angularVelocity = Vector3.zero; // rotacao controlada pelo FlightModel
             body.MoveRotation(frameRot * Flight.StepRotation(body.rotation, Input, dt));
             Input.cruiseToggle = false; // pulso consumido
+            Input.fullStop = false;
         }
 
         public void Stop()

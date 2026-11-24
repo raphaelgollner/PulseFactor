@@ -309,3 +309,58 @@
 .theme-crt .btn-launch.has-icon { min-width: 210px; -unity-text-align: middle-center; }
 /* Aviso no topo: largura do texto (a fonte de terminal e mais larga). */
 .theme-crt .notice { width: auto; max-width: 1500px; margin-left: 0; translate: -50% 0; padding: 5px 18px; }
+
+/* ---------- 2026-11-24 (2): pilha do topo, abas dos paineis, pausa, terminal legivel, CRT ---------- */
+.top-stack { position: absolute; left: 0; right: 0; top: 16px; align-items: center; }
+.top-stack > .target-panel, .top-stack > .guided, .top-stack > .alert, .top-stack > .notice, .top-stack > .messages {
+    position: relative; left: auto; right: auto; top: auto; margin-left: 0; margin-right: 0; margin-bottom: 6px;
+}
+.theme-crt .top-stack > .notice { translate: 0 0; }
+.top-stack > .alert { width: 760px; }
+.top-stack > .messages { align-items: center; }
+.theme-crt .top-stack .message { font-size: 13px; padding: 2px 10px; margin-bottom: 3px; }
+
+/* Abas dos paineis: o texto cabe (icone menor, fonte um pouco menor, sem espacamento extra). */
+.theme-crt .cp-tab { font-size: 17px; letter-spacing: 0; padding: 6px 4px 6px 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.theme-crt .cp-tab > .ui-icon { width: 17px; height: 17px; margin-top: -9px; left: 6px; }
+.theme-crt .cp-screen .cp-tab { font-size: 11px; padding-left: 20px; }
+
+/* Pausa: o icone nao encosta no numero. */
+.theme-crt .pause-box .btn.pause-button.has-icon, .theme-crt .btn.pause-button.has-icon { padding-left: 46px; }
+.theme-crt .btn.pause-button > .ui-icon { left: 14px; }
+
+/* Terminal mais legivel: fundo mais escuro e letras um pouco maiores. */
+.theme-crt .terminal { background-color: rgba(5, 3, 1, 0.965); }
+.theme-crt .phosphor-green .terminal, .theme-crt.phosphor-green .terminal { background-color: rgba(1, 5, 2, 0.965); }
+.theme-crt .terminal .label, .theme-crt .terminal .cell, .theme-crt .terminal .qty { font-size: 17px; }
+.theme-crt .terminal .label-small { font-size: 14px; }
+.theme-crt .terminal .tab { font-size: 16px; }
+.theme-crt .terminal .btn { font-size: 15px; }
+
+/* Efeito CRT por cima do terminal. */
+.crt-overlay { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden;
+    background-image: resource("CrtVignette"); -unity-background-scale-mode: stretch-to-fill; }
+.crt-roll { position: absolute; left: 0; right: 0; height: 120px; background-image: resource("CrtRoll"); -unity-background-scale-mode: stretch-to-fill; }
+
+/* Painel central: velocimetro e icones de cruzeiro / parada. */
+.cp-speed { position: absolute; left: 6%; bottom: 8%; font-size: 30px; color: rgb(239, 227, 200); }
+.cp-speed-unit { position: absolute; left: 6%; bottom: 2%; font-size: 16px; color: var(--pm); letter-spacing: 2px; }
+.cp-cruise { position: absolute; left: 6%; top: 3%; width: 30px; height: 30px; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: rgb(242, 182, 50); }
+.cp-stop { position: absolute; right: 3%; top: 3%; font-size: 18px; color: rgb(10, 4, 2); background-color: var(--warn); padding: 2px 8px; }
+
+/* Pilulas (estilo bateria) e icones nas linhas do status. */
+.cp-row-icon { width: 22px; height: 22px; margin-right: 8px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.cp-pills { flex-direction: row; margin-top: 4px; }
+.cp-pill { flex-grow: 1; height: 13px; margin-right: 4px; border-radius: 6px; border-width: 1px; border-color: var(--pd); background-color: rgba(0, 0, 0, 0); }
+.cp-pill-on { border-color: rgba(0, 0, 0, 0); }
+.cp-pill.cp-pill-on.cp-fill-hull { background-color: rgb(217, 64, 43); }
+.cp-pill.cp-pill-on.cp-fill-shield { background-color: rgb(239, 227, 200); }
+.cp-pill.cp-pill-on.cp-fill-energy { background-color: rgb(242, 182, 50); }
+.cp-pill.cp-pill-on.cp-fill-boost { background-color: rgb(236, 111, 30); }
+.cp-screen .cp-pill { height: 7px; margin-right: 2px; border-radius: 3px; }
+.cp-screen .cp-row-icon { width: 13px; height: 13px; margin-right: 5px; }
+.cp-screen .cp-speed { font-size: 16px; }
+
+/* Boas-vindas: a caixa acompanha o nome (que pode quebrar linha). */
+.theme-crt .welcome-box { width: auto; min-width: 560px; max-width: 78%; }
+.theme-crt .welcome-text { white-space: normal; }
