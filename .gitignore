@@ -61,3 +61,7 @@ desktop.ini
 # Pacote de naves modulares de terceiros (nao vai para o GitHub)
 /[Aa]ssets/HiRezSpaceshipsCreatorFree/
 /[Aa]ssets/HiRezSpaceshipsCreatorFree.meta
+
+# Musicas licenciadas (ficam so na maquina, nao vao para o GitHub)
+/[Aa]ssets/_Project/Audio/Resources/Music/
+/[Aa]ssets/_Project/Audio/Resources/Music.meta
