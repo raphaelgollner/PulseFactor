@@ -49,6 +49,8 @@ namespace PulseFactor
             public Vector2 unit;
             public float size, height;
             public bool always;
+            public int priority;      // quem ganha quando dois nomes se sobrepoem
+            public Vector2 labelAt;
             public MapNodeKind kind;
             public SectorDef sector;
             public string id;
@@ -69,7 +71,10 @@ namespace PulseFactor
 
             // Topo: titulo e informacoes de "topo de pagina".
             var top = Box(frame, "tcm-top");
-            var titleBox = Box(top, "tcm-title-box");
+            var titleRow = Box(top, "tcm-title-row");
+            var mapIcon = Box(titleRow, "ui-icon ui-icon-c2 tcm-title-icon");
+            mapIcon.style.backgroundImage = UiIcon.Texture("map");
+            var titleBox = Box(titleRow, "tcm-title-box");
             title = Lbl(titleBox, "tcm-title");
             hint = Lbl(titleBox, "tcm-hint");
             var stats = Box(top, "tcm-stats");
@@ -266,7 +271,9 @@ namespace PulseFactor
                     e.unit = s.MapPosition;
                     e.sector = s;
                     e.id = s.id;
-                    e.always = s == CurrentSector || route != null && route.HasRoute && route.DestinationSectorId == s.id;
+                    // Nome do setor sempre visivel (2026-11-24).
+                    e.always = true;
+                    e.priority = s == CurrentSector || route != null && route.HasRoute && route.DestinationSectorId == s.id ? 3 : 2;
                     if (s == CurrentSector) e.node.AddToClassList("map-node-here");
                     if (route != null && route.HasRoute && route.DestinationSectorId == s.id) e.diamond = AddDiamond();
                 }
@@ -301,9 +308,10 @@ namespace PulseFactor
                     e.kind = n.kind;
                     e.sector = sector;
                     e.id = id;
-                    e.always = n.kind == MapNodeKind.Gate
-                               || selected.id == n.id
-                               || route != null && route.DestinationSectorId == zoom.id && route.DestinationId == n.id;
+                    // Planeta, luas e portais com nome fixo; estacoes e campos so com o mouse em cima (ou escolhidos).
+                    bool chosen = selected.id == n.id || route != null && route.DestinationSectorId == zoom.id && route.DestinationId == n.id;
+                    e.always = n.kind is MapNodeKind.MainBody or MapNodeKind.Moon or MapNodeKind.Gate || chosen;
+                    e.priority = chosen ? 4 : n.kind == MapNodeKind.MainBody ? 3 : n.kind == MapNodeKind.Gate ? 2 : 1;
                     if (n.kind == MapNodeKind.Gate) e.label.AddToClassList("tcm-gate-label");
                     if (selected.id == n.id) e.node.AddToClassList("map-node-selected");
                     if (route != null && route.DestinationSectorId == zoom.id && route.DestinationId == n.id) e.diamond = AddDiamond();
@@ -393,13 +401,43 @@ namespace PulseFactor
                 e.node.style.top = p.y - e.size / 2f;
                 e.label.style.left = p.x;
                 e.label.style.top = p.y + e.size / 2f + 2;
-                bool sectorHover = zoom == null && hoveredSector >= 0 && Galaxy.sectors[hoveredSector] == e.sector;
-                e.label.style.display = e.always || hovered == e || sectorHover ? DisplayStyle.Flex : DisplayStyle.None;
+                e.labelAt = new Vector2(p.x, p.y + e.size / 2f + 2);
                 if (e.diamond != null)
                 {
                     e.diamond.style.left = p.x + e.size / 2f - 4;
                     e.diamond.style.top = p.y - e.size / 2f - 12;
                 }
+            }
+            PlaceLabels();
+        }
+
+        // Mostra os nomes sem sobreposicao: o que esta sob o mouse primeiro, depois escolhido/rota, planeta,
+        // portais e luas. Um nome que cairia em cima de outro ja mostrado fica escondido.
+        readonly List<Rect> placed = new();
+        readonly List<Entry> order = new();
+
+        void PlaceLabels()
+        {
+            placed.Clear();
+            order.Clear();
+            order.AddRange(entries);
+            int Rank(Entry e)
+            {
+                bool sectorHover = zoom == null && hoveredSector >= 0 && Galaxy.sectors[hoveredSector] == e.sector;
+                return hovered == e || sectorHover ? 10 : e.priority;
+            }
+            order.Sort((a, b) => Rank(b).CompareTo(Rank(a)));
+            foreach (var e in order)
+            {
+                bool want = e.always || Rank(e) >= 10;
+                if (!want) { e.label.style.display = DisplayStyle.None; continue; }
+                float w = e.label.resolvedStyle.width;
+                if (float.IsNaN(w) || w < 4f) w = e.label.text.Length * 8f + 12f;
+                var r = new Rect(e.labelAt.x - w / 2f - 2f, e.labelAt.y - 1f, w + 4f, 20f);
+                bool clash = false;
+                foreach (var o in placed) if (o.Overlaps(r)) { clash = true; break; }
+                e.label.style.display = clash ? DisplayStyle.None : DisplayStyle.Flex;
+                if (!clash) placed.Add(r);
             }
         }
 

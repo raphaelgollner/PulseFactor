@@ -27,9 +27,9 @@ namespace PulseFactor
 
         ShipController ship;
         Rigidbody body;
-        float t;
-        Vector3 fromPos;
-        Quaternion fromRot;
+        float t, moveSeconds;
+        Vector3 fromLocal, viaLocal, toLocal;   // no referencial da plataforma (a estacao gira)
+        Quaternion fromRotLocal, toRotLocal;
 
         void Awake()
         {
@@ -180,7 +180,7 @@ namespace PulseFactor
                     }
                     break;
                 case Phase.Landing:
-                    if (Move(Dock.ApproachPoint, Dock.LandingPoint, landingSeconds))
+                    if (Move())
                     {
                         Current = Phase.Docked;
                         Station.Docking.MarkDocked(PlayerId);
@@ -192,7 +192,7 @@ namespace PulseFactor
                     transform.SetPositionAndRotation(Dock.LandingPoint.position, Dock.LandingPoint.rotation);
                     break;
                 case Phase.Undocking:
-                    if (Move(Dock.LandingPoint, Dock.ApproachPoint, undockSeconds))
+                    if (Move())
                     {
                         Station.Docking.Release(PlayerId);
                         body.isKinematic = false;
@@ -260,8 +260,7 @@ namespace PulseFactor
             ship.Stop();
             body.isKinematic = true;
             t = 0f;
-            fromPos = transform.position;
-            fromRot = transform.rotation;
+            PlanMove(phase);
             if (phase == Phase.Landing)
             {
                 GameMessages.Post("msg.dock_autopilot");
@@ -270,15 +269,51 @@ namespace PulseFactor
             else if (phase == Phase.Undocking) UndockStarted?.Invoke();
         }
 
-        // Primeira metade: alinha no ponto inicial; segunda: segue ate o destino.
-        bool Move(Transform start, Transform end, float seconds)
+        // Pouso (2026-11-24): em vez de subir ate o ponto de aproximacao e descer de novo, a nave faz uma curva
+        // so: desliza ate ficar sobre a plataforma enquanto desce e encosta reto no fim. A decolagem sobe reto e
+        // sai para o ponto de aproximacao. Tudo no referencial da doca, que gira com a estacao.
+        void PlanMove(Phase phase)
         {
-            t += Time.deltaTime / seconds;
+            var pad = Dock.transform;
+            var land = pad.InverseTransformPoint(Dock.LandingPoint.position);
+            var landRot = Quaternion.Inverse(pad.rotation) * Dock.LandingPoint.rotation;
+            if (phase == Phase.Landing)
+            {
+                fromLocal = pad.InverseTransformPoint(transform.position);
+                fromRotLocal = Quaternion.Inverse(pad.rotation) * transform.rotation;
+                toLocal = land;
+                toRotLocal = landRot;
+                // Ponto de controle sobre a plataforma, numa altura entre a da nave e o pouso: a descida fica
+                // vertical so no final.
+                float height = Mathf.Max(land.y + 6f, Mathf.Lerp(land.y, fromLocal.y, 0.45f));
+                viaLocal = new Vector3(land.x, height, land.z);
+                float dist = Vector3.Distance(fromLocal, land);
+                moveSeconds = Mathf.Clamp(dist / 28f, 3f, landingSeconds);
+            }
+            else
+            {
+                var approach = pad.InverseTransformPoint(Dock.ApproachPoint.position);
+                fromLocal = land;
+                fromRotLocal = landRot;
+                toLocal = approach;
+                toRotLocal = landRot;
+                viaLocal = new Vector3(land.x, approach.y, land.z); // sobe reto e depois avanca
+                moveSeconds = undockSeconds;
+            }
+        }
+
+        bool Move()
+        {
+            t += Time.deltaTime / Mathf.Max(0.1f, moveSeconds);
             float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
-            Vector3 a = Vector3.Lerp(fromPos, start.position, Mathf.Clamp01(k * 2f));
-            Vector3 p = k < 0.5f ? a : Vector3.Lerp(start.position, end.position, (k - 0.5f) * 2f);
-            Quaternion r = Quaternion.Slerp(fromRot, end.rotation, k);
-            transform.SetPositionAndRotation(p, r);
+            // Bezier quadratica: de onde a nave esta, pelo ponto sobre a plataforma, ate o pouso.
+            var a = Vector3.Lerp(fromLocal, viaLocal, k);
+            var b = Vector3.Lerp(viaLocal, toLocal, k);
+            var local = Vector3.Lerp(a, b, k);
+            // Gira cedo (nos primeiros 60% ja esta alinhada) para a descida final ser limpa.
+            var rotLocal = Quaternion.Slerp(fromRotLocal, toRotLocal, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.6f)));
+            var pad = Dock.transform;
+            transform.SetPositionAndRotation(pad.TransformPoint(local), pad.rotation * rotLocal);
             return t >= 1f;
         }
     }

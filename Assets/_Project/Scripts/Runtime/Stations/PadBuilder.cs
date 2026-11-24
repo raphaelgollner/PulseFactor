@@ -142,18 +142,62 @@ namespace PulseFactor
             return textMaterial;
         }
 
+        // Guia de pouso no estilo da interface (2026-11-24): chevrons de fosforo empilhados que acendem em
+        // sequencia de cima para baixo e cantoneiras marcando a area de pouso. Cor = fosforo do tema.
         static void BuildArrow(Transform parent, float padSize)
         {
             var root = new GameObject("Arrow");
             root.transform.SetParent(parent, false);
-            root.transform.localPosition = new Vector3(0, padSize + 30f, 0);
-            var shaft = Part(root.transform, PrimitiveType.Cube, "Shaft", new Vector3(0, 14f, 0), new Vector3(6f, 22f, 6f), arrow);
-            Object.Destroy(shaft.GetComponent<Collider>());
-            var head = new GameObject("Head");
-            head.transform.SetParent(root.transform, false);
-            head.AddComponent<MeshFilter>().sharedMesh = PyramidDown(16f, 14f);
-            head.AddComponent<MeshRenderer>().sharedMaterial = arrow;
-            root.AddComponent<Bob>();
+            root.transform.localPosition = new Vector3(0, padSize * 0.5f + 18f, 0);
+            var chevrons = new LineRenderer[3];
+            for (int i = 0; i < chevrons.Length; i++)
+            {
+                float y = i * 9f, w = 9f - i * 1.2f;
+                chevrons[i] = Line(root.transform, "Chevron" + i, new[] { new Vector3(-w, y + 6f, 0), new Vector3(0, y, 0), new Vector3(w, y + 6f, 0) }, 1.6f, LineAlignment.View);
+            }
+            var blink = root.AddComponent<ChevronBlink>();
+            blink.Lines = chevrons;
+            root.AddComponent<Bob>().amplitude = 3f;
+
+            // Cantoneiras no chao da plataforma.
+            float h = padSize * 0.45f, c = padSize * 0.12f;
+            var corners = new GameObject("Corners");
+            corners.transform.SetParent(parent, false);
+            corners.transform.localPosition = new Vector3(0, 0.6f, 0);
+            foreach (var (sx, sz) in new[] { (1, 1), (-1, 1), (1, -1), (-1, -1) })
+            {
+                var line = Line(corners.transform, "Corner", new[]
+                {
+                    new Vector3(sx * h, 0, sz * (h - c)), new Vector3(sx * h, 0, sz * h), new Vector3(sx * (h - c), 0, sz * h),
+                }, 1.2f, LineAlignment.TransformZ);
+                line.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                for (int k = 0; k < line.positionCount; k++)
+                {
+                    var p = line.GetPosition(k);
+                    line.SetPosition(k, new Vector3(p.x, p.z, 0f)); // plano da plataforma (girado 90 graus)
+                }
+                blink.Extra.Add(line);
+            }
+        }
+
+        static LineRenderer Line(Transform parent, string name, Vector3[] points, float width, LineAlignment alignment)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var lr = go.AddComponent<LineRenderer>();
+            lr.useWorldSpace = false;
+            lr.positionCount = points.Length;
+            lr.SetPositions(points);
+            lr.widthMultiplier = width;
+            lr.alignment = alignment;
+            lr.numCornerVertices = 2;
+            lr.numCapVertices = 2;
+            lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            lr.receiveShadows = false;
+            lr.sharedMaterial = arrow;
+            var c = UiTheme.Ink;
+            lr.startColor = lr.endColor = c;
+            return lr;
         }
 
         static Mesh PyramidDown(float width, float height)
@@ -179,7 +223,17 @@ namespace PulseFactor
             guide = Emissive(new Color(1f, 0.6f, 0.15f), 1.2f);
             paint = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(1f, 0.75f, 0.35f) };
             holo = new Material(Shader.Find("Universal Render Pipeline/Unlit")) { color = new Color(0.35f, 0.85f, 1f, 0.6f) };
-            arrow = Transparent(new Color(0.25f, 0.65f, 1f, 0.45f));
+            // Linhas do guia de pouso: aditivo com cor por vertice (fosforo, com brilho do bloom).
+            arrow = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit"));
+            arrow.SetFloat("_Surface", 1f);
+            arrow.SetFloat("_Blend", 2f);
+            arrow.SetOverrideTag("RenderType", "Transparent");
+            arrow.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            arrow.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            arrow.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            arrow.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
+            arrow.SetFloat("_ZWrite", 0f);
+            arrow.SetColor("_BaseColor", Color.white * 2.2f);
         }
 
         public static Material Tint(Material baseMat, Color c)

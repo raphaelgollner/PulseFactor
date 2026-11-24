@@ -36,7 +36,6 @@ namespace PulseFactor
 
         // Painel lateral aberto (cockpit): a camera vira ate a tela e fecha o campo de visao para ler.
         public CockpitPanels Panels;
-        [SerializeField] float panelFill = 0.82f; // fracao da tela que o painel ocupa na largura
         Quaternion Look => LookSource ? Quaternion.Euler(LookSource.LookAngles.y, LookSource.LookAngles.x, 0f) : Quaternion.identity;
 
         Camera cam;
@@ -125,7 +124,7 @@ namespace PulseFactor
             switch (CurrentMode)
             {
                 case Mode.Cockpit:
-                    Snap();
+                    PlaceCockpit(dt, false);
                     break;
                 case Mode.ThirdPerson:
                     // Rotacao com leve atraso (peso); posicao presa a nave para nao tremer em alta velocidade.
@@ -153,11 +152,8 @@ namespace PulseFactor
             switch (CurrentMode)
             {
                 case Mode.Cockpit:
-                    var eye = ship.EyePoint ? ship.EyePoint : ship.transform;
-                    var view = ship.transform.rotation * Quaternion.Euler(ship.EyePitchDeg, 0f, 0f) * Look;
-                    var focus = PanelFocus(eye.position, out _);
-                    if (focus.HasValue) view = Quaternion.Slerp(view, focus.Value, Mathf.SmoothStep(0f, 1f, Panels.FocusAmount));
-                    transform.SetPositionAndRotation(eye.position, view * Shake());
+                    focusMount = Panels ? Panels.FocusMount : null;
+                    PlaceCockpit(0f, true);
                     break;
                 case Mode.ThirdPerson:
                     followRotation = ship.transform.rotation;
@@ -207,27 +203,69 @@ namespace PulseFactor
                 speed = Mathf.Clamp01(controller.Velocity.magnitude / Mathf.Max(1f, controller.Flight.EffectiveMaxSpeed(0f)));
             float third = CurrentMode == Mode.ThirdPerson ? 1f : 0.5f; // no cockpit o efeito e mais contido
             float fov = baseFov + (speed * speedFov + rush * boostFov) * third;
-            if (CurrentMode == Mode.Cockpit && ship && PanelFocus((ship.EyePoint ? ship.EyePoint : ship.transform).position, out float panelFov).HasValue)
-                fov = Mathf.Lerp(fov, panelFov, Mathf.SmoothStep(0f, 1f, Panels.FocusAmount));
-            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 1f - Mathf.Exp(-6f * dt));
+            if (CurrentMode == Mode.Cockpit && focusMount)
+            {
+                // Indo para um painel: o campo de visao acompanha a mesma animacao da posicao.
+                cam.fieldOfView = focusBlend < 1f ? Mathf.Lerp(fromFov, FocusFov, Mathf.SmoothStep(0f, 1f, focusBlend)) : FocusFov;
+                return;
+            }
+            if (CurrentMode == Mode.Cockpit && focusBlend < 1f) fov = Mathf.Lerp(fromFov, fov, Mathf.SmoothStep(0f, 1f, focusBlend));
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 1f - Mathf.Exp(-(CurrentMode == Mode.Cockpit && focusBlend < 1f ? 30f : 6f) * dt));
         }
 
-        // Rotacao que enquadra a tela do painel aberto e o campo de visao (vertical) para ela caber legivel.
-        Quaternion? PanelFocus(Vector3 eye, out float fov)
+        // ---------- Foco nos paineis (cockpit) ----------
+        // A camera sai do olho do piloto e desliza ate ficar de frente para a tela escolhida, na distancia em
+        // que ela ocupa ~85% da largura com campo de visao fixo. Trocar de painel anima de onde a camera
+        // esta ate o proximo; soltar o foco volta ao olho. Pose guardada no referencial da nave.
+        const float FocusFov = 50f, FocusSeconds = 0.65f, FocusFill = 0.85f;
+        Transform focusMount;
+        Vector3 fromLocalPos;
+        Quaternion fromLocalRot = Quaternion.identity;
+        float focusBlend = 1f, fromFov, focusWeight;
+
+        void EyePose(out Vector3 pos, out Quaternion rot)
         {
-            fov = baseFov;
-            var mount = Panels ? Panels.FocusMount : null;
-            if (!mount || Panels.FocusAmount <= 0f || !ship) return null;
-            var to = mount.position - eye;
-            float d = to.magnitude;
-            if (d < 1e-3f) return null;
+            var eye = ship.EyePoint ? ship.EyePoint : ship.transform;
+            pos = ship.transform.InverseTransformPoint(eye.position);
+            rot = Quaternion.Euler(ship.EyePitchDeg, 0f, 0f) * Look;
+        }
+
+        void PanelPose(Transform mount, out Vector3 pos, out Quaternion rot)
+        {
             float w = Mathf.Abs(mount.lossyScale.x), h = Mathf.Abs(mount.lossyScale.y);
             float aspect = cam ? Mathf.Max(0.5f, cam.aspect) : 16f / 9f;
-            float halfH = Mathf.Atan(w * 0.5f / d) / panelFill;              // meia largura necessaria
-            float vFromW = 2f * Mathf.Atan(Mathf.Tan(halfH) / aspect) * Mathf.Rad2Deg;
-            float vFromH = 2f * Mathf.Atan(h * 0.5f / d) / 0.8f * Mathf.Rad2Deg;
-            fov = Mathf.Clamp(Mathf.Max(vFromW, vFromH), 18f, baseFov);
-            return Quaternion.LookRotation(to / d, ship.transform.up);
+            float tanV = Mathf.Tan(FocusFov * 0.5f * Mathf.Deg2Rad);
+            float d = Mathf.Max(w * 0.5f / (FocusFill * tanV * aspect), h * 0.5f / (FocusFill * tanV), 0.12f);
+            var world = mount.position - mount.forward * d;
+            pos = ship.transform.InverseTransformPoint(world);
+            rot = Quaternion.Inverse(ship.transform.rotation) * Quaternion.LookRotation(mount.forward, mount.up);
+        }
+
+        void PlaceCockpit(float dt, bool instant)
+        {
+            var mount = Panels ? Panels.FocusMount : null;
+            if (mount != focusMount)
+            {
+                // Comeca a animacao a partir da pose atual da camera (mesmo vindo de outro painel).
+                fromLocalPos = ship.transform.InverseTransformPoint(transform.position);
+                fromLocalRot = Quaternion.Inverse(ship.transform.rotation) * transform.rotation;
+                fromFov = cam.fieldOfView;
+                focusMount = mount;
+                focusBlend = 0f;
+            }
+            Vector3 pos;
+            Quaternion rot;
+            if (mount) PanelPose(mount, out pos, out rot);
+            else EyePose(out pos, out rot);
+            focusBlend = instant ? 1f : Mathf.Min(1f, focusBlend + dt / FocusSeconds);
+            float k = Mathf.SmoothStep(0f, 1f, focusBlend);
+            if (k < 1f)
+            {
+                pos = Vector3.Lerp(fromLocalPos, pos, k);
+                rot = Quaternion.Slerp(fromLocalRot, rot, k);
+            }
+            focusWeight = mount ? k : 1f - k;
+            transform.SetPositionAndRotation(ship.transform.TransformPoint(pos), ship.transform.rotation * rot * (mount ? Quaternion.identity : Shake()));
         }
 
         // Tremor: ruido suave, mais forte no boost e logo depois de um tranco.

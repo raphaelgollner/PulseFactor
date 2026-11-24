@@ -255,3 +255,57 @@
 .theme-crt .tcm-info-logo { margin-bottom: 6px; }
 .theme-crt .manual-header { color: rgb(239, 227, 200); font-size: 14px; letter-spacing: 2px; margin-bottom: 8px; }
 .theme-crt .menu-logo-image { width: 760px; height: 213px; }
+
+/* ---------- 2026-11-24: terminal largo, barra de rolagem, boas-vindas, icones ---------- */
+.theme-crt .terminal, .theme-crt .terminal-wide { left: 2.5%; width: 95%; }
+
+/* Barra de rolagem no fosforo (antes era a cinza padrao). */
+.theme-crt .unity-scroller--vertical { width: 12px; background-color: rgba(0, 0, 0, 0); border-left-width: 1px; border-color: var(--pd); }
+.theme-crt .unity-scroller--horizontal { height: 12px; background-color: rgba(0, 0, 0, 0); border-top-width: 1px; border-color: var(--pd); }
+.theme-crt .unity-scroller .unity-base-slider__tracker { background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.theme-crt .unity-scroller .unity-base-slider__dragger { background-color: var(--pm); border-width: 0; border-radius: 0; }
+.theme-crt .unity-scroller .unity-base-slider__dragger:hover { background-color: var(--p); }
+.theme-crt .unity-scroller__low-button, .theme-crt .unity-scroller__high-button { display: none; }
+
+/* Boas-vindas de computador antigo. */
+.theme-crt .welcome { justify-content: center; padding-bottom: 0; }
+.theme-crt .welcome-box { width: 620px; padding: 26px 34px 22px 34px; align-items: flex-start; background-color: rgba(10, 6, 2, 0.9); border-width: 1px; border-color: var(--p); background-image: resource("Scanlines"); background-repeat: repeat repeat; background-size: 4px 3px; }
+.theme-crt .welcome-logo { margin-bottom: 14px; }
+.theme-crt .welcome-lines { font-size: 15px; color: var(--pm); white-space: normal; min-height: 66px; margin-bottom: 10px; }
+.theme-crt .welcome-hello { font-size: 14px; letter-spacing: 6px; color: var(--p); min-height: 18px; }
+.theme-crt .welcome-text { font-size: 40px; letter-spacing: 2px; padding: 0; margin: 2px 0 10px 0; background-color: rgba(0, 0, 0, 0); border-width: 0; min-height: 50px; }
+.theme-crt .welcome-box > .cf-stripes { width: 100%; transform-origin: left; margin-bottom: 0; }
+
+/* Icones das funcoes (cores da marca); invertem no botao ativo ou com o mouse em cima. */
+.ui-icon { position: absolute; left: 10px; top: 50%; width: 18px; height: 18px; margin-top: -9px; -unity-background-scale-mode: scale-to-fit; }
+.has-icon { padding-left: 36px; }
+.ui-icon-c1 { -unity-background-image-tint-color: rgb(239, 227, 200); }
+.ui-icon-c2 { -unity-background-image-tint-color: rgb(242, 182, 50); }
+.ui-icon-c3 { -unity-background-image-tint-color: rgb(236, 111, 30); }
+.ui-icon-c4 { -unity-background-image-tint-color: rgb(217, 64, 43); }
+.theme-crt .btn:hover > .ui-icon, .theme-crt .tab-active > .ui-icon, .theme-crt .cp-tab-active > .ui-icon, .theme-crt .btn-launch > .ui-icon,
+.theme-crt .btn-selected > .ui-icon { -unity-background-image-tint-color: var(--bg); }
+.theme-crt .menu-box .btn.pause-button.has-icon { padding-left: 44px; }
+.theme-crt .cp-tab.has-icon { padding-left: 34px; }
+.theme-crt .cp-tab > .ui-icon { width: 22px; height: 22px; margin-top: -11px; left: 8px; }
+.theme-crt .cp-screen .cp-tab.has-icon { padding-left: 22px; }
+.theme-crt .cp-screen .cp-tab > .ui-icon { width: 13px; height: 13px; margin-top: -7px; left: 5px; }
+.tcm-title-row { flex-direction: row; align-items: center; }
+.tcm-title-icon { position: relative; left: 0; top: 0; margin: 0 12px 0 0; width: 34px; height: 34px; }
+
+/* Mais cor nos menus: cabecalho da tabela em amarelo, recursos em creme, ganho em amarelo. */
+.theme-crt .market-row .cell { color: var(--p); }
+.theme-crt .market-row > .cell-wide { color: rgb(239, 227, 200); }
+.theme-crt .terminal-header .label-small { color: rgb(242, 182, 50); }
+.theme-crt .tcm-side-title, .theme-crt .cp-title-row .cp-text { color: rgb(242, 182, 50); }
+
+/* Painel lateral sem foco: mostra a aba principal, sem botoes (so leitura). */
+.theme-crt .cp-idle .cp-tab { opacity: 0.45; }
+.theme-crt .cp-idle .cp-tab-active { opacity: 0.8; }
+.theme-crt .cp-idle .cp-button { display: none; }
+
+/* Com icone o botao nao mede o proprio texto: abas dividem a largura e o DECOLAR tem tamanho fixo. */
+.theme-crt .terminal-tabs > .tab.has-icon { flex-grow: 1; min-width: 150px; -unity-text-align: middle-center; }
+.theme-crt .btn-launch.has-icon { min-width: 210px; -unity-text-align: middle-center; }
+/* Aviso no topo: largura do texto (a fonte de terminal e mais larga). */
+.theme-crt .notice { width: auto; max-width: 1500px; margin-left: 0; translate: -50% 0; padding: 5px 18px; }

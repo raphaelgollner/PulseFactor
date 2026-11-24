@@ -14,7 +14,7 @@ namespace PulseFactor
 
         public readonly InputAction Throttle, Strafe, Vertical, Roll, AimDelta, AimStick;
         public readonly InputAction FirePrimary, FireSecondary, Skill1, Skill2, Skill3;
-        public readonly InputAction Cruise, Warp, RequestDock, ToggleCamera, Interact, SelectTarget, Pause, FreeLook, Map, ClearTarget, Boost, PanelNext, PanelPrev, ToggleMarkers, ToggleWeapons, PanelLeft, PanelRight, RadarRange;
+        public readonly InputAction Cruise, Warp, RequestDock, ToggleCamera, Interact, SelectTarget, Pause, FreeLook, Map, ClearTarget, Boost, PanelNext, PanelPrev, ToggleMarkers, ToggleWeapons, PanelLeft, PanelRight, PanelCenter, RadarRange;
         public readonly InputAction DockedInteract, DockedBack;
 
         public PulseControls()
@@ -56,6 +56,7 @@ namespace PulseFactor
             PanelLeft = Button(Flight, "PanelLeft", "<Keyboard>/4", null);   // painel externo
             PanelRight = Button(Flight, "PanelRight", "<Keyboard>/5", null); // painel interno
             RadarRange = Button(Flight, "RadarRange", "<Keyboard>/r", null);
+            PanelCenter = Button(Flight, "PanelCenter", "<Keyboard>/tab", null); // foco na tela central
             ToggleMarkers = Button(Flight, "ToggleMarkers", "<Keyboard>/equals", null);
             ToggleWeapons = Button(Flight, "ToggleWeapons", "<Keyboard>/u", null);
             ClearTarget = Flight.AddAction("ClearTarget", InputActionType.Button);

@@ -67,6 +67,7 @@ namespace PulseFactor
             comms.Clear();
             comms.Active = true;
             comms.ShowHeader = true;
+            Panels.SetOpen(CockpitPanels.Side.Center); // a camera vai ate a tela da conversa
             yield return new WaitForSeconds(HeaderSeconds);
             comms.ShowHeader = false;
 
@@ -80,6 +81,7 @@ namespace PulseFactor
             Player.Wallet.Add(StartingGift);
             GameMessages.Post("msg.credits_received", StartingGift.ToString("N0"));
             comms.Clear(); // o radar volta
+            Panels.Close(); // a camera volta ao olho do piloto
 
             // Tela de controles; ao fechar, a nave e do jogador.
             Pause.OpenAt(PauseMenu.Page.Controls);

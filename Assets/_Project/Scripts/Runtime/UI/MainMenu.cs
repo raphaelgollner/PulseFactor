@@ -78,6 +78,10 @@ namespace PulseFactor
             });
             optionsButton = Btn(main, () => Show(options));
             quit = Btn(main, () => { confirmNewGame = false; Show(confirm); });
+            UiIcon.Add(continueButton, "resume", 2);
+            UiIcon.Add(newGame, "newgame", 1);
+            UiIcon.Add(optionsButton, "settings", 3);
+            UiIcon.Add(quit, "quit", 4);
 
             options = new VisualElement();
             box.Add(options);
@@ -88,6 +92,7 @@ namespace PulseFactor
             refreshVolumes = UiSounds.AddVolumeRows(options);
             UiTheme.AddThemeRow(options);
             optionsBack = Btn(options, () => Show(main));
+            UiIcon.Add(optionsBack, "back", 1);
 
             confirm = new VisualElement();
             box.Add(confirm);

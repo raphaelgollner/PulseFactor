@@ -15,8 +15,7 @@ namespace PulseFactor
         // id, chave do nome, folha em Resources (null = so a base). O primeiro e o padrao.
         public static readonly (string id, string nameKey, string sheet)[] Themes =
         {
-            ("crt", "theme.crt", "Theme_Crt"),
-            ("classic", "theme.classic", null),
+            ("crt", "theme.crt", "Theme_Crt"), // o tema classico saiu em 2026-11-24 (so cassette futurism)
         };
 
         // Cor do fosforo do tema CRT.
@@ -182,6 +181,7 @@ namespace PulseFactor
             void Refresh()
             {
                 label.text = Loc.T("settings.theme");
+                label.style.display = row.style.display = Themes.Length > 1 ? DisplayStyle.Flex : DisplayStyle.None;
                 foreach (var (b, id, key) in buttons)
                 {
                     b.text = Loc.T(key);

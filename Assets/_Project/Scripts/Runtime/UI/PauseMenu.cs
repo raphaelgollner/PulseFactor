@@ -60,6 +60,12 @@ namespace PulseFactor
             settingsButton = Btn(main, () => Show(settings));
             menuButton = Btn(main, () => { confirmMenu = true; Show(confirm); });
             quit = Btn(main, () => { confirmMenu = false; Show(confirm); });
+            UiIcon.Add(resume, "resume", 2);
+            UiIcon.Add(controlsButton, "controls", 1);
+            UiIcon.Add(howToButton, "manual", 3);
+            UiIcon.Add(settingsButton, "settings", 2);
+            UiIcon.Add(menuButton, "menu", 1);
+            UiIcon.Add(quit, "quit", 4);
 
             controls = new VisualElement();
             box.Add(controls);
@@ -68,6 +74,7 @@ namespace PulseFactor
             controls.Add(scroll);
             controlsList = Lbl(scroll, "pause-controls-text");
             back = Btn(controls, () => { if (closeOnBack) Close(); else Show(main); });
+            UiIcon.Add(back, "back", 1);
 
             howTo = new VisualElement();
             box.Add(howTo);
@@ -83,6 +90,7 @@ namespace PulseFactor
             howPrev = Btn(howNav, () => { howPage--; Show(howTo); });
             howNext = Btn(howNav, () => { howPage++; Show(howTo); });
             howToBack = Btn(howTo, () => Show(main));
+            UiIcon.Add(howToBack, "back", 1);
 
             settings = new VisualElement();
             box.Add(settings);
@@ -95,6 +103,7 @@ namespace PulseFactor
             refreshVolumes = UiSounds.AddVolumeRows(settings);
             UiTheme.AddThemeRow(settings);
             settingsBack = Btn(settings, () => Show(main));
+            UiIcon.Add(settingsBack, "back", 1);
 
             // Pergunta, aviso de que o progresso sera salvo (centralizado) e SIM / NAO.
             confirm = new VisualElement();

@@ -115,6 +115,12 @@ namespace PulseFactor
             ["phosphor.green"] = ("Verde", "Green"),
             ["phosphor.amber"] = ("Âmbar", "Amber"),
 
+            // Tela de boas-vindas da estacao
+            ["welcome.line1"] = ("> CONECTANDO A {0}...", "> CONNECTING TO {0}..."),
+            ["welcome.line2"] = ("> {0} · LINK SEGURO", "> {0} · SECURE LINK"),
+            ["welcome.line3"] = ("> ACESSO AUTORIZADO", "> ACCESS GRANTED"),
+            ["welcome.hello"] = ("BEM-VINDO À", "WELCOME TO"),
+
             // Manual de voo (Como jogar), uma secao por pagina
             ["manual.section"] = ("SEÇÃO {0:00}/{1:00} — {2}", "SECTION {0:00}/{1:00} — {2}"),
             ["manual.prev"] = ("◄ ANTERIOR", "◄ PREVIOUS"),
@@ -124,7 +130,7 @@ namespace PulseFactor
 
             // Controles
             ["controls.interact"] = ("F — terminal (docado)", "F — terminal (docked)"),
-            ["controls.panels"] = ("4 / 5 — painel externo / interno (de novo: próxima aba; segure: fecha)", "4 / 5 — external / internal panel (again: next tab; hold: close)"),
+            ["controls.panels"] = ("4 / 5 / Tab — painel externo / interno / tela central (de novo: próxima aba; segure: fecha; roda do mouse: abas)", "4 / 5 / Tab — external / internal panel / centre screen (again: next tab; hold: close; mouse wheel: tabs)"),
             ["controls.tabs"] = ("6 / 7 — aba anterior / seguinte do painel aberto", "6 / 7 — previous / next tab of the open panel"),
             ["controls.radar"] = ("R — alcance do radar (2 / 10 / 50 km)", "R — radar range (2 / 10 / 50 km)"),
             ["controls.warp"] = ("J — dobra guiada: mire no alvo, espere as barras; segure J para cancelar", "J — guided warp: aim at the target, wait for the bars; hold J to cancel"),

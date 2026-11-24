@@ -52,6 +52,32 @@ namespace PulseFactor
         }
     }
 
+    // Guia de pouso: os chevrons acendem um de cada vez, de cima para baixo; as cantoneiras pulsam.
+    public class ChevronBlink : MonoBehaviour
+    {
+        public LineRenderer[] Lines;
+        public readonly System.Collections.Generic.List<LineRenderer> Extra = new();
+        public float period = 1.1f;
+
+        void Update()
+        {
+            var ink = UiTheme.Ink;
+            float t = Time.time / period;
+            for (int i = 0; i < Lines.Length; i++)
+            {
+                if (!Lines[i]) continue;
+                // A fase anda de cima (ultimo) para baixo (primeiro).
+                float phase = Mathf.Repeat(t - (Lines.Length - 1 - i) / (float)Lines.Length, 1f);
+                float a = Mathf.Lerp(0.18f, 1f, Mathf.Clamp01(1f - phase * 2.2f));
+                var c = new Color(ink.r, ink.g, ink.b, a);
+                Lines[i].startColor = Lines[i].endColor = c;
+            }
+            float pulse = 0.55f + 0.35f * Mathf.Sin(Time.time * 3f);
+            foreach (var l in Extra)
+                if (l) l.startColor = l.endColor = new Color(ink.r, ink.g, ink.b, pulse);
+        }
+    }
+
     // Seta flutuando sobre a doca, subindo e descendo.
     public class Bob : MonoBehaviour
     {

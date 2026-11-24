@@ -10,14 +10,16 @@ namespace PulseFactor
     {
         enum Tab { Market, Contracts, Services, Shipyard, Storage }
 
-        const long WelcomeMs = 2000;
+        const long WelcomeMs = 3300; // tela de boas-vindas animada (logo, linhas digitadas, nome)
 
         public PlayerContext Player;
         public List<ResourceDef> Resources = new();
 
         VisualElement root, window, content, fixedContent, welcome;
-        Label title, corp, credits, testMode, cargoLabel, welcomeLabel;
-        Image corpLogo;
+        Label title, corp, credits, testMode, cargoLabel, welcomeLabel, welcomeLines, welcomeHello;
+        VisualElement welcomeBox, welcomeStripes;
+        IVisualElementScheduledItem welcomeAnim;
+        Image corpLogo, welcomeLogo;
         VisualElement cargoFill;
         Button tabMarket, tabContracts, tabServices, tabShipyard, tabStorage, language;
         ShipyardView shipyard;
@@ -35,8 +37,17 @@ namespace PulseFactor
 
             welcome = new VisualElement();
             welcome.AddToClassList("welcome");
-            welcomeLabel = Lbl(welcome, "welcome-text");
             root.Add(welcome);
+            // Tela de boas-vindas de computador antigo: logo, linhas de conexao digitadas e o nome com cursor.
+            welcomeBox = new VisualElement();
+            welcomeBox.AddToClassList("welcome-box");
+            welcome.Add(welcomeBox);
+            welcomeLogo = CorpLogo.Create(110, "welcome-logo");
+            welcomeBox.Add(welcomeLogo);
+            welcomeLines = Lbl(welcomeBox, "welcome-lines");
+            welcomeHello = Lbl(welcomeBox, "welcome-hello");
+            welcomeLabel = Lbl(welcomeBox, "welcome-text");
+            welcomeStripes = UiTheme.Stripes(welcomeBox);
 
             window = new VisualElement();
             window.AddToClassList("terminal");
@@ -68,6 +79,11 @@ namespace PulseFactor
             tabServices = Btn(tabs, "", () => SelectTab(Tab.Services), "tab");
             tabShipyard = Btn(tabs, "", () => SelectTab(Tab.Shipyard), "tab");
             tabStorage = Btn(tabs, "", () => SelectTab(Tab.Storage), "tab");
+            UiIcon.Add(tabMarket, "market", 2);
+            UiIcon.Add(tabContracts, "contracts", 1);
+            UiIcon.Add(tabServices, "services", 3);
+            UiIcon.Add(tabShipyard, "shipyard", 4);
+            UiIcon.Add(tabStorage, "storage", 2);
 
             content = new ScrollView();
             content.style.flexGrow = 1;
@@ -88,7 +104,9 @@ namespace PulseFactor
             var footer = Row(window, "terminal-header");
             footer.style.marginTop = 14;
             footer.Add(new VisualElement());
-            Btn(footer, "", Launch, "btn btn-launch").name = "launch";
+            var launchButton = Btn(footer, "", Launch, "btn btn-launch");
+            launchButton.name = "launch";
+            UiIcon.Add(launchButton, "launch", 1);
 
             Close();
             Loc.LanguageChanged += Refresh;
@@ -110,8 +128,44 @@ namespace PulseFactor
             root.style.display = DisplayStyle.Flex;
             window.style.display = DisplayStyle.None;
             welcome.style.display = DisplayStyle.Flex;
-            welcomeLabel.text = Loc.T("terminal.welcome", Loc.T("target." + Station.DisplayId));
+            PlayWelcome();
             root.schedule.Execute(Open).ExecuteLater(WelcomeMs);
+        }
+
+        // Linha do tempo (ms): caixa e logo piscando (0-500), linhas digitadas (400-1500), "BEM-VINDO A" e o
+        // nome letra a letra com cursor (1500-2500), faixas abrindo (2400-2900), e o terminal abre em 3300.
+        void PlayWelcome()
+        {
+            welcomeAnim?.Pause();
+            string corpId = Station.Def ? Station.Def.CorpId : null;
+            CorpLogo.Show(welcomeLogo, corpId, false);
+            string name = Loc.T("target." + Station.DisplayId).ToUpperInvariant();
+            string corpName = corpId != null ? Loc.T("corp." + corpId).ToUpperInvariant() : "";
+            string lines = Loc.T("welcome.line1", name) + "\n" + Loc.T("welcome.line2", corpName) + "\n" + Loc.T("welcome.line3");
+            string hello = Loc.T("welcome.hello");
+            float start = Time.unscaledTime;
+            int typed = -1;
+            welcomeLabel.text = welcomeLines.text = welcomeHello.text = "";
+            welcomeBox.style.opacity = 0f;
+            welcomeStripes.style.scale = new Scale(new Vector3(0f, 1f, 1f));
+            welcomeAnim = root.schedule.Execute(() =>
+            {
+                float ms = (Time.unscaledTime - start) * 1000f;
+                // Caixa aparece com tremida de tubo ligando.
+                welcomeBox.style.opacity = ms < 500f ? (Mathf.Repeat(ms, 90f) < 60f ? ms / 500f : 0.15f) : 1f;
+                welcomeLogo.style.opacity = ms < 600f ? (Mathf.Repeat(ms, 120f) < 70f ? 1f : 0.2f) : 1f;
+                int lineChars = Mathf.Clamp((int)((ms - 400f) / 1100f * lines.Length), 0, lines.Length);
+                welcomeLines.text = lines.Substring(0, lineChars) + (lineChars < lines.Length && ms > 400f ? "█" : "");
+                welcomeHello.text = ms > 1500f ? hello : "";
+                int nameChars = Mathf.Clamp((int)((ms - 1650f) / 850f * name.Length), 0, name.Length);
+                bool blink = Mathf.Repeat(ms, 500f) < 250f;
+                welcomeLabel.text = ms > 1650f ? name.Substring(0, nameChars) + (blink ? "█" : " ") : "";
+                if (nameChars != typed && nameChars > 0 && nameChars % 2 == 0) Sfx.Ui("ui_click", 0.18f);
+                typed = nameChars;
+                float open = Mathf.Clamp01((ms - 2400f) / 500f);
+                welcomeStripes.style.scale = new Scale(new Vector3(Mathf.SmoothStep(0f, 1f, open), 1f, 1f));
+            }).Every(30).Until(() => !welcome.visible || welcome.resolvedStyle.display == DisplayStyle.None || IsOpen);
+            Sfx.Ui("ui_notice", 0.6f);
         }
 
         public void Open()

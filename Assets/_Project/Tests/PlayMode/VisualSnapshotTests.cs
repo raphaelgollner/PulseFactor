@@ -171,6 +171,9 @@ namespace PulseFactor.Tests
             panels.SetTab(CockpitPanels.Side.Right, (int)CockpitPanels.RightTab.Status);
             yield return new WaitForSeconds(0.8f);
             yield return Shot("16_cockpit_right_panel", hud);
+            panels.SetOpen(CockpitPanels.Side.Center);
+            yield return new WaitForSeconds(0.9f);
+            yield return Shot("16b_cockpit_center_focus", hud);
             panels.Close();
         }
 
@@ -349,9 +352,27 @@ namespace PulseFactor.Tests
             yield return new WaitForSeconds(0.8f);
             yield return Shot("54_id_map_station", map.GetComponent<UIDocument>());
             map.Close();
-            Assert.IsTrue(player.Docking.RestoreDocked(player.Sectors.Stations[0], -1), "doca livre");
-            yield return new WaitForSeconds(3f);
-            yield return Shot("55_id_terminal", Object.FindAnyObjectByType<StationTerminal>().GetComponent<UIDocument>());
+            // Guia de pouso: pede doca perto da estacao e olha para a plataforma concedida.
+            var gollner = player.Sectors.Stations[0];
+            var near = gollner.Position + new Unity.Mathematics.double3(0, 400, -1500);
+            player.Ship.GetComponent<WorldAnchor>().SetWorld(near);
+            FloatingOrigin.Instance.Rebase(near);
+            yield return null;
+            player.Docking.RequestDock();
+            yield return null;
+            if (player.Docking.Dock)
+            {
+                player.Ship.transform.rotation = Quaternion.LookRotation(player.Docking.Dock.transform.position - player.Ship.transform.position);
+                yield return new WaitForSeconds(0.6f);
+                yield return Shot("56_id_dock_guide", hud);
+            }
+            player.Docking.ResetToFree();
+            Assert.IsTrue(player.Docking.RestoreDocked(gollner, -1), "doca livre");
+            var terminalDoc = Object.FindAnyObjectByType<StationTerminal>().GetComponent<UIDocument>();
+            yield return new WaitForSeconds(2.1f);
+            yield return Shot("57_id_welcome", terminalDoc);
+            yield return new WaitForSeconds(1.6f);
+            yield return Shot("55_id_terminal", terminalDoc);
             PlayerPrefs.SetString("pulse.ui_theme", theme);
             PlayerPrefs.SetString("pulse.ui_phosphor", phosphor);
         }

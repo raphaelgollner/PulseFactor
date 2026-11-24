@@ -18,13 +18,15 @@ namespace PulseFactor
     // Telas fisicas: ScreenMount_Center/Left/Right (e as antigas TopLeft/TopRight: feed curto e sistema).
     public class CockpitPanels : MonoBehaviour
     {
-        public enum Side { None, Left, Right }
+        public enum Side { None, Left, Right, Center }
         public enum LeftTab { Feed, Contacts, Contracts, Reputation }
         public enum RightTab { Status, Weapons, Inventory, Systems }
 
         static readonly string[] LeftKeys = { "cp.tab_feed", "cp.tab_contacts", "cp.tab_contracts", "cp.tab_reputation" };
         static readonly string[] RightKeys = { "cp.tab_status", "cp.tab_weapons", "cp.tab_inventory", "cp.tab_systems" };
         static readonly double[] Ranges = { 2000, 10000, 50000 };
+        static readonly string[] LeftIcons = { "feed", "contacts", "contracts", "reputation" };
+        static readonly string[] RightIcons = { "status", "weapons", "inventory", "systems" };
         const float HoldToClose = 0.5f;
 
         public PlayerContext Player;
@@ -38,7 +40,7 @@ namespace PulseFactor
         public LeftTab Left { get; private set; }
         public RightTab Right { get; private set; }
         public int RangeIndex { get; private set; } = 1;
-        public bool MouseMode => Open != Side.None;
+        public bool MouseMode => Open is Side.Left or Side.Right;
 
         // Abertura do painel (0..1, suavizado): a camera usa para virar ate a tela.
         public float FocusAmount { get; private set; }
@@ -220,6 +222,7 @@ namespace PulseFactor
                         b.AddToClassList("cp-tab");
                         p.tabs.Add(b);
                         p.tabButtons.Add(b);
+                        UiIcon.Add(b, (side == Side.Left ? LeftIcons : RightIcons)[i], i % 4 + 1);
                     }
                     p.body = new VisualElement();
                     p.body.AddToClassList("cp-body");
@@ -266,6 +269,7 @@ namespace PulseFactor
         public void Press(Side side)
         {
             if (side == Side.None) return;
+            if (side == Side.Center) { SetOpen(Open == Side.Center ? Side.None : Side.Center); return; }
             if (Open != side)
             {
                 SetOpen(side);
@@ -302,7 +306,7 @@ namespace PulseFactor
             Open = side;
             dirty = true;
             Sfx.Ui(side == Side.None ? "ui_close" : "ui_open");
-            if (side != Side.None)
+            if (side is Side.Left or Side.Right)
             {
                 UnityEngine.Cursor.lockState = CursorLockMode.None;
                 UnityEngine.Cursor.visible = true;
@@ -353,7 +357,7 @@ namespace PulseFactor
             get
             {
                 if (Open == Side.None) return null;
-                string kind = Open == Side.Left ? "Left" : "Right";
+                string kind = Open == Side.Left ? "Left" : Open == Side.Right ? "Right" : "Center";
                 foreach (var p in panels) if (p.kind == kind && p.mount) return p.mount;
                 return null;
             }
@@ -402,7 +406,7 @@ namespace PulseFactor
         // Painel aberto: cursor solto (nada pode travar de volta), scroll troca a aba, clique nas telas do cockpit.
         void HandleOpenPanelInput()
         {
-            if (Open == Side.None) return;
+            if (Open is not (Side.Left or Side.Right)) return;
             if (UnityEngine.Cursor.lockState != CursorLockMode.None) UnityEngine.Cursor.lockState = CursorLockMode.None;
             UnityEngine.Cursor.visible = true;
             var mouse = Mouse.current;
@@ -453,17 +457,12 @@ namespace PulseFactor
                 case "Left":
                 case "Right":
                     var side = p.kind == "Left" ? Side.Left : Side.Right;
+                    // Sem foco a tela continua util: mostra a aba principal (Feed / Status), sem interacao.
                     bool on = Open == side;
-                    p.root.EnableInClassList("cp-off", !on);
-                    p.standby.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
-                    p.tabs.style.display = p.body.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
-                    if (!on)
-                    {
-                        p.standbyLabel.text = Loc.T(side == Side.Left ? "cp.standby_left" : "cp.standby_right");
-                        p.signature = null;
-                        return;
-                    }
-                    if (refresh) UpdateSide(p, side);
+                    p.root.EnableInClassList("cp-idle", !on);
+                    p.standby.style.display = DisplayStyle.None;
+                    p.tabs.style.display = p.body.style.display = DisplayStyle.Flex;
+                    if (refresh) UpdateSide(p, side, !on);
                     break;
                 case "TopLeft": if (refresh) UpdateFeedShort(p); break;
                 case "TopRight": UpdateSystemShort(p); break;
@@ -590,10 +589,10 @@ namespace PulseFactor
             return r;
         }
 
-        void UpdateSide(Panel p, Side side)
+        void UpdateSide(Panel p, Side side, bool idle = false)
         {
             var keys = side == Side.Left ? LeftKeys : RightKeys;
-            int active = side == Side.Left ? (int)Left : (int)Right;
+            int active = idle ? 0 : side == Side.Left ? (int)Left : (int)Right;
             for (int i = 0; i < p.tabButtons.Count; i++)
             {
                 p.tabButtons[i].text = Loc.T(keys[i]);
@@ -601,9 +600,11 @@ namespace PulseFactor
             }
 
             rows.Clear();
+            var leftTab = idle ? LeftTab.Feed : Left;
+            var rightTab = idle ? RightTab.Status : Right;
             if (side == Side.Left)
             {
-                switch (Left)
+                switch (leftTab)
                 {
                     case LeftTab.Feed: FillFeed(); break;
                     case LeftTab.Contacts: FillContacts(); break;
@@ -613,7 +614,7 @@ namespace PulseFactor
             }
             else
             {
-                switch (Right)
+                switch (rightTab)
                 {
                     case RightTab.Status: FillStatus(); break;
                     case RightTab.Weapons: FillWeapons(); break;
@@ -624,7 +625,7 @@ namespace PulseFactor
 
             // So refaz a lista quando o conteudo muda (senao os botoes trocariam embaixo do cursor).
             var sig = new StringBuilder();
-            sig.Append(active).Append('|');
+            sig.Append(active).Append(idle).Append('|');
             foreach (var r in rows)
             {
                 sig.Append(r.text).Append(r.right).Append(r.cls).Append(Mathf.RoundToInt(r.bar * 100));
@@ -923,7 +924,8 @@ namespace PulseFactor
                         b.plane = b.icon = c + new Vector2(flatDir.x * rx, -flatDir.y * ry);
                         p.blips.Add(b);
                         bool named = marked || isRoute || t.Kind == TargetKind.Gate || t.DisplayId == mainBody;
-                        if (named && used < p.edgeLabels.Count)
+                        // Dois nomes no mesmo ponto da borda: so o primeiro aparece (a seta continua).
+                        if (named && used < p.edgeLabels.Count && !EdgeClash(p, used, b.icon))
                         {
                             var l = p.edgeLabels[used++];
                             l.style.display = DisplayStyle.Flex;
@@ -943,6 +945,17 @@ namespace PulseFactor
                 }
             }
             for (int i = used; i < p.edgeLabels.Count; i++) p.edgeLabels[i].style.display = DisplayStyle.None;
+        }
+
+        // Ja existe nome de borda perto deste ponto?
+        static bool EdgeClash(Panel p, int used, Vector2 at)
+        {
+            for (int i = 0; i < used; i++)
+            {
+                var l = p.edgeLabels[i];
+                if (Mathf.Abs(l.style.top.value.value - (at.y - 12f)) < 22f && Mathf.Abs((l.style.left.value.value + 107f) - at.x) < 200f) return true;
+            }
+            return false;
         }
 
         void DrawRadar(MeshGenerationContext ctx, Panel p)

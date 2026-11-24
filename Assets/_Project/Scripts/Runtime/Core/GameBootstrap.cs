@@ -506,6 +506,7 @@ namespace PulseFactor
             input.OnPanelNext += panels.NextTab;
             input.OnPanelPrev += panels.PrevTab;
             input.OnRadarRange += panels.CycleRange;
+            input.OnPanelCenter += () => { if (PanelsAllowed() && rig.CurrentMode == CameraRig.Mode.Cockpit) panels.Press(CockpitPanels.Side.Center); };
             input.OnMap += () => { panels.Close(); map.Toggle(); };
             input.OnToggleMarkers += () =>
             {

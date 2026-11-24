@@ -21,7 +21,7 @@ namespace PulseFactor
         // Deslocamento do reticulo em fracao da altura da tela (centro = 0).
         public Vector2 ReticleOffset { get; private set; }
 
-        public event Action OnToggleCamera, OnWarp, OnRequestDock, OnInteract, OnSelectTarget, OnPause, OnMap, OnClearTarget, OnPanelNext, OnPanelPrev, OnToggleMarkers, OnToggleWeapons, OnPanelLeft, OnPanelRight, OnRadarRange;
+        public event Action OnToggleCamera, OnWarp, OnRequestDock, OnInteract, OnSelectTarget, OnPause, OnMap, OnClearTarget, OnPanelNext, OnPanelPrev, OnToggleMarkers, OnToggleWeapons, OnPanelLeft, OnPanelRight, OnPanelCenter, OnRadarRange;
         public event Action<bool> OnFirePrimary, OnFireSecondary;
         public event Action<int> OnSkill;
 
@@ -56,6 +56,7 @@ namespace PulseFactor
             Controls.PanelLeft.performed += _ => OnPanelLeft?.Invoke();
             Controls.PanelRight.performed += _ => OnPanelRight?.Invoke();
             Controls.RadarRange.performed += _ => OnRadarRange?.Invoke();
+            Controls.PanelCenter.performed += _ => OnPanelCenter?.Invoke();
             Controls.Pause.performed += _ => OnPause?.Invoke();
             Controls.DockedBack.performed += _ => OnPause?.Invoke();
             Controls.FirePrimary.started += _ => OnFirePrimary?.Invoke(true);
