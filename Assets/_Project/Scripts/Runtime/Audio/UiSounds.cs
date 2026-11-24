@@ -23,7 +23,7 @@ namespace PulseFactor
             {
                 var button = ButtonOf(evt.target);
                 if (button == null || !button.enabledInHierarchy) return;
-                Sfx.Ui(button.ClassListContains("tab") || button.ClassListContains("panel-tab") ? "ui_tab" : "ui_click");
+                Sfx.Ui(button.ClassListContains("tab") || button.ClassListContains("panel-tab") ? "ui_tab" : "InterfaceClick");
             });
         }
 
@@ -62,13 +62,14 @@ namespace PulseFactor
             return Refresh;
         }
 
-        // Os tres volumes do jogo (menu principal e menu do Esc).
+        // Os volumes do jogo (menu principal e menu do Esc).
         public static System.Action AddVolumeRows(VisualElement parent)
         {
             var a = AddVolumeRow(parent, "settings.volume", () => Sfx.Master, v => Sfx.Master = v);
             var b = AddVolumeRow(parent, "settings.volume_sfx", () => Sfx.Effects, v => Sfx.Effects = v);
-            var c = AddVolumeRow(parent, "settings.volume_ui", () => Sfx.Interface, v => { Sfx.Interface = v; Sfx.Ui("ui_click"); });
-            return () => { a(); b(); c(); };
+            var c = AddVolumeRow(parent, "settings.volume_ui", () => Sfx.Interface, v => { Sfx.Interface = v; Sfx.Ui("InterfaceClick"); });
+            var d = AddVolumeRow(parent, "settings.volume_music", () => MusicPlayer.Volume, v => MusicPlayer.Volume = v);
+            return () => { a(); b(); c(); d(); };
         }
     }
 }

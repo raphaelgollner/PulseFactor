@@ -28,6 +28,7 @@ namespace PulseFactor
         {
             Time.timeScale = 1f;
             AudioListener.pause = false;
+            MusicPlayer.Play(MusicPlayer.Mode.Menu);
             UnityEngine.Cursor.lockState = CursorLockMode.None;
             UnityEngine.Cursor.visible = true;
 

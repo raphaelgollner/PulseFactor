@@ -251,8 +251,12 @@ namespace PulseFactor
 
         void Approach()
         {
-            Steer(dock.ApproachPoint.position, 0.7f);
-            if (Vector3.Distance(transform.position, dock.ApproachPoint.position) < 80f)
+            // Reserva expirada (demorou demais): segue para outro destino.
+            if (!station || !dock || station.Docking.AssignedDock(info.Id) != dock.index) { dock = null; PickDestination(); return; }
+            // Desacelera chegando perto (com 300 m/s a nave dava voltas sem nunca entrar no raio de pouso).
+            float d = Vector3.Distance(transform.position, dock.ApproachPoint.position);
+            Steer(dock.ApproachPoint.position, Mathf.Clamp(d / 900f, 0.12f, 0.7f));
+            if (d < 150f)
             {
                 BeginMove();
                 state = State.Landing;

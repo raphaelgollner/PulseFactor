@@ -46,6 +46,7 @@ namespace PulseFactor
 
         void Start()
         {
+            MusicPlayer.Play(MusicPlayer.Mode.Game);
             var save = SkipSave ? null : SaveSystem.Load(SaveSystem.DefaultPath);
             loaded = save;
             WeaponCatalog.Register(weapons);

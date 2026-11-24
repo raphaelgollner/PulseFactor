@@ -31,8 +31,14 @@ namespace PulseFactor
 
         public static float MaxNpcStay(DockSize size) => size switch { DockSize.P => 20f, DockSize.M => 45f, _ => 60f };
 
+        // Reserva sem pouso expira (2026-11-24): uma nave autorizada que nao pousa a tempo (ex.: NPC dando voltas
+        // sem acertar o ponto de aproximacao) prendia a unica doca P e a fila nunca andava. O jogador tem mais tempo.
+        public const double ReservationSeconds = 90, PlayerReservationSeconds = 300;
+        public const string PlayerId = "player";
+
         readonly string[] occupant;
         readonly double[] stayUntil;
+        readonly double[] reservedAt;
         readonly DockSize[] sizes;
         readonly HashSet<string> docked = new();
         readonly Dictionary<DockSize, List<string>> queues = new();
@@ -45,6 +51,7 @@ namespace PulseFactor
             sizes = dockSizes;
             occupant = new string[dockSizes.Length];
             stayUntil = new double[dockSizes.Length];
+            reservedAt = new double[dockSizes.Length];
             RequestRange = requestRange;
             foreach (DockSize s in System.Enum.GetValues(typeof(DockSize))) queues[s] = new List<string>();
         }
@@ -72,7 +79,7 @@ namespace PulseFactor
                 int free = queue.Count == 0 ? FreeDock(shipSize) : -1; // quem esta na fila tem prioridade
                 if (free >= 0)
                 {
-                    Occupy(free, shipId, stayUntil);
+                    Occupy(free, shipId, stayUntil, now);
                     return new DockRequestResult { granted = true, dockIndex = free };
                 }
                 queue.Add(shipId);
@@ -102,6 +109,7 @@ namespace PulseFactor
         public List<DockGrant> ProcessQueue(double now = 0)
         {
             var granted = new List<DockGrant>();
+            ExpireReservations(now);
             foreach (var kv in queues)
             {
                 var queue = kv.Value;
@@ -111,11 +119,23 @@ namespace PulseFactor
                     if (free < 0) break;
                     var ship = queue[0];
                     queue.RemoveAt(0);
-                    Occupy(free, ship, double.PositiveInfinity);
+                    Occupy(free, ship, double.PositiveInfinity, now);
                     granted.Add(new DockGrant { shipId = ship, dockIndex = free });
                 }
             }
             return granted;
+        }
+
+        // Libera docas reservadas ha tempo demais por quem nao pousou (as docadas nao expiram).
+        void ExpireReservations(double now)
+        {
+            for (int i = 0; i < occupant.Length; i++)
+            {
+                var id = occupant[i];
+                if (id == null || docked.Contains(id)) continue;
+                double limit = id == PlayerId ? PlayerReservationSeconds : ReservationSeconds;
+                if (now - reservedAt[i] > limit) { occupant[i] = null; stayUntil[i] = 0; }
+            }
         }
 
         public void SetStayUntil(string shipId, double until)
@@ -153,7 +173,7 @@ namespace PulseFactor
             int dock = preferred >= 0 && preferred < occupant.Length && occupant[preferred] == null && sizes[preferred] == size
                 ? preferred : FreeDock(size);
             if (dock < 0) return -1;
-            Occupy(dock, shipId, double.PositiveInfinity);
+            Occupy(dock, shipId, double.PositiveInfinity, 0);
             docked.Add(shipId);
             return dock;
         }
@@ -188,10 +208,11 @@ namespace PulseFactor
             return -1;
         }
 
-        void Occupy(int dock, string shipId, double until)
+        void Occupy(int dock, string shipId, double until, double now)
         {
             occupant[dock] = shipId;
             stayUntil[dock] = until;
+            reservedAt[dock] = now;
         }
     }
 }

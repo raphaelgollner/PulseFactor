@@ -292,7 +292,7 @@ namespace PulseFactor
             if (Open == side) return;
             Open = side;
             dirty = true;
-            Sfx.Ui(side == Side.None ? "ui_close" : "ui_open");
+            Sfx.Ui("OpenCloseShipPanel");
             if (side is Side.Left or Side.Right)
             {
                 UnityEngine.Cursor.lockState = CursorLockMode.None;
@@ -316,7 +316,7 @@ namespace PulseFactor
             else if (side == Side.Right) Right = (RightTab)Mathf.Clamp(index, 0, 3);
             if (Open != side) SetOpen(side);
             dirty = true;
-            Sfx.Ui("ui_click", 0.6f);
+            Sfx.Ui("ShipPanelClick", 0.8f);
         }
 
         // Roda do mouse: aba seguinte/anterior do painel aberto (dando a volta).
@@ -383,7 +383,7 @@ namespace PulseFactor
                 if (float.IsNaN(pos.x)) { Close(); return; } // clique fora da tela: sai do painel
                 var panel = p.doc.rootVisualElement.panel;
                 for (var e = panel?.Pick(pos); e != null; e = e.parent)
-                    if (e.userData is Action act) { act(); Sfx.Ui("ui_click", 0.7f); return; }
+                    if (e.userData is Action act) { act(); Sfx.Ui("ShipPanelClick"); return; }
                 return;
             }
         }

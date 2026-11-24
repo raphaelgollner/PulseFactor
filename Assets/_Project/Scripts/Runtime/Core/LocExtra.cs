@@ -21,6 +21,7 @@ namespace PulseFactor
             ["settings.volume"] = ("VOLUME GERAL", "MASTER VOLUME"),
             ["settings.volume_sfx"] = ("EFEITOS", "EFFECTS"),
             ["settings.volume_ui"] = ("INTERFACE", "INTERFACE"),
+            ["settings.volume_music"] = ("MÚSICA", "MUSIC"),
 
             ["terminal.ship"] = ("NAVE", "SHIP"),
             ["terminal.hangar"] = ("HANGAR", "HANGAR"),

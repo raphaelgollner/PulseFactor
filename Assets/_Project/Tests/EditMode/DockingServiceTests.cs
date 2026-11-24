@@ -4,6 +4,33 @@ namespace PulseFactor.Tests
 {
     public class DockingServiceTests
     {
+        // Bug do playtest (2026-11-24): estacao com uma doca P; um NPC autorizado que nunca pousa prendia a vaga
+        // e o jogador ficava para sempre "proximo da fila". A reserva expira e a vaga vai para a fila.
+        [Test]
+        public void Reservation_that_never_lands_expires_and_goes_to_the_queue()
+        {
+            var s = new DockingService(new[] { DockSize.P, DockSize.M, DockSize.G });
+            Assert.IsTrue(s.Request("npc", 100f, DockSize.P, 0).granted);
+            var r = s.Request(DockingService.PlayerId, 100f, DockSize.P, 1);
+            Assert.AreEqual(DockDenyReason.Queued, r.reason);
+            Assert.AreEqual(0, s.ProcessQueue(60).Count, "ainda dentro do prazo");
+            var grants = s.ProcessQueue(DockingService.ReservationSeconds + 1);
+            Assert.AreEqual(1, grants.Count);
+            Assert.AreEqual(DockingService.PlayerId, grants[0].shipId);
+            Assert.IsNull(s.AssignedDock("npc"));
+        }
+
+        [Test]
+        public void Docked_ships_never_expire()
+        {
+            var s = new DockingService(new[] { DockSize.P });
+            s.Request("npc", 100f, DockSize.P, 0);
+            s.MarkDocked("npc");
+            s.Request(DockingService.PlayerId, 100f, DockSize.P, 1);
+            Assert.AreEqual(0, s.ProcessQueue(10000).Count);
+            Assert.AreEqual(0, s.AssignedDock("npc"));
+        }
+
         [Test]
         public void Grants_free_dock_in_range()
         {
