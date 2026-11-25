@@ -53,8 +53,8 @@ Referência: print de "PAD 04" do Elite Dangerous (enviado no chat).
 - Câmera de docagem dentro de hangares fechados do kit: conferir se o enquadramento não atravessa paredes.
 
 ## Próximas etapas combinadas (2026-11-24, depois da fase 5)
-- Contratos de caça a piratas e Permissão de Abates da Federação.
-- Módulos em 3 tiers e skills (recarga de escudo, sobrecarga de armas/motor).
+- Contratos de caça a piratas e Permissão de Abates da Federação. **Fase 5, etapa 4.**
+- Módulos em 3 tiers e skills (recarga de escudo, sobrecarga de armas/motor). **Próxima: etapa 5.**
 - Sinais no radar: nave abandonada com carga, pedido de socorro (pode ser emboscada), destroços para sucata.
 - Escolta de comboios NPC entre estações.
 - Estações piratas e a Smoosh (risco de multa se uma patrulha escanear a carga).

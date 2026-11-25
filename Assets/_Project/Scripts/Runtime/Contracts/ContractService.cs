@@ -72,8 +72,31 @@ namespace PulseFactor
             var issuer = stations.Find(s => s.id == stationId);
             if (issuer == null) return new List<Contract>();
             var rng = new System.Random(stationId.GetHashCode() ^ (int)(Clock.Seconds / BoardRefreshSeconds));
-            return ContractGenerator.Generate(issuer, stations, (a, b) => Galaxy.JumpsBetween(a, b),
+            var list = ContractGenerator.Generate(issuer, stations, (a, b) => Galaxy.JumpsBetween(a, b),
                 id => PriceAt(issuer, id), Clock.Seconds, rng);
+            // Caca a piratas (fase 5): estacoes de setores com campo de piratas.
+            var field = PirateFieldIn(issuer.sectorId, rng);
+            if (field != null) list.Add(ContractGenerator.Hunt(issuer, field, rng, Clock.Seconds));
+            return list;
+        }
+
+        string PirateFieldIn(string sectorId, System.Random rng)
+        {
+            var sector = Galaxy ? Galaxy.sectors.Find(s => s.id == sectorId) : null;
+            if (!sector) return null;
+            var fields = sector.fields.FindAll(f => f.pirates && f.def);
+            return fields.Count > 0 ? fields[rng.Next(fields.Count)].def.id : null;
+        }
+
+        // Contrato de caca na hora (atalho F9).
+        public Contract DebugHunt(string stationId)
+        {
+            stations ??= BuildStationInfos();
+            var issuer = stations.Find(s => s.id == stationId);
+            var field = issuer != null ? PirateFieldIn(issuer.sectorId, new System.Random()) : null;
+            if (field == null) return null;
+            var c = ContractGenerator.Hunt(issuer, field, new System.Random(), Clock.Seconds);
+            return Log.Accept(c, Player.Ship.Cargo, Res, Clock.Seconds) == AcceptResult.Ok ? c : null;
         }
 
         int PriceAt(StationInfo station, string resourceId)
@@ -111,9 +134,18 @@ namespace PulseFactor
 
         public void Abandon(Contract c) => Log.Abandon(c.id, Player.Ship.Cargo, Player.Wallet, Reputation, Res);
 
-        // "Ferro ×20 → Posto Avançado Apollo"
-        public static string Describe(Contract c) =>
-            $"{Loc.T("target." + c.resourceId)} ×{c.quantity} → {Loc.T("target." + c.destinationStationId)}";
+        // "Ferro ×20 → Posto Avançado Apollo"; caca: "Caçar 3 piratas · Cinturão de Aster"
+        public static string Describe(Contract c) => c.type == ContractType.Hunt
+            ? Loc.T("contract.hunt_desc", c.quantity, Loc.T("target." + c.huntFieldId))
+            : $"{Loc.T("target." + c.resourceId)} ×{c.quantity} → {Loc.T("target." + c.destinationStationId)}";
+
+        // Linha curta para paineis e HUD (com o andamento).
+        public static string Progress(Contract c) => c.type switch
+        {
+            ContractType.Hunt => Loc.T("contract.hunt_progress", c.delivered, c.quantity, Loc.T("target." + c.huntFieldId)),
+            ContractType.Requisition => $"{Loc.T("target." + c.resourceId)} {c.delivered}/{c.quantity} → {Loc.T("target." + c.destinationStationId)}",
+            _ => $"{Loc.T("target." + c.resourceId)} ×{c.quantity} → {Loc.T("target." + c.destinationStationId)}",
+        };
 
         public static string FormatTime(double seconds)
         {

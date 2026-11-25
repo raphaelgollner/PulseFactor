@@ -27,8 +27,8 @@ namespace PulseFactor
         {
             if (c == null || c.state != ContractState.Available) return AcceptResult.NotAvailable;
             if (active.Count >= MaxActive) return AcceptResult.TooMany;
-            var r = res(c.resourceId);
-            if (!r) return AcceptResult.UnknownResource;
+            var r = c.type == ContractType.Hunt ? null : res(c.resourceId);
+            if (c.type != ContractType.Hunt && !r) return AcceptResult.UnknownResource;
             if (c.type == ContractType.Delivery)
             {
                 if (cargo.Free < c.quantity) return AcceptResult.NoCargoSpace;
@@ -48,7 +48,7 @@ namespace PulseFactor
             for (int i = active.Count - 1; i >= 0; i--)
             {
                 var c = active[i];
-                if (c.destinationStationId != stationId) continue;
+                if (c.type == ContractType.Hunt || c.destinationStationId != stationId) continue;
                 var r = res(c.resourceId);
                 if (!r) continue;
 
@@ -77,6 +77,22 @@ namespace PulseFactor
             return result;
         }
 
+        // Caca: um pirata do grupo a menos (quem matou nao importa). true = grupo eliminado (pago na hora).
+        public bool RecordHuntKill(string contractId, Wallet wallet, Reputation rep)
+        {
+            int i = active.FindIndex(x => x.id == contractId && x.type == ContractType.Hunt);
+            if (i < 0) return false;
+            var c = active[i];
+            c.delivered++;
+            if (c.Remaining > 0) return false;
+            c.state = ContractState.Completed;
+            wallet?.Add(c.reward);
+            rep?.Change(c.issuerCorpId, c.repGain);
+            active.RemoveAt(i);
+            Completed?.Invoke(c);
+            return true;
+        }
+
         // Contratos com prazo vencido falham (uma vez so). Retorna os que falharam agora.
         public List<Contract> Tick(double now, CargoHold cargo, Wallet wallet, Reputation rep, Func<string, ResourceDef> res)
         {
@@ -97,8 +113,8 @@ namespace PulseFactor
             var c = active[index];
             active.RemoveAt(index);
             c.state = ContractState.Failed;
-            var r = res(c.resourceId);
-            if (c.type == ContractType.Delivery && r) cargo.RemoveReserved(r, c.Remaining); // carga confiscada
+            var r = c.type == ContractType.Delivery ? res(c.resourceId) : null;
+            if (r) cargo.RemoveReserved(r, c.Remaining); // carga confiscada
             if (c.fine > 0) wallet.TrySpend(Math.Min(c.fine, wallet.Credits));           // nunca negativo
             rep?.Change(c.issuerCorpId, -c.repLoss);
             Failed?.Invoke(c);

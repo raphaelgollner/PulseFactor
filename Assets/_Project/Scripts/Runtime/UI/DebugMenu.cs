@@ -17,7 +17,7 @@ namespace PulseFactor
         static readonly long[] Amounts = { 1000, 10000, 100000, 1000000 };
 
         VisualElement root;
-        Label title, credits, perf, fuel, ship, warp, debts, frameInfo;
+        Label title, credits, perf, fuel, ship, warp, debts, frameInfo, huntInfo;
         readonly Label[] corpLabels = new Label[Corps.Length];
         float fps, perfTimer;
         int frames;
@@ -99,6 +99,25 @@ namespace PulseFactor
             });
             Btn(d, Loc.T("debug.debt_clear"), () => Player.Debts.Clear());
 
+            // Caca a piratas e permissao de abate.
+            huntInfo = Lbl(scroll, "label");
+            var hunt = Row(scroll);
+            Btn(hunt, Loc.T("debug.permit_on"), () => Player.Contracts?.Reputation?.Set(HuntRules.PermitCorp, HuntRules.PermitReputation));
+            Btn(hunt, Loc.T("debug.permit_off"), () => Player.Contracts?.Reputation?.Set(HuntRules.PermitCorp, HuntRules.PermitReputation - 1));
+            Btn(hunt, Loc.T("debug.hunt_new"), () =>
+            {
+                var id = NearestStationId();
+                var c = id != null && Player.Contracts ? Player.Contracts.DebugHunt(id) : null;
+                GameMessages.Post(c != null ? "msg.contract_accepted" : "debug.hunt_none", c != null ? ContractService.Describe(c) : "");
+            });
+            Btn(hunt, Loc.T("debug.hunt_finish"), () =>
+            {
+                var log = Player.Contracts ? Player.Contracts.Log : null;
+                var c = log != null ? System.Linq.Enumerable.FirstOrDefault(log.Active, x => x.type == ContractType.Hunt) : null;
+                if (c == null) return;
+                while (!log.RecordHuntKill(c.id, Player.Wallet, Player.Contracts.Reputation)) { }
+            });
+
             // Fisica e quadros (teste de desempenho).
             frameInfo = Lbl(scroll, "label");
             var rates = Row(scroll);
@@ -175,6 +194,8 @@ namespace PulseFactor
             long owed = 0;
             foreach (var e in Player.Debts.All) owed += e.amount;
             debts.text = Loc.T("debug.debts", owed.ToString("N0"));
+            var fed = Player.ReputationWith(HuntRules.PermitCorp);
+            huntInfo.text = Loc.T("debug.hunt", Loc.T(HuntRules.HasPermit(fed) ? "debug.yes" : "debug.no"), fed);
             frameInfo.text = Loc.T("debug.frames", FrameSettings.PhysicsHz, FrameSettings.FpsCap > 0 ? FrameSettings.FpsCap.ToString() : Loc.T("debug.fps_free"));
         }
 

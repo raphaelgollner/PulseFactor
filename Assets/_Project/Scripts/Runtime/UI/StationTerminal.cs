@@ -389,7 +389,16 @@ namespace PulseFactor
 
         void ContractCells(VisualElement row, Contract c, double now, bool active)
         {
-            Lbl(row, "cell").text = Loc.T(c.type == ContractType.Delivery ? "contract.type_delivery" : "contract.type_requisition");
+            Lbl(row, "cell").text = Loc.T(c.type == ContractType.Delivery ? "contract.type_delivery"
+                : c.type == ContractType.Hunt ? "contract.type_hunt" : "contract.type_requisition");
+            if (c.type == ContractType.Hunt)
+            {
+                Lbl(row, "cell cell-wide").text = Loc.T("contract.hunt_count", active ? $"{c.delivered}/{c.quantity}" : c.quantity.ToString());
+                Lbl(row, "cell cell-wide").text = Loc.T("target." + c.huntFieldId);
+                Lbl(row, "cell").text = $"{c.reward:N0} cr";
+                Lbl(row, "cell").text = active ? ContractService.FormatTime(c.TimeLeft(now)) : ContractService.FormatTime(c.duration);
+                return;
+            }
             var what = c.type == ContractType.Requisition && active
                 ? $"{Loc.T("target." + c.resourceId)} {c.delivered}/{c.quantity}"
                 : $"{Loc.T("target." + c.resourceId)} ×{c.quantity}";

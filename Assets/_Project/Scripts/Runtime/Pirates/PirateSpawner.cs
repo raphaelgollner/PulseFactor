@@ -38,9 +38,20 @@ namespace PulseFactor
             return true;
         }
 
-        void SpawnGroup()
+        // Grupo de um contrato de caca (marcado com o contrato para contar os abates).
+        public void SpawnHuntGroup(int size, string contractId)
         {
-            int size = rng.Next(groupSize.x, groupSize.y + 1);
+            rng ??= new System.Random(Seed);
+            generator ??= new PirateShipGenerator(Catalog);
+            if (!Field || size <= 0) return;
+            foreach (var p in SpawnGroup(size)) p.gameObject.AddComponent<HuntTag>().ContractId = contractId;
+        }
+
+        void SpawnGroup() => SpawnGroup(rng.Next(groupSize.x, groupSize.y + 1));
+
+        List<PiratePatrol> SpawnGroup(int size)
+        {
+            var group = new List<PiratePatrol>();
             var r = Field.Def.radius;
             var center = Field.Center + new double3((rng.NextDouble() * 2 - 1) * r, 0, (rng.NextDouble() * 2 - 1) * r);
             PiratePatrol leader = null;
@@ -49,7 +60,9 @@ namespace PulseFactor
                 var offset = i == 0 ? Vector3.zero : new Vector3((i % 2 == 0 ? 1 : -1) * 40f * ((i + 1) / 2), 0, -35f * ((i + 1) / 2));
                 var p = SpawnShip(center + (double3)(float3)offset, leader, offset);
                 leader ??= p;
+                group.Add(p);
             }
+            return group;
         }
 
         PiratePatrol SpawnShip(WorldPosition pos, PiratePatrol leader, Vector3 formation)

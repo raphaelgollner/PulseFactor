@@ -839,7 +839,8 @@ namespace PulseFactor
         }
 
         static string ContractShort(Contract c) =>
-            c.type == ContractType.Requisition
+            c.type == ContractType.Hunt ? ContractService.Progress(c)
+            : c.type == ContractType.Requisition
                 ? $"{Loc.T("target." + c.resourceId)} {c.delivered}/{c.quantity} → {Loc.T("target." + c.destinationStationId)}"
                 : $"{Loc.T("target." + c.resourceId)} ×{c.quantity} → {Loc.T("target." + c.destinationStationId)}";
 
@@ -852,6 +853,8 @@ namespace PulseFactor
                 var row = R(Loc.T("corp." + corp), Loc.T("cp.rep_value", v, Mathf.RoundToInt((rep?.DiscountFor(corp) ?? 0f) * 100)));
                 row.bar = (v - Reputation.Min) / (float)(Reputation.Max - Reputation.Min);
                 row.barCls = v >= HudIcons.AllyReputation ? "cp-fill-ally" : v < 0 ? "cp-fill-hostile" : "cp-fill-neutral";
+                if (corp == HuntRules.PermitCorp)
+                    R(Loc.T(HuntRules.HasPermit(v) ? "cp.permit_on" : "cp.permit_off", HuntRules.PermitReputation), null, HuntRules.HasPermit(v) ? "cp-contract" : "cp-muted");
                 var fine = Player.Fines.Get(corp);
                 if (fine != null)
                     R(Loc.T("cp.fine", fine.amount.ToString("N0")),

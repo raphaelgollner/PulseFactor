@@ -142,10 +142,14 @@ namespace PulseFactor
     {
         public int LootSeed;
 
+        // (nave, quem destruiu) — contratos de caca e permissao de abate.
+        public static event System.Action<NpcDeath, ShipHealth> Died;
+
         void Awake() => GetComponent<ShipHealth>().Destroyed += OnDestroyed;
 
         void OnDestroyed(ShipHealth killer)
         {
+            Died?.Invoke(this, killer);
             var health = GetComponent<ShipHealth>();
             var pos = transform.position;
             Impact.Spawn(pos, Vector3.up, 40f, 0.9f, new Color(1f, 0.55f, 0.2f));

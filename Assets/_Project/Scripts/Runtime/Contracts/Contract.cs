@@ -3,7 +3,22 @@ using System.Collections.Generic;
 
 namespace PulseFactor
 {
-    public enum ContractType { Delivery, Requisition }
+    public enum ContractType { Delivery, Requisition, Hunt }
+
+    // Caca a piratas (fase 5, etapa 4).
+    public static class HuntRules
+    {
+        public const int MinGroup = 3, MaxGroup = 5;
+        public const long BaseReward = 1500, PerPirate = 500;
+        public const double Duration = 1800;
+        public const int RepGain = 3, RepLoss = 2;
+        public const int PermitReputation = 5, Bounty = 300, KillsPerRep = 3;
+        public const string PermitCorp = "federation";
+
+        public static long Reward(int pirates) => BaseReward + PerPirate * pirates;
+        public static bool HasPermit(int federationRep) => federationRep >= PermitReputation;
+        public static int RepFromKills(int kills) => kills / KillsPerRep;
+    }
     public enum ContractState { Available, Active, Completed, Failed }
 
     // Entrega: a estacao fornece a carga e o jogador leva ao destino.
@@ -26,6 +41,7 @@ namespace PulseFactor
         public int repGain;
         public int repLoss;
         public ContractState state;
+        public string huntFieldId, huntSectorId; // caca: campo e setor do grupo pirata
 
         public int Remaining => quantity - delivered;
         public double TimeLeft(double now) => deadline - now;

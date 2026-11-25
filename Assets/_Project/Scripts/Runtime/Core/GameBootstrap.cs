@@ -648,6 +648,9 @@ namespace PulseFactor
             Player.Combat.Weapons = Player.Weapons;
             Player.Combat.Died += OnPlayerDied;
             Player.RequestRescue = CallRescue;
+            var hunts = gameObject.AddComponent<HuntService>();
+            hunts.Player = Player;
+            Player.Sectors.Loaded += _ => hunts.SectorLoaded();
             Player.Ship.gameObject.AddComponent<PlayerAlerts>().Player = Player;
             NpcLaw.Offense += OnOffense;
             if (Player.Fuel) Player.Fuel.Emptied += () => HudNotice.Show("notice.fuel_empty", 10f);

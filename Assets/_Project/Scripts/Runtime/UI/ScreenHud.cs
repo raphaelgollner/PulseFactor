@@ -268,8 +268,9 @@ namespace PulseFactor
         }
 
         // "ENTREGA  Ferro ×20 → Posto Avançado Apollo   28:41"
-        public static string ContractLine(Contract c, double now) =>
-            $"{Loc.T(c.type == ContractType.Delivery ? "contract.type_delivery" : "contract.type_requisition")}  " +
+        public static string ContractLine(Contract c, double now) => c.type == ContractType.Hunt
+            ? $"{Loc.T("contract.type_hunt")}  {ContractService.Progress(c)}   {ContractService.FormatTime(c.TimeLeft(now))}"
+            : $"{Loc.T(c.type == ContractType.Delivery ? "contract.type_delivery" : "contract.type_requisition")}  " +
             (c.type == ContractType.Requisition
                 ? $"{Loc.T("target." + c.resourceId)} {c.delivered}/{c.quantity} → {Loc.T("target." + c.destinationStationId)}"
                 : $"{Loc.T("target." + c.resourceId)} ×{c.quantity} → {Loc.T("target." + c.destinationStationId)}") +

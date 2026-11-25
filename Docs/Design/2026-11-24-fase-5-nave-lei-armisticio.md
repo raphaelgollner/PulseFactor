@@ -125,3 +125,24 @@ Os eventos de setor (vento solar, detritos, invasão pirata, missão humanitári
 - Como a IA (`CombatBrain`) passa a ignorar o jogador abaixo dos 25% e como a escolta recebe o alvo do líder.
 - Medir a maior viagem de dobra de um setor para calibrar a recarga.
 - Testes EditMode para as regras puras (dano por tipo, consumo, taxa de socorro, dívida parcial, contador de 25% com expiração, multas somadas e zeradas na morte, travas) e PlayMode para o fluxo de socorro e o armistício.
+
+---
+
+## 4. Caça a piratas e permissão de abate (aprovado em 2026-11-25)
+
+### 4.1 Permissão de abate
+- Só a Federação concede; liberada sozinha com reputação **5** com a Federação (GDD §18.2).
+- Com a permissão, cada pirata destruído pelo jogador paga **300 cr** na hora (feed) e a cada **3** piratas **+1** de reputação com a Federação. Sem ela, piratas só soltam contêineres.
+- A aba Reputação do cockpit mostra se o jogador tem a permissão.
+
+### 4.2 Contratos de caça
+- Nos murais das estações da Federação e das estações de setores com campo de asteroides com piratas.
+- Alvo: grupo de **3 a 5** piratas num campo do mesmo setor (aparecem quando o jogador está no setor; o campo vem no texto do contrato).
+- Recompensa **1.500 cr + 500 cr por pirata**, prazo **30 min**, **+3** de reputação com quem ofereceu. Cumprido ao destruir o grupo (sem voltar à estação); paga na hora; não ocupa o porão.
+- Falha (prazo): **−2** de reputação, sem multa. Pirata do grupo morto por outra nave conta. Entra no limite de contratos ativos.
+
+### 4.3 Atalhos (F9)
+- Dar/tirar a permissão (reputação da Federação em 5/4), gerar e aceitar um contrato de caça na estação mais próxima, concluir o contrato de caça ativo.
+
+## Próximas etapas
+- **Etapa 5:** módulos e habilidades (GDD §18.3) — precisa de muito teste para definir as melhorias; design próprio antes de começar.

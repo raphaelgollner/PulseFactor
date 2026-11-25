@@ -13,6 +13,27 @@ namespace PulseFactor
 
         // 3 a 6 ofertas. Entrega: algo que a emissora vende, para outra estacao.
         // Requisicao: algo que a emissora compra, entregue nela mesma.
+        // Caca: grupo de 3-5 piratas num campo do setor da estacao.
+        public static Contract Hunt(StationInfo issuer, string fieldId, Random rng, double now)
+        {
+            int size = rng.Next(HuntRules.MinGroup, HuntRules.MaxGroup + 1);
+            return new Contract
+            {
+                id = $"hunt-{issuer.id}-{(long)now}-{rng.Next(100000)}",
+                type = ContractType.Hunt,
+                issuerStationId = issuer.id,
+                issuerCorpId = issuer.corpId,
+                quantity = size,
+                reward = HuntRules.Reward(size),
+                duration = HuntRules.Duration,
+                repGain = HuntRules.RepGain,
+                repLoss = HuntRules.RepLoss,
+                huntFieldId = fieldId,
+                huntSectorId = issuer.sectorId,
+                state = ContractState.Available,
+            };
+        }
+
         public static List<Contract> Generate(StationInfo issuer, IReadOnlyList<StationInfo> others,
             Func<string, string, int> jumps, Func<string, int> price, double now, Random rng)
         {
