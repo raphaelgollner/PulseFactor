@@ -64,13 +64,36 @@ def banner():
 
 
 def background():
-    bg = space(1920, 1080, 41)
-    # escurece o centro, onde fica a coluna de texto
-    mask = Image.new("L", bg.size, 0)
-    ImageDraw.Draw(mask).rectangle((560, 0, 1360, 1080), fill=150)
-    mask = mask.filter(ImageFilter.GaussianBlur(120))
-    bg = Image.composite(Image.new("RGB", bg.size, BG), bg, mask)
-    bg.save(os.path.join(OUT, "background.png"))
+    """Fundo que emenda sozinho (o itch repete na horizontal e na vertical): nebulosa desenhada com copias nas
+    bordas e desfocada sobre o ladrilho 3x3; estrelas e linhas de varredura com periodo que divide o tamanho."""
+    w, h = 1920, 1080
+    rng = random.Random(41)
+    neb = Image.new("RGB", (w, h), BG)
+    d = ImageDraw.Draw(neb)
+    for _ in range(18):
+        x, y = rng.uniform(0, w), rng.uniform(0, h)
+        r = rng.uniform(0.10, 0.30) * w
+        c = rng.choice([(30, 16, 7), (24, 13, 6), (36, 20, 9), (17, 11, 12)])
+        for dx in (-w, 0, w):
+            for dy in (-h, 0, h):
+                d.ellipse((x + dx - r, y + dy - r, x + dx + r, y + dy + r), fill=c)
+    big = Image.new("RGB", (w * 3, h * 3))
+    for i in range(3):
+        for j in range(3):
+            big.paste(neb, (i * w, j * h))
+    big = big.filter(ImageFilter.GaussianBlur(w / 14))
+    img = Image.blend(Image.new("RGB", (w, h), BG), big.crop((w, h, 2 * w, 2 * h)), 0.85)
+    d = ImageDraw.Draw(img)
+    for _ in range(int(w * h / 2600)):
+        x, y = rng.randrange(w), rng.randrange(h)
+        b = rng.choice([80, 110, 150, 200])
+        d.point((x, y), fill=(b, int(b * 0.92), int(b * 0.8)))
+    for _ in range(int(w * h / 90000)):
+        x, y = rng.randrange(2, w - 2), rng.randrange(2, h - 2)
+        d.ellipse((x - 1, y - 1, x + 1, y + 1), fill=(245, 235, 215))
+    for y in range(0, h, 3):  # 1080 / 3: as linhas continuam certinhas no proximo ladrilho
+        d.line((0, y, w, y), fill=(0, 0, 0))
+    img.save(os.path.join(OUT, "background.png"))
 
 
 def cover():
