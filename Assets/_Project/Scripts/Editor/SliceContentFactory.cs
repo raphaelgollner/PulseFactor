@@ -139,7 +139,7 @@ namespace PulseFactor.EditorTools
             PlaceApolloFacingGollner(aster);
             FederalStation(aster, r);
             Elevate(aster, FederalStationId, 10);
-            BodyModel(aster, "aster", "Planets/earthlike01.obj", "Planets/earthlike_texture.png", "Planets/earthlike_normal.png", "Planets/earthlike01_ring.png");
+            BodyModel(aster, "aster", "Planets/earthlike01.obj", "Planets/Generated/aster_color.png", "Planets/Generated/aster_normal.png", "Planets/earthlike01_ring.png");
             Station(aster, "halden_foundry", "magna", StationStyle.IndustrialOutpost, IndustrialDocks, "luna", 5e6, 180, r,
                 Sell("construction", 0.9f), Sell("alloys", 0.95f), Sell("scrap", 0.9f),
                 Buy("iron", 1.3f), Buy("titanium", 1.3f), Buy("coal", 1.3f), Buy("energy_cells", 1.25f), Buy("rations", 1.25f));
@@ -395,6 +395,16 @@ namespace PulseFactor.EditorTools
         }
 
         // Modelo proprio de um corpo celeste: malha + textura de cor e normal (mapa de rugosidade fica para depois).
+        static void Sharpen(string path)
+        {
+            if (AssetImporter.GetAtPath(path) is not TextureImporter t) return;
+            if (t.maxTextureSize >= 4096 && t.anisoLevel >= 8 && t.mipmapEnabled) return;
+            t.maxTextureSize = 4096;
+            t.anisoLevel = 8;
+            t.mipmapEnabled = true;
+            t.SaveAndReimport();
+        }
+
         static void BodyModel(SectorDef s, string id, string meshFile, string colorFile, string normalFile, string ringFile) =>
             BodyModel(s, id, meshFile, colorFile, normalFile, ringFile, Color.white);
 
@@ -411,6 +421,9 @@ namespace PulseFactor.EditorTools
                 importer.textureType = TextureImporterType.NormalMap;
                 importer.SaveAndReimport();
             }
+            // Nitidez de perto (2026-11-25): ate 4K, filtro anisotropico; o mipmap reduz com a distancia.
+            Sharpen($"{PrefabsDir}/{colorFile}");
+            Sharpen(normalPath);
             var mat = Asset<Material>($"{MatDir}/M_Body_{id}.mat", () => new Material(Shader.Find("Universal Render Pipeline/Lit")));
             mat.SetTexture("_BaseMap", color);
             mat.SetColor("_BaseColor", tint);

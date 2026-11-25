@@ -17,22 +17,24 @@ namespace PulseFactor
 
         static Color C(float r, float g, float b) => new(r, g, b, 1f);
 
+        // Clima de cada setor (pedido do autor, 2026-11-25): Aster vivo e acolhedor, Venera quente, Nulus sombrio,
+        // Centaurus sobrio e discreto, Glacio frio, Nymora verde toxico; o Cinturao segue ambar empoeirado.
         static readonly Palette[] palettes =
         {
             // azul-petroleo com laranja
-            new() { deep = C(0.004f, 0.008f, 0.018f), a = C(0.03f, 0.2f, 0.34f), b = C(0.42f, 0.17f, 0.05f), core = C(1f, 0.78f, 0.55f), density = 0.6f, seed = new(3.1f, 7.7f, 1.3f), band = new(0.25f, 1f, 0.1f) },
+            new() { deep = C(0.008f, 0.016f, 0.04f), a = C(0.07f, 0.34f, 0.62f), b = C(0.56f, 0.3f, 0.12f), core = C(1f, 0.9f, 0.76f), density = 0.72f, seed = new(3.1f, 7.7f, 1.3f), band = new(0.25f, 1f, 0.1f) },
             // roxo com magenta
-            new() { deep = C(0.01f, 0.005f, 0.02f), a = C(0.22f, 0.07f, 0.4f), b = C(0.5f, 0.08f, 0.24f), core = C(1f, 0.7f, 0.9f), density = 0.55f, seed = new(21.4f, 2.2f, 9.8f), band = new(-0.4f, 1f, 0.3f) },
+            new() { deep = C(0.006f, 0.006f, 0.008f), a = C(0.12f, 0.12f, 0.14f), b = C(0.09f, 0.1f, 0.12f), core = C(0.78f, 0.78f, 0.8f), density = 0.22f, seed = new(21.4f, 2.2f, 9.8f), band = new(-0.4f, 1f, 0.3f) },
             // ambar empoeirado (cinturao)
             new() { deep = C(0.014f, 0.009f, 0.005f), a = C(0.4f, 0.2f, 0.06f), b = C(0.3f, 0.09f, 0.04f), core = C(1f, 0.85f, 0.6f), density = 0.7f, seed = new(11.9f, 30.2f, 4.4f), band = new(0.1f, 1f, -0.5f) },
             // verde-agua com azul
-            new() { deep = C(0.003f, 0.012f, 0.014f), a = C(0.04f, 0.3f, 0.24f), b = C(0.06f, 0.14f, 0.42f), core = C(0.75f, 1f, 0.9f), density = 0.5f, seed = new(5.5f, 14.1f, 26.6f), band = new(0.6f, 1f, 0.2f) },
+            new() { deep = C(0.022f, 0.008f, 0.004f), a = C(0.62f, 0.26f, 0.06f), b = C(0.52f, 0.08f, 0.04f), core = C(1f, 0.86f, 0.52f), density = 0.72f, seed = new(5.5f, 14.1f, 26.6f), band = new(0.6f, 1f, 0.2f) },
             // vermelho escuro com azul frio
-            new() { deep = C(0.012f, 0.004f, 0.006f), a = C(0.4f, 0.06f, 0.05f), b = C(0.05f, 0.13f, 0.34f), core = C(1f, 0.75f, 0.7f), density = 0.5f, seed = new(40.3f, 8.8f, 17.2f), band = new(-0.2f, 1f, -0.3f) },
+            new() { deep = C(0.002f, 0.002f, 0.005f), a = C(0.1f, 0.04f, 0.17f), b = C(0.03f, 0.05f, 0.11f), core = C(0.55f, 0.5f, 0.75f), density = 0.34f, seed = new(40.3f, 8.8f, 17.2f), band = new(-0.2f, 1f, -0.3f) },
             // gelo: azul palido com ciano (Glacio)
-            new() { deep = C(0.004f, 0.008f, 0.016f), a = C(0.12f, 0.24f, 0.42f), b = C(0.05f, 0.32f, 0.38f), core = C(0.85f, 0.95f, 1f), density = 0.45f, seed = new(9.2f, 33.1f, 12.5f), band = new(0.3f, 1f, 0.5f) },
+            new() { deep = C(0.004f, 0.01f, 0.022f), a = C(0.16f, 0.34f, 0.56f), b = C(0.32f, 0.52f, 0.62f), core = C(0.9f, 0.97f, 1f), density = 0.5f, seed = new(9.2f, 33.1f, 12.5f), band = new(0.3f, 1f, 0.5f) },
             // violeta com verde-agua (Nymora)
-            new() { deep = C(0.008f, 0.006f, 0.018f), a = C(0.18f, 0.1f, 0.38f), b = C(0.04f, 0.3f, 0.3f), core = C(0.9f, 0.85f, 1f), density = 0.55f, seed = new(17.7f, 4.6f, 22.9f), band = new(-0.5f, 1f, -0.1f) },
+            new() { deep = C(0.004f, 0.012f, 0.004f), a = C(0.2f, 0.46f, 0.08f), b = C(0.32f, 0.38f, 0.04f), core = C(0.86f, 1f, 0.6f), density = 0.6f, seed = new(17.7f, 4.6f, 22.9f), band = new(-0.5f, 1f, -0.1f) },
         };
 
         static readonly Dictionary<string, int> known = new()

@@ -2,7 +2,7 @@
 
 Cada pixel da textura equirretangular vira um ponto na esfera e o ruido e amostrado em 3D, entao nao ha
 costura na longitude nem beliscao nos polos. Saida: Assets/_Project/Prefabs/Planets/Generated/<id>_color.png
-e <id>_normal.png. Aster continua com a textura propria (earthlike).
+e <id>_normal.png. Aster (planeta inicial, "casa") tem textura propria gerada aqui desde 2026-11-25.
 
     python Docs/Art/make_planets.py            # tudo
     python Docs/Art/make_planets.py venera     # so um corpo
@@ -212,6 +212,34 @@ def nulus(w=2048, h=1024):
     save("nulus", col, hgt, w, h, 7.0)
 
 
+def aster(w=4096, h=2048):
+    """Planeta inicial: oceano azul vivo, continentes verdes, desertos perto do equador, gelo nos polos e nuvens."""
+    p, lat, lon = sphere(w, h)
+    q = warp(p, 0.8, 301)
+    land = norm01(fbm(q, 8, 1.7, 302))
+    coast = 0.56
+    sea = land < coast
+    depth = np.clip((coast - land) / coast, 0, 1)
+    ocean = palette(depth, [(0, (64, 150, 196)), (0.08, (34, 108, 170)), (0.35, (16, 62, 132)), (1, (8, 30, 82))])
+    elev = np.clip((land - coast) / (1 - coast), 0, 1)
+    moist = norm01(fbm(p, 5, 2.2, 303))
+    alat = np.abs(lat)
+    dry = smooth(1 - np.abs(alat - np.radians(24)) / np.radians(14), 0.2, 1.0) * (1 - moist * 0.8)  # cinturao de desertos
+    green = palette(elev, [(0, (78, 128, 60)), (0.3, (52, 104, 48)), (0.6, (96, 108, 70)), (0.8, (128, 116, 100)), (1, (226, 226, 230))])
+    desert = palette(elev, [(0, (196, 170, 116)), (0.6, (170, 130, 90)), (1, (210, 200, 190))])
+    tundra = smooth(alat, np.radians(52), np.radians(64))[:, None]
+    lcol = green * (1 - dry[:, None]) + desert * dry[:, None]
+    lcol = lcol * (1 - tundra * 0.6) + np.array([150, 150, 140]) * tundra * 0.6
+    col = np.where(sea[:, None], ocean, lcol)
+    polar = smooth(alat + (fbm(p, 4, 4.0, 304) - 0.5) * 0.18, np.radians(70), np.radians(76))[:, None]
+    col = col * (1 - polar) + np.array([236, 242, 248]) * polar
+    clouds = norm01(fbm(warp(p, 1.4, 305) * np.array([1, 1.8, 1], np.float32), 7, 2.4, 306))
+    a = np.clip((clouds - 0.58) / 0.3, 0, 1)[:, None] * 0.8
+    col = col * (1 - a) + np.array([250, 252, 255]) * a
+    hgt = np.where(sea, 0.0, elev * 0.8) + a[:, 0] * 0.04
+    save("aster", col, hgt, w, h, 5.0)
+
+
 # Luas: rocha com crateras, cada uma com a sua paleta (escuro, meio, claro) e quantidade de crateras.
 MOONS = {
     "luna": ((48, 48, 52), (128, 128, 134), (206, 206, 210), 300, 201),
@@ -226,7 +254,7 @@ MOONS = {
 }
 
 
-def moon(name, w=1024, h=512):
+def moon(name, w=4096, h=2048):  # 4K: vistas de perto ficavam borradas (2026-11-25); o mipmap cuida da distancia
     dark, mid, light, count, seed = MOONS[name]
     p, lat, lon = sphere(w, h)
     base = norm01(fbm(warp(p, 0.4, seed), 6, 2.4, seed + 1))
@@ -238,7 +266,7 @@ def moon(name, w=1024, h=512):
     save(name, col, hgt, w, h, 6.0)
 
 
-BODIES = {"venera": venera, "nymora": nymora, "centaurus": centaurus, "glacio": glacio, "nulus": nulus}
+BODIES = {"aster": aster, "venera": venera, "nymora": nymora, "centaurus": centaurus, "glacio": glacio, "nulus": nulus}
 
 if __name__ == "__main__":
     wanted = sys.argv[1:] or list(BODIES) + list(MOONS)

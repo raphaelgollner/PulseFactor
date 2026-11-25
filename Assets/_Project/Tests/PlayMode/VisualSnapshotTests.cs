@@ -315,7 +315,7 @@ namespace PulseFactor.Tests
             var boot = Object.FindAnyObjectByType<GameBootstrap>();
             var player = boot.Player;
             player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
-            foreach (var id in new[] { "venera", "nymora", "centaurus", "glacio", "nulus" })
+            foreach (var id in new[] { "aster", "venera", "nymora", "centaurus", "glacio", "nulus" })
             {
                 var sector = boot.galaxy.sectors.Find(s => s.id == id);
                 player.Sectors.Jump(sector, sector.gates[0].id);
@@ -329,13 +329,25 @@ namespace PulseFactor.Tests
                 yield return null;
                 var ship = player.Ship.transform;
                 ship.rotation = Quaternion.LookRotation(body.Position.ToLocal(FloatingOrigin.Instance.Origin) - ship.position);
-                yield return new WaitForSeconds(0.4f);
+                yield return new WaitForSeconds(2f);
                 yield return Shot("40_planet_" + id, null);
                 if (id == "centaurus")
                 {
                     ship.rotation = Quaternion.LookRotation(sun + Vector3.up * 0.05f);
                     yield return new WaitForSeconds(0.4f);
                     yield return Shot("41_sun_flare", null);
+                }
+                if (id == "aster")
+                {
+                    // Lua de perto (textura 4K).
+                    var moon = Object.FindObjectsByType<CelestialBody>(FindObjectsSortMode.None).First(b => b.Id == "luna");
+                    var mpos = moon.Position + (Unity.Mathematics.double3)(Unity.Mathematics.float3)(dir * (float)(moon.Radius * 1.6));
+                    player.Ship.GetComponent<WorldAnchor>().SetWorld(mpos);
+                    FloatingOrigin.Instance.Rebase(mpos);
+                    yield return null;
+                    ship.rotation = Quaternion.LookRotation(moon.Position.ToLocal(FloatingOrigin.Instance.Origin) - ship.position);
+                    yield return new WaitForSeconds(0.6f);
+                    yield return Shot("40b_moon_luna", null);
                 }
             }
         }

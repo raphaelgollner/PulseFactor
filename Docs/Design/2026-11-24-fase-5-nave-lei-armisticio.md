@@ -144,5 +144,10 @@ Os eventos de setor (vento solar, detritos, invasão pirata, missão humanitári
 ### 4.3 Atalhos (F9)
 - Dar/tirar a permissão (reputação da Federação em 5/4), gerar e aceitar um contrato de caça na estação mais próxima, concluir o contrato de caça ativo.
 
+## 4.5 Identidade dos setores (pedido do autor, 2026-11-25)
+- **Música por setor:** o nome do arquivo diz onde ela toca ("13. Echoes from the Station - Aster"); uma faixa pode valer para vários setores ("Stellar Rift - Cinturao - Centaurus - Venera"); "- Menu" é a do menu. No jogo, toca a lista do setor atual (1–2 voltas por faixa, transição suave); ao trocar de setor, a lista muda com transição.
+- **Céu por setor:** Aster mais vivo (paz, sensação de casa); Venera mais quente; Nulus mais sombrio e misterioso; Centaurus sóbrio, pouco detalhe; Glacio tons frios; Nymora verde, tóxico/radioativo.
+- **Texturas:** nova textura para o planeta Aster (a atual, feita à mão, não ficou boa); luas com mais resolução, respeitando o LOD.
+
 ## Próximas etapas
 - **Etapa 5:** módulos e habilidades (GDD §18.3) — precisa de muito teste para definir as melhorias; design próprio antes de começar.

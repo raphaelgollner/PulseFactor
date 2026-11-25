@@ -46,7 +46,6 @@ namespace PulseFactor
 
         void Start()
         {
-            MusicPlayer.Play(MusicPlayer.Mode.Game);
             var save = SkipSave ? null : SaveSystem.Load(SaveSystem.DefaultPath);
             loaded = save;
             WeaponCatalog.Register(weapons);
@@ -94,6 +93,7 @@ namespace PulseFactor
             scatter.Camera = cam;
             scatter.Sectors = sectors;
             sectors.Loaded += s => sky.Apply(s.id, s.sunDirection);
+            sectors.Loaded += s => MusicPlayer.PlaySector(s.id); // cada setor com as suas musicas
 
             var route = new GameObject("Route").AddComponent<RouteService>();
             route.Galaxy = galaxy;
