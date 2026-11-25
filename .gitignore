@@ -72,3 +72,6 @@ desktop.ini
 
 # Imagens dos posts (ficam so locais; os textos vao no Git)
 /Docs/Posts/**/*.png
+/Docs/Posts/**/*.gif
+/Docs/Posts/**/*.jpg
+/Docs/Itch/Alpha1/*.png

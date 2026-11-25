@@ -67,14 +67,14 @@ namespace PulseFactor.EditorTools
 
             long mb = new FileInfo(zip).Length / (1024 * 1024);
             Debug.Log($"[PulseFactor] Build pronto em {Path.GetFullPath(folder)} — zip: {Path.GetFullPath(zip)} ({mb} MB).");
-            EditorUtility.RevealInFinder(zip);
+            if (!Application.isBatchMode) EditorUtility.RevealInFinder(zip);
         }
 
         static string ReadMe(string version)
         {
             string data = $"%USERPROFILE%\\AppData\\LocalLow\\{PlayerSettings.companyName}\\{PlayerSettings.productName}";
             return
-$@"PULSE FACTOR - pre-alpha {version}
+$@"PULSE FACTOR - ALPHA 1 ({version})
 ==========================================
 
 Valeu por testar! Isto e uma versao de desenvolvimento: espere bugs, falhas e tosquices :)
@@ -89,17 +89,19 @@ PRIMEIROS PASSOS
 
 CONTROLES PRINCIPAIS
   Mouse ............... mirar / pilotar          |  W / S: acelerar / desacelerar
-  A / D ............... strafe lateral           |  Espaco / C: subir / descer
+  A / D ............... strafe lateral           |  Espaco / Ctrl: subir / descer
   Q / E ............... girar                    |  Shift: boost
-  T ................... marcar alvo na mira      |  J: dobra (precisa de alvo ou rota)
+  C ................... cruzeiro                 |  X: parada total
+  T ................... marcar alvo na mira      |  J: dobra guiada (segure J para cancelar)
   L ................... pedir docagem (ate 2 km) |  F: terminal (docado)
   M ................... mapa do sistema          |  V: primeira / terceira pessoa
   U ................... travar / liberar armas   |  Botoes do mouse: grupos de armas
+  4 / 5 / Tab ......... telas do cockpit         |  R: alcance do radar
   =  .................. mostrar / esconder marcacoes do HUD
-  Esc ................. menu
+  Esc ................. menu (manual de voo, controles, configuracoes)
 
 TECLAS DE DESENVOLVIMENTO
-  F9 .................. menu de debug (adicionar / remover creditos)
+  F9 .................. menu de desenvolvimento (creditos, combustivel, nave, reputacao, multas)
   F10 ................. apaga o save e comeca um jogo novo (cuidado!)
 
 ACHOU UM BUG? Mande no Discord ou no Zap:
