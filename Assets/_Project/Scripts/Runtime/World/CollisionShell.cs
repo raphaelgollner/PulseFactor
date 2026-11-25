@@ -60,7 +60,7 @@ namespace PulseFactor
             bool any = false;
             foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (!r.TryGetComponent<MeshFilter>(out var f) || !f.sharedMesh) continue;
+                if (!r.TryGetComponent<MeshFilter>(out var f) || !f.sharedMesh || Spins(r.transform, root.transform)) continue;
                 var m = inv * r.transform.localToWorldMatrix;
                 var local = Transform(f.sharedMesh.bounds, m);
                 if (!any) { bounds = local; any = true; } else bounds.Encapsulate(local);
@@ -133,6 +133,15 @@ namespace PulseFactor
             g.solid = new bool[hit.Length];
             for (int i = 0; i < hit.Length; i++) g.solid[i] = !outside[i];
             return g;
+        }
+
+        // Peca que gira (script Turn_Move do kit): o centro do portal e as partes moveis nao entram na casca.
+        static bool Spins(Transform t, Transform root)
+        {
+            for (var p = t; p && p != root; p = p.parent)
+                foreach (var mb in p.GetComponents<MonoBehaviour>())
+                    if (mb && mb.GetType().Name == "Turn_Move") return true;
+            return false;
         }
 
         static void MarkBox(Grid g, bool[] hit, Vector3 min, Vector3 max)

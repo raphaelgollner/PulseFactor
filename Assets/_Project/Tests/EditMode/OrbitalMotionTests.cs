@@ -35,6 +35,10 @@ namespace PulseFactor.Tests
             Assert.AreEqual(a["planet"], b["planet"]);
             Assert.AreEqual(5000, math.length(b["moon"]), 1e-6);
             Assert.AreNotEqual(a["moon"].x, b["moon"].x);
+            // Bug do playtest (2026-11-25): o calculo alterava o setor e as luas aceleravam sem parar.
+            Assert.AreEqual(0f, sector.bodies[1].orbitAngleDeg, "o setor nao muda");
+            var again = OrbitalMotion.BodyPositions(sector, OrbitalMotion.MoonPeriod / 4);
+            Assert.AreEqual(b["moon"].x, again["moon"].x, 1e-6, "mesmo instante, mesma posicao");
         }
     }
 }

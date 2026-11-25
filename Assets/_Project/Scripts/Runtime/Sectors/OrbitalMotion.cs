@@ -42,7 +42,8 @@ namespace PulseFactor
             var moving = new List<SolarSystemDef.Body>(s.bodies.Count);
             foreach (var b in s.bodies)
             {
-                var copy = b;
+                // Copia: Body e classe (alterar o angulo do original mexia no setor e somava a cada passo).
+                var copy = new SolarSystemDef.Body { id = b.id, parentId = b.parentId, radius = b.radius, orbitDistance = b.orbitDistance, orbitAngleDeg = b.orbitAngleDeg, isStar = b.isStar };
                 if (!string.IsNullOrEmpty(b.parentId)) copy.orbitAngleDeg = (float)((b.orbitAngleDeg + MoonAngle(t)) % 360.0);
                 moving.Add(copy);
             }

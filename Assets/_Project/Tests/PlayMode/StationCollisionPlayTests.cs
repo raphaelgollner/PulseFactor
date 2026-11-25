@@ -33,6 +33,14 @@ namespace PulseFactor.Tests
             yield return null;
             Physics.SyncTransforms();
             var sectors = Object.FindAnyObjectByType<GameBootstrap>().Player.Sectors;
+            foreach (var gate in sectors.Gates)
+            {
+                if (!gate) continue;
+                var c = gate.transform.position;
+                var f = gate.transform.forward;
+                bool hit = Physics.Linecast(c - f * 400f, c + f * 400f, out var h, ~0, QueryTriggerInteraction.Ignore) && h.transform.IsChildOf(gate.transform);
+                Assert.IsFalse(hit, gate.DisplayId + ": o meio do portal tem que ficar livre (" + (hit ? h.collider.name : "") + ")");
+            }
             foreach (var station in sectors.Stations)
             {
                 if (!station || station.Def.style != StationStyle.Prefab) continue;
