@@ -328,8 +328,13 @@ namespace PulseFactor.Tests
                 FloatingOrigin.Instance.Rebase(pos);
                 yield return null;
                 var ship = player.Ship.transform;
-                ship.rotation = Quaternion.LookRotation(body.Position.ToLocal(FloatingOrigin.Instance.Origin) - ship.position);
-                yield return new WaitForSeconds(2f);
+                // A nave volta para a mira do jogador: aponta para o corpo a cada quadro e encaixa a camera.
+                for (int f = 0; f < 40; f++)
+                {
+                    ship.rotation = Quaternion.LookRotation(body.Position.ToLocal(FloatingOrigin.Instance.Origin) - ship.position);
+                    player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+                    yield return null;
+                }
                 yield return Shot("40_planet_" + id, null);
                 if (id == "centaurus")
                 {
@@ -346,6 +351,7 @@ namespace PulseFactor.Tests
                     FloatingOrigin.Instance.Rebase(mpos);
                     yield return null;
                     ship.rotation = Quaternion.LookRotation(moon.Position.ToLocal(FloatingOrigin.Instance.Origin) - ship.position);
+                    player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
                     yield return new WaitForSeconds(0.6f);
                     yield return Shot("40b_moon_luna", null);
                 }

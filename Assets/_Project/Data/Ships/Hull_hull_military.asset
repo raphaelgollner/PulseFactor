@@ -22,7 +22,7 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  baseHp: 200
+  baseHp: 300
   references:
     version: 2
     RefIds: []

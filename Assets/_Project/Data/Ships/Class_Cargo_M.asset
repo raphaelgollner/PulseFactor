@@ -30,7 +30,7 @@ MonoBehaviour:
   boostCapacity: 200
   scannerRange: 6000
   startingHull: {fileID: 11400000, guid: 0e20824905c7f0d47a989b39409f68cd, type: 2}
-  shieldCapacity: 250
+  shieldCapacity: 375
   shieldRegen: 16
   shieldRegenDelay: 4
   energyCapacity: 200

@@ -9,6 +9,7 @@ Shader "Hidden/PulseFactor/Finish"
         _Sharpen ("Nitidez", Range(0, 1)) = 0.35
         _Halation ("Halo nas luzes", Range(0, 1)) = 0.25
         _Grain ("Granulacao", Range(0, 0.1)) = 0.018
+        _Curve ("Curvatura da tela", Range(0, 0.2)) = 0
     }
     SubShader
     {
@@ -27,6 +28,7 @@ Shader "Hidden/PulseFactor/Finish"
             float _Sharpen;
             float _Halation;
             float _Grain;
+            float _Curve;
 
             float3 Tap(float2 uv) { return SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv).rgb; }
 
@@ -39,6 +41,12 @@ Shader "Hidden/PulseFactor/Finish"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 float2 uv = input.texcoord;
                 float2 px = _BlitTexture_TexelSize.xy;
+
+                // Curvatura da tela: as laterais "dobram" de leve, como num monitor redondo; fora da tela = preto.
+                float2 d = uv - 0.5;
+                uv = 0.5 + d * (1.0 + _Curve * dot(d, d) * 4.0) / (1.0 + _Curve);
+                float2 q = abs(uv - 0.5) * 2.0;
+                float frame = _Curve > 0.0 ? smoothstep(1.0, 0.985, max(q.x, q.y)) : 1.0;
 
                 float3 c = Tap(uv);
                 float3 n = Tap(uv + float2(0, px.y));
@@ -63,6 +71,8 @@ Shader "Hidden/PulseFactor/Finish"
                 float g = Hash(uv * _ScreenParams.xy + frac(_Time.y * 7.13) * 91.7) - 0.5;
                 col += g * _Grain * (1.0 - saturate(Luma(col) * 1.4));
 
+                // Cantos escurecem um pouco junto com a curvatura.
+                col *= frame * lerp(1.0, saturate(1.0 - dot(d, d) * 0.6), saturate(_Curve * 10.0));
                 return half4(max(col, 0.0), 1.0);
             }
             ENDHLSL

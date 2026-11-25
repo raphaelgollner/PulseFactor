@@ -67,4 +67,4 @@ Referência: print de "PAD 04" do Elite Dangerous (enviado no chat).
 
 ## Notas de playtest para a próxima rodada de ajustes
 - Terminal, aba Serviços: o campo do nome da nave (caixa branca) destoa do tema CRT; usar fundo escuro, texto e borda de fósforo, como o botão "Renomear". **Feito na fase 5, etapa 1.**
-- Centaurus (gigante gasoso) aparece como um ponto a ~3,2 raios na foto de teste (40_planet_centaurus); provável LOD dos planetas grandes. Investigar quando o autor pedir (2026-11-25).
+- Centaurus (gigante gasoso) aparece como um ponto a ~3,2 raios na foto de teste (40_planet_centaurus); provável LOD dos planetas grandes. **Resolvido (2026-11-25): não era bug do jogo; a foto de teste deixava o planeta fora do quadro.**

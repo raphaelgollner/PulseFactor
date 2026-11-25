@@ -559,10 +559,13 @@ namespace PulseFactor.EditorTools
 
         // ---------- Dados ----------
 
+        // Fase 5 (2026-11-25): +50% de escudo e casco em todas as naves (o pirata matava rapido demais).
+        const float DurabilityBoost = 1.5f;
+
         static HullTypeDef Hull(string id, int hp)
         {
             var h = Asset<HullTypeDef>($"{ShipsData}/Hull_{id}.asset");
-            h.id = id; h.baseHp = hp;
+            h.id = id; h.baseHp = Mathf.RoundToInt(hp * DurabilityBoost);
             EditorUtility.SetDirty(h);
             return h;
         }
@@ -659,7 +662,7 @@ namespace PulseFactor.EditorTools
 
         static void Combat(ShipClassDef c, float shield, float regen, float energy, float recharge)
         {
-            c.shieldCapacity = shield;
+            c.shieldCapacity = Mathf.Round(shield * DurabilityBoost);
             c.shieldRegen = regen;
             c.shieldRegenDelay = 4f;
             c.energyCapacity = energy;

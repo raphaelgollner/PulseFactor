@@ -12,6 +12,9 @@ namespace PulseFactor
         static ChromaticAberration chroma;
         static LensDistortion lens;
         static Vignette vignette;
+        static FilmGrain grain;
+        static Bloom bloomFx;
+        static Texture2D dirtTexture;
 
         const float BaseVignette = 0.24f;
 
@@ -30,7 +33,7 @@ namespace PulseFactor
             volume.isGlobal = true;
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
 
-            var bloom = profile.Add<Bloom>(true);
+            var bloom = bloomFx = profile.Add<Bloom>(true);
             bloom.threshold.Override(0.95f);
             bloom.intensity.Override(0.95f);
             bloom.scatter.Override(0.72f);
@@ -38,6 +41,7 @@ namespace PulseFactor
             bloom.highQualityFiltering.Override(true);
             // Sujeira de lente: aparece so onde ha luz forte (sol, explosoes, motores).
             var dirt = Resources.Load<Texture2D>("LensDirt");
+            dirtTexture = dirt;
             if (dirt)
             {
                 bloom.dirtTexture.Override(dirt);
@@ -56,7 +60,7 @@ namespace PulseFactor
             flare.streaksThreshold.Override(0.4f);
             flare.chromaticAbberationIntensity.Override(0.6f);
 
-            var grain = profile.Add<FilmGrain>(true);
+            grain = profile.Add<FilmGrain>(true);
             grain.type.Override(FilmGrainLookup.Thin1);
             grain.intensity.Override(0.12f);
             grain.response.Override(0.85f);
@@ -84,7 +88,23 @@ namespace PulseFactor
 
             volume.profile = profile;
             if (cam) FinishPass.Install(cam);
+            GraphicsOptions.Changed -= ApplyOptions;
+            GraphicsOptions.Changed += ApplyOptions;
+            ApplyOptions();
             return volume;
+        }
+
+        // Opcoes graficas: efeito de filme CRT (granulacao, halo, sujeira de lente) e curvatura da tela.
+        public static void ApplyOptions()
+        {
+            bool film = GraphicsOptions.CrtFilm;
+            if (grain) grain.intensity.value = film ? 0.12f : 0f;
+            if (bloomFx && dirtTexture) bloomFx.dirtIntensity.value = film ? 2.2f : 0f;
+            var m = FinishPass.Material;
+            if (!m) return;
+            m.SetFloat("_Grain", film ? 0.018f : 0f);
+            m.SetFloat("_Halation", film ? 0.25f : 0.08f);
+            m.SetFloat("_Curve", GraphicsOptions.Curvature ? GraphicsOptions.CurveAmount : 0f);
         }
 
         // 0 = voo normal; 1 = boost cheio / dobra.
