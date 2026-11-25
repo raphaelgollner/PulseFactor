@@ -67,7 +67,7 @@ namespace PulseFactor
             director.fill.transform.SetParent(director.transform, false);
             director.fill.type = LightType.Directional;
             director.fill.shadows = LightShadows.None;
-            director.fill.intensity = 0.45f;
+            director.fill.intensity = 0.22f;
             return director;
         }
 
@@ -88,16 +88,18 @@ namespace PulseFactor
             }
 
             // O lado sem sol nunca fica preto: recebe a cor da nebulosa (ambiente + luz de preenchimento).
+            // Bem suave e quase sem cor (2026-11-25): so para o lado sem sol nao ficar preto; a luz e do sol.
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Color.Lerp(p.a, Color.white, 0.25f) * 0.38f;
-            RenderSettings.ambientEquatorColor = Color.Lerp(p.a, p.b, 0.5f) * 0.3f;
-            RenderSettings.ambientGroundColor = Color.Lerp(p.b, Color.white, 0.15f) * 0.26f;
+            var grey = new Color(0.5f, 0.52f, 0.56f);
+            RenderSettings.ambientSkyColor = Color.Lerp(Color.Lerp(p.a, Color.white, 0.25f), grey, 0.7f) * 0.16f;
+            RenderSettings.ambientEquatorColor = Color.Lerp(Color.Lerp(p.a, p.b, 0.5f), grey, 0.7f) * 0.12f;
+            RenderSettings.ambientGroundColor = Color.Lerp(p.b, grey, 0.7f) * 0.1f;
 
             var side = Vector3.Cross(sun, Vector3.up);
             if (side.sqrMagnitude < 1e-4f) side = Vector3.right;
             var from = (-sun + side.normalized * 0.6f - Vector3.up * 0.45f).normalized; // de tras e de baixo
             fill.transform.rotation = Quaternion.LookRotation(-from);
-            fill.color = Color.Lerp(p.b, p.a, 0.35f) * 2.2f;
+            fill.color = Color.Lerp(Color.Lerp(p.b, p.a, 0.35f), grey, 0.65f) * 1.2f;
         }
     }
 }

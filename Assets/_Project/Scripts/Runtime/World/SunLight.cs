@@ -9,13 +9,37 @@ namespace PulseFactor
         Light sun;
         CelestialBody body;
 
+        const float BaseIntensity = 2.1f;
+
+        // Quanto do sol esta coberto por outro corpo, visto da camera (0 = nada, 1 = tudo), com penumbra suave.
+        float Eclipse(WorldPosition from)
+        {
+            var toSun = body.Position.value - from.value;
+            double sunDist = Unity.Mathematics.math.length(toSun);
+            var dir = toSun / sunDist;
+            double sunAngle = body.Radius / sunDist;
+            float worst = 0f;
+            foreach (var t in TargetRegistry.All)
+            {
+                if (t is not CelestialBody other || other == body || other.EmitsLight) continue;
+                var toBody = other.Position.value - from.value;
+                double along = Unity.Mathematics.math.dot(toBody, dir);
+                if (along <= 0 || along > sunDist) continue;
+                double apart = Unity.Mathematics.math.length(toBody - dir * along) / along; // angulo entre os centros
+                double bodyAngle = other.Radius / along;
+                double cover = (bodyAngle + sunAngle - apart) / (2 * sunAngle);  // 0 = encostado, 1 = sol todo dentro
+                worst = Mathf.Max(worst, Mathf.Clamp01((float)cover));
+            }
+            return worst;
+        }
+
         void Awake()
         {
             body = GetComponent<CelestialBody>();
             sun = new GameObject("SunLight").AddComponent<Light>();
             sun.transform.SetParent(transform, false);
             sun.type = LightType.Directional;
-            sun.intensity = 2.1f;
+            sun.intensity = BaseIntensity;
             sun.color = new Color(1f, 0.93f, 0.82f);
             sun.shadows = LightShadows.Soft;
             RenderSettings.sun = sun;
@@ -26,8 +50,10 @@ namespace PulseFactor
             var cam = Camera.main;
             var origin = FloatingOrigin.Instance;
             if (!cam || !origin) return;
-            var toCam = origin.ToWorld(cam.transform.position) - body.Position;
+            var camWorld = origin.ToWorld(cam.transform.position);
+            var toCam = camWorld - body.Position;
             sun.transform.rotation = Quaternion.LookRotation((Vector3)(Unity.Mathematics.float3)Unity.Mathematics.math.normalize(toCam));
+            sun.intensity = BaseIntensity * (1f - Eclipse(camWorld));
         }
     }
 }

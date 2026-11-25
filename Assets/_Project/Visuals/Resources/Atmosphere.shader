@@ -42,7 +42,7 @@ Shader "PulseFactor/Atmosphere"
                 float f = saturate(dot(n, normalize(i.v)));
                 // Zero na borda de fora da casca, pico no limbo do planeta, quase nada no centro do disco.
                 float glow = smoothstep(0.0, 0.26, f) * pow(1.0 - f, 4.5);
-                float lit = saturate(dot(n, normalize(_MainLightPosition.xyz)) * 1.3 + 0.3);
+                float lit = saturate(dot(n, normalize(_MainLightPosition.xyz)) * 1.4 + 0.12); // lado da noite quase sem halo
                 return fixed4(_Color.rgb * (glow * lit * _Intensity), 1);
             }
             ENDCG

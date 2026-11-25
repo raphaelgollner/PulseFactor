@@ -86,6 +86,8 @@ namespace PulseFactor
                 GateMaterial = gateMaterial, PortalMaterial = portalMaterial,
                 Reputation = contracts.Reputation, Economy = contracts.Economy, GatePrefab = gatePrefab,
                 SmallTraders = smallTraders, MediumTrader = mediumTrader, Corporations = corporations,
+                Clock = () => contracts.Clock.Seconds,
+                CanRideOrbit = () => Player?.Warp == null || Player.Warp.Drive.State != WarpState.Active,
             };
             Player.Sectors = sectors;
             var sky = SkyDirector.Create(cam);

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -34,6 +35,18 @@ namespace PulseFactor
         }
 
         public void MoveOrigin(double3 delta) => Rebase(Origin + delta);
+
+        // Referencial em orbita (OrbitalMotion): a origem anda junto com a estacao; quem acompanha (riding)
+        // fica com a mesma posicao local (a fisica nao percebe), o resto e reposicionado. Sem o evento Rebased:
+        // tiros e rastros ficam no lugar local, que e o certo para quem anda junto.
+        public void ShiftFrame(double3 delta, HashSet<WorldAnchor> riding)
+        {
+            var old = Origin;
+            foreach (var a in WorldAnchor.All) if (!riding.Contains(a)) a.BeforeRebase(old);
+            Origin = old + delta;
+            foreach (var a in WorldAnchor.All) if (!riding.Contains(a)) a.Place(Origin);
+            Physics.SyncTransforms();
+        }
 
         public void Rebase(WorldPosition newOrigin)
         {

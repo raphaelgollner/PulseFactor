@@ -193,6 +193,7 @@ namespace PulseFactor
                 DrawnRadius = (float)body.Radius;
             }
             Visual.localScale = Vector3.one * (DrawnRadius * 2f * meshUnit);
+            Visual.localRotation = Quaternion.Euler(0f, body.SpinDegrees, 0f);
             ApplyDetail(cam, dist);
         }
 

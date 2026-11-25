@@ -14,6 +14,9 @@ namespace PulseFactor
         public double Radius => radius;
         public bool EmitsLight => emitsLight;
         public WorldPosition Position => position;
+        public float SpinDegrees { get; set; }   // giro no proprio eixo (OrbitalMotion); o ScaledProxy aplica
+
+        public void SetPosition(WorldPosition p) => position = p;
         public string DisplayId => id;
         public TargetKind Kind => TargetKind.Body;
 

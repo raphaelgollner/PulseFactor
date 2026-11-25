@@ -432,7 +432,10 @@ namespace PulseFactor.EditorTools
             // Nitidez de perto (2026-11-25): ate 4K, filtro anisotropico; o mipmap reduz com a distancia.
             Sharpen($"{PrefabsDir}/{colorFile}");
             Sharpen(normalPath);
-            var mat = Asset<Material>($"{MatDir}/M_Body_{id}.mat", () => new Material(Shader.Find("Universal Render Pipeline/Lit")));
+            // So o sol ilumina planetas e luas (2026-11-25): o lado da noite fica escuro.
+            var planetShader = Shader.Find("PulseFactor/Planet") ?? Shader.Find("Universal Render Pipeline/Lit");
+            var mat = Asset<Material>($"{MatDir}/M_Body_{id}.mat", () => new Material(planetShader));
+            if (mat.shader != planetShader) mat.shader = planetShader;
             mat.SetTexture("_BaseMap", color);
             mat.SetColor("_BaseColor", tint);
             mat.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath));

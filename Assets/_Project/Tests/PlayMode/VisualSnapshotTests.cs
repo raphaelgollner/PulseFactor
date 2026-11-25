@@ -350,9 +350,12 @@ namespace PulseFactor.Tests
                     player.Ship.GetComponent<WorldAnchor>().SetWorld(mpos);
                     FloatingOrigin.Instance.Rebase(mpos);
                     yield return null;
-                    ship.rotation = Quaternion.LookRotation(moon.Position.ToLocal(FloatingOrigin.Instance.Origin) - ship.position);
-                    player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
-                    yield return new WaitForSeconds(0.6f);
+                    for (int f = 0; f < 40; f++)
+                    {
+                        ship.rotation = Quaternion.LookRotation(moon.Position.ToLocal(FloatingOrigin.Instance.Origin) - ship.position);
+                        player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+                        yield return null;
+                    }
                     yield return Shot("40b_moon_luna", null);
                 }
             }

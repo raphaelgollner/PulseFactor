@@ -18,6 +18,8 @@ namespace PulseFactor
         public List<ShipModelDef> SmallTraders = new();
         public ShipModelDef MediumTrader;
         public List<CorporationDef> Corporations = new();
+        public Func<double> Clock = () => 0;          // relogio do jogo (orbitas)
+        public Func<bool> CanRideOrbit = () => true;  // o jogador anda junto com a estacao (nao em dobra)
     }
 
     // Carrega um setor por vez: corpos celestes, sol, estacoes, campos (com piratas) e jump gates.
@@ -63,6 +65,16 @@ namespace PulseFactor
                 Stations.Add(station);
             }
             OrientStations(sector);
+            // Orbitas: luas em volta do planeta, estacoes em volta do corpo que acompanham.
+            var motion = root.AddComponent<OrbitalMotion>();
+            var stationList = new List<(Station, Placement)>();
+            foreach (var s in sector.stations)
+            {
+                var st = Stations.Find(x => x && x.DisplayId == s.def.id);
+                if (st) stationList.Add((st, s.at));
+            }
+            motion.Init(sector, root.GetComponentsInChildren<CelestialBody>(), stationList, Context.Clock(),
+                Player ? Player.GetComponent<WorldAnchor>() : null, Context.CanRideOrbit);
             foreach (var f in sector.fields) BuildField(f, SectorDef.Resolve(f.at, bodies));
 
             var planetPos = bodies.Count > 0 ? bodies[sector.bodies[0].id] : double3.zero;
