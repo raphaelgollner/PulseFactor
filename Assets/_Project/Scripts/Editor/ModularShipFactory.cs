@@ -7,13 +7,13 @@ using UnityEngine;
 namespace PulseFactor.EditorTools
 {
     // Monta naves com os modulos do pacote "HiRez Spaceships Creator Free" (Assets/HiRezSpaceshipsCreatorFree,
-    // fora do Git) e grava prefabs prontos para o jogo em Prefabs/Ships/Modular: nariz em -Z (como o kit),
+    // fora do Git) e grava prefabs prontos para o jogo em Prefabs/Ships: nariz em -Z (como o kit),
     // marcadores Hardpoint_*, Thruster_* e EyePoint, e as cinco telas Painel_* no cockpit.
     // As armas do pacote saem: no lugar delas ficam os encaixes (as armas do jogo sao montadas neles).
     public static class ModularShipFactory
     {
         const string Pack = "Assets/HiRezSpaceshipsCreatorFree/Prefabs";
-        public const string OutFolder = "Assets/_Project/Prefabs/Ships/Modular";
+        public const string OutFolder = "Assets/_Project/Prefabs/Ships"; // todas as naves do jogo soltas aqui (2026-11-25)
 
         // Uma peca: modulo do pacote, posicao, rotacao (Euler) e escala, no referencial do pacote (nariz em +Z).
         // mirror: repete do outro lado (x, e os giros em Y e Z, invertidos) usando o modulo espelhado quando existe.

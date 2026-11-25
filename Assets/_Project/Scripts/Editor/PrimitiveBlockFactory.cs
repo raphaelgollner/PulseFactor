@@ -41,18 +41,18 @@ namespace PulseFactor.EditorTools
             var cyber = Manufacturer("cybertech", new Color(0.15f, 0.16f, 0.18f), new Color(0.85f, 0.90f, 0.95f), new Color(0f, 0.9f, 1f));
             var hauling = Manufacturer("masterhauling", new Color(0.92f, 0.92f, 0.90f), new Color(0.12f, 0.20f, 0.35f), new Color(1f, 0.8f, 0.1f));
 
-            // Naves de modelo inteiro (Prefabs/Ships). Numeros para balancear aqui.
+            // Naves de modelo inteiro (todas soltas em Prefabs/Ships, 2026-11-25). Numeros para balancear aqui.
             var std = standard; var mil = military;
             var reinforcedHull = Hull("hull_reinforced", 200);
-            WholeShip("rapidfire_starter", "Small/Assault/RapidFire/RapidFire_Starter", razzor, ShipClass.Assault, DockSize.P, 60, 190, 32, 78, std, 90, 130, 30, 5000, 150, 6000);
-            WholeShip("rapidfire_cargo", "Small/Assault/RapidFire/RapidFire_Cargo", razzor, ShipClass.Assault, DockSize.P, 180, 165, 26, 70, std, 110, 140, 30, 5000, 150, 11000);
-            WholeShip("type_a", "Small/Assault/Type-A", cyber, ShipClass.Assault, DockSize.P, 30, 180, 30, 75, mil, 150, 200, 45, 5000, 150, 19000);
-            WholeShip("type_c", "Small/Cargo/Type-C", cyber, ShipClass.Cargo, DockSize.P, 500, 130, 15, 45, std, 120, 150, 32, 5000, 150, 15000);
-            WholeShip("cruise_explorer", "Small/Scout/Cruise/Cruise_Explorer", razzor, ShipClass.Scout, DockSize.P, 80, 235, 42, 92, std, 80, 150, 35, 8000, 150, 9000);
-            WholeShip("cruise_velocity", "Small/Scout/Cruise/Cruise_Velocity", razzor, ShipClass.Scout, DockSize.P, 50, 280, 50, 95, std, 70, 150, 35, 5000, 200, 11000);
-            WholeShip("cruise_combat_mk1", "Small/Scout/Cruise/Cruise_Combat_MK1", razzor, ShipClass.Scout, DockSize.P, 40, 215, 40, 88, std, 100, 170, 40, 5000, 150, 13000);
-            WholeShip("cruise_combat_mk2", "Small/Scout/Cruise/Cruise_Combat_MK2", razzor, ShipClass.Scout, DockSize.P, 30, 205, 38, 85, mil, 120, 180, 42, 5000, 150, 18000);
-            WholeShip("hulker", "Medium/Hulker", hauling, ShipClass.Cargo, DockSize.M, 600, 300, 40, 35, reinforcedHull, 250, 200, 40, 6000, 200, 87000);
+            WholeShip("rapidfire_starter", "RapidFire_Starter", razzor, ShipClass.Assault, DockSize.P, 60, 190, 32, 78, std, 90, 130, 30, 5000, 150, 6000);
+            WholeShip("rapidfire_cargo", "RapidFire_Cargo", razzor, ShipClass.Assault, DockSize.P, 180, 165, 26, 70, std, 110, 140, 30, 5000, 150, 11000);
+            WholeShip("type_a", "Type-A", cyber, ShipClass.Assault, DockSize.P, 30, 180, 30, 75, mil, 150, 200, 45, 5000, 150, 19000);
+            WholeShip("type_c", "Type-C", cyber, ShipClass.Cargo, DockSize.P, 500, 130, 15, 45, std, 120, 150, 32, 5000, 150, 15000);
+            WholeShip("cruise_explorer", "Cruise_Explorer", razzor, ShipClass.Scout, DockSize.P, 80, 235, 42, 92, std, 80, 150, 35, 8000, 150, 9000);
+            WholeShip("cruise_velocity", "Cruise_Velocity", razzor, ShipClass.Scout, DockSize.P, 50, 280, 50, 95, std, 70, 150, 35, 5000, 200, 11000);
+            WholeShip("cruise_combat_mk1", "Cruise_Combat_MK1", razzor, ShipClass.Scout, DockSize.P, 40, 215, 40, 88, std, 100, 170, 40, 5000, 150, 13000);
+            WholeShip("cruise_combat_mk2", "Cruise_Combat_MK2", razzor, ShipClass.Scout, DockSize.P, 30, 205, 38, 85, mil, 120, 180, 42, 5000, 150, 18000);
+            WholeShip("hulker", "Hulker", hauling, ShipClass.Cargo, DockSize.M, 600, 300, 40, 35, reinforcedHull, 250, 200, 40, 6000, 200, 87000);
             // Naves modulares (PulseFactor/Generate Modular Ships); so entram se os prefabs existirem.
             // Pioneer: nave inicial (numeros da Rapid Fire Starter, que ela substitui).
             ModularShip("pioneer", razzor, ShipClass.Assault, 60, 190, 32, 78, std, 90, 130, 30, 5000, 150, 6000);
@@ -633,7 +633,7 @@ namespace PulseFactor.EditorTools
         {
             string name = char.ToUpperInvariant(id[0]) + id.Substring(1);
             if (!System.IO.File.Exists($"{ModularShipFactory.OutFolder}/{name}.prefab")) return;
-            WholeShip(id, "Modular/" + name, maker, shipClass, DockSize.P, cargo, maxSpeed, accel, turn, hull, shield, energy, recharge, scanner, boost, price);
+            WholeShip(id, name, maker, shipClass, DockSize.P, cargo, maxSpeed, accel, turn, hull, shield, energy, recharge, scanner, boost, price);
         }
 
         // Tira do jogo as naves antigas de blocos (assets gerados; os prefabs novos nao sao tocados).
