@@ -51,3 +51,19 @@ Referência: print de "PAD 04" do Elite Dangerous (enviado no chat).
 - Sons: os efeitos atuais são sintetizados; trocar por gravações/biblioteca quando houver. Música.
 - Migrar os textos de `LocExtra` para o `LocalizationSeed` na próxima vez que as tabelas forem regeradas.
 - Câmera de docagem dentro de hangares fechados do kit: conferir se o enquadramento não atravessa paredes.
+
+## Próximas etapas combinadas (2026-11-24, depois da fase 5)
+- Contratos de caça a piratas e Permissão de Abates da Federação.
+- Módulos em 3 tiers e skills (recarga de escudo, sobrecarga de armas/motor).
+- Sinais no radar: nave abandonada com carga, pedido de socorro (pode ser emboscada), destroços para sucata.
+- Escolta de comboios NPC entre estações.
+- Estações piratas e a Smoosh (risco de multa se uma patrulha escanear a carga).
+- Economia viva: NPCs comprando e vendendo de verdade; comboios atacados mexem nos preços.
+- Eventos de setor (no máximo 1 por setor ao mesmo tempo, em lugares menos movimentados):
+  - Vento solar perto do sol em Venera: minimapa com falha de CRT e posições embaralhadas, marcadores do HUD somem e voltam, aviso de zona de perigo no lugar do minimapa a cada 10 s; após 60 s na zona, dano no escudo e depois no casco.
+  - Zonas de detritos temporárias no meio dos asteroides.
+  - Invasão pirata: mensagem no lugar do minimapa + contrato temporário de apoio (pago por pirata destruído); se terminar com o apoio do jogador, recompensa da corporação atacada, resgatada na estação dela, e reputação.
+  - Missão humanitária: estação danificada fica só com contratos de pedido de recursos (água, materiais de construção…), pequenos e grandes; dura no máximo 1 h.
+
+## Notas de playtest para a próxima rodada de ajustes
+- Terminal, aba Serviços: o campo do nome da nave (caixa branca) destoa do tema CRT; usar fundo escuro, texto e borda de fósforo, como o botão "Renomear".
