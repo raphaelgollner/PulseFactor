@@ -27,7 +27,7 @@ MonoBehaviour:
   damage: 5
   fireRate: 12
   energyPerShot: 0
-  ammoCapacity: 2400
+  ammoCapacity: 1000
   projectileSpeed: 1000
   range: 1100
   spreadDeg: 1.5

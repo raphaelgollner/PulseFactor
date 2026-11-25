@@ -31,6 +31,7 @@ namespace PulseFactor
 
         public bool UsesEnergy => energyPerShot > 0f;
         public bool UsesAmmo => ammoCapacity > 0;
+        public DamageType DamageType => UsesEnergy ? DamageType.Energy : DamageType.Ballistic;
         public float Lifetime => projectileSpeed > 0 ? range / projectileSpeed : 1f;
     }
 }

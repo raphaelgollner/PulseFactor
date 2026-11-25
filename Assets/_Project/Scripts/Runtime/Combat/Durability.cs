@@ -42,13 +42,29 @@ namespace PulseFactor
         }
 
         // Retorna o dano que chegou ao casco.
-        public float Apply(float amount)
+        public float Apply(float amount) => Apply(amount, 1f, 1f);
+
+        // Dano com tipo (fase 5): energia bate mais no escudo, balistica no casco. O que o escudo nao segura
+        // passa ao casco na proporcao dos multiplicadores.
+        public float Apply(float amount, DamageType type)
+        {
+            var (shield, hull) = DamageRules.Multipliers(type);
+            return Apply(amount, shield, hull);
+        }
+
+        float Apply(float amount, float shieldMult, float hullMult)
         {
             if (amount <= 0 || Dead) return 0f;
             sinceHit = 0f;
-            float absorbed = Mathf.Min(Shield, amount);
-            Shield -= absorbed;
-            float toHull = amount - absorbed;
+            float onShield = amount * shieldMult;
+            if (onShield <= Shield)
+            {
+                Shield -= onShield;
+                return 0f;
+            }
+            float rest = amount - Shield / shieldMult;
+            Shield = 0f;
+            float toHull = rest * hullMult;
             Hull = Mathf.Max(0, Hull - toHull);
             return toHull;
         }
@@ -65,6 +81,16 @@ namespace PulseFactor
         public void SetHull(float hull) => Hull = Mathf.Clamp(hull, 0, MaxHull);
         public void RepairHull() => Hull = MaxHull;
         public void RestoreAll() { Hull = MaxHull; Shield = MaxShield; sinceHit = RegenDelay; }
+    }
+
+    public enum DamageType { Energy, Ballistic }
+
+    public static class DamageRules
+    {
+        public const float EnergyShield = 1.5f, EnergyHull = 0.6f, BallisticShield = 0.6f, BallisticHull = 1.5f;
+
+        public static (float shield, float hull) Multipliers(DamageType type) =>
+            type == DamageType.Energy ? (EnergyShield, EnergyHull) : (BallisticShield, BallisticHull);
     }
 
     // Carga das armas de energia (anel laranja): gasta ao atirar, recarrega depois de um pequeno atraso.

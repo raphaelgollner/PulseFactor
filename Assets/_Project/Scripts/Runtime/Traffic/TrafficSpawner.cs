@@ -148,6 +148,7 @@ namespace PulseFactor
                 weapons.Loadout = WeaponLoadout.Npc(ShipSlots.Count(bp), WeaponKind.PulseLaser, WeaponKind.Autocannon);
                 weapons.Configure(bp.body.classDef);
                 weapons.DamageScale = 0.6f;
+                weapons.InfiniteAmmo = true;
                 weapons.AimErrorDeg = 0.4f;
                 go.AddComponent<CombatBrain>();
             }

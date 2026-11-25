@@ -74,6 +74,7 @@ namespace PulseFactor
             weapons.Loadout = WeaponLoadout.Npc(ShipSlots.Count(bp), WeaponKind.PulseLaser, WeaponKind.Gatling);
             weapons.Configure(bp.body.classDef);
             weapons.DamageScale = 0.7f;
+            weapons.InfiniteAmmo = true;
             weapons.AimErrorDeg = 0.4f;
             var brain = visual.AddComponent<CombatBrain>();
             brain.FleesWhenDamaged = true;

@@ -13,6 +13,8 @@ namespace PulseFactor
         public EnergyPool Energy = new(100f, 25f, 0.6f);
         public bool Armed;                      // travamento de armas (jogador: tecla U)
         public float DamageScale = 1f;          // NPCs batem mais fraco
+        public bool InfiniteAmmo;               // NPCs e piratas (fase 5)
+        bool ammoWarned;
         public float AimErrorDeg;               // imprecisao dos NPCs
         public Func<FireGroup, bool> Trigger;
         public Func<WeaponDef, Vector3> AimPoint;
@@ -82,6 +84,14 @@ namespace PulseFactor
                 if (!def) { Beam(i, false); continue; } // vazio ou laser de mineracao
                 bool pressed = !blocked && Trigger != null && Trigger(slot.group);
                 if (!pressed) { WeaponLogic.Idle(slot, dt); Beam(i, false); continue; }
+                if (def.UsesAmmo && !InfiniteAmmo && slot.ammo <= 0)
+                {
+                    // Sem municao: avisa uma vez (volta a avisar depois de recarregar).
+                    if (!ammoWarned && health && health.IsPlayer) GameMessages.Post("msg.out_of_ammo");
+                    ammoWarned = true;
+                    continue;
+                }
+                if (def.UsesAmmo) ammoWarned = false;
 
                 var mount = Mount(i);
                 var target = AimPoint != null ? AimPoint(def) : mount + transform.forward * def.range;
@@ -95,14 +105,14 @@ namespace PulseFactor
                     fired |= on;
                     beaming |= on;
                 }
-                else if (WeaponLogic.Fire(def, slot, Energy, dt) > 0)
+                else if (WeaponLogic.Fire(def, slot, Energy, dt, InfiniteAmmo) > 0)
                 {
                     float spread = def.spreadDeg + AimErrorDeg;
                     if (spread > 0f)
                         dir = Quaternion.Euler(UnityEngine.Random.Range(-spread, spread), UnityEngine.Random.Range(-spread, spread), 0f) * dir;
                     var velocity = dir * def.projectileSpeed + ship.Velocity;
                     Projectile.Spawn(mount + dir * 2f, velocity, def.damage * DamageScale, def.Lifetime, def.color, health,
-                        def.kind == WeaponKind.Autocannon ? 1.6f : def.kind == WeaponKind.Gatling ? 0.6f : 1f);
+                        def.kind == WeaponKind.Autocannon ? 1.6f : def.kind == WeaponKind.Gatling ? 0.6f : 1f, def.DamageType);
                     ShotSound(def.kind, mount);
                     fired = true;
                 }
@@ -220,7 +230,7 @@ namespace PulseFactor
             {
                 end = hit.point;
                 var target = hit.collider.GetComponentInParent<ShipHealth>();
-                if (target) target.TakeDamage(def.damage * DamageScale * dt, health);
+                if (target) target.TakeDamage(def.damage * DamageScale * dt, health, def.DamageType);
             }
             line.enabled = true;
             line.SetPosition(0, from);

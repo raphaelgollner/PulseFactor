@@ -14,9 +14,10 @@ namespace PulseFactor
 
         Vector3 velocity;
         float life, damage;
+        DamageType type;
         ShipHealth owner;
 
-        public static void Spawn(Vector3 position, Vector3 velocity, float damage, float lifetime, Color color, ShipHealth owner, float size = 1f)
+        public static void Spawn(Vector3 position, Vector3 velocity, float damage, float lifetime, Color color, ShipHealth owner, float size = 1f, DamageType type = DamageType.Ballistic)
         {
             Hook();
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -33,6 +34,7 @@ namespace PulseFactor
             p.velocity = velocity;
             p.life = lifetime;
             p.damage = damage;
+            p.type = type;
             p.owner = owner;
         }
 
@@ -82,7 +84,7 @@ namespace PulseFactor
             if (HitAlong(from, step, out var hit))
             {
                 var target = hit.collider.GetComponentInParent<ShipHealth>();
-                if (target) target.TakeDamage(damage, owner);
+                if (target) target.TakeDamage(damage, owner, type);
                 Impact.Spawn(hit.point, velocity.normalized, 2.5f);
                 Destroy(gameObject);
                 return;

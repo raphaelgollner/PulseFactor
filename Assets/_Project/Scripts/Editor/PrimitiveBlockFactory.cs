@@ -84,8 +84,8 @@ namespace PulseFactor.EditorTools
             // Armas (fase 4A): energia gasta o anel; balistica usa municao.
             Weapon("pulse_laser", WeaponKind.PulseLaser, beam: false, damage: 9, rate: 4, energy: 3, ammo: 0, speed: 1100, range: 1500, spread: 0, price: 1500, ammoPrice: 0, new Color(0.3f, 0.85f, 1f));
             Weapon("beam_laser", WeaponKind.BeamLaser, beam: true, damage: 30, rate: 1, energy: 12, ammo: 0, speed: 0, range: 900, spread: 0, price: 3500, ammoPrice: 0, new Color(1f, 0.3f, 0.3f));
-            Weapon("autocannon", WeaponKind.Autocannon, beam: false, damage: 30, rate: 1.5f, energy: 0, ammo: 400, speed: 900, range: 1800, spread: 0.3f, price: 2500, ammoPrice: 1, new Color(1f, 0.75f, 0.3f));
-            Weapon("gatling", WeaponKind.Gatling, beam: false, damage: 5, rate: 12, energy: 0, ammo: 2400, speed: 1000, range: 1100, spread: 1.5f, price: 2000, ammoPrice: 1, new Color(1f, 0.9f, 0.5f));
+            Weapon("autocannon", WeaponKind.Autocannon, beam: false, damage: 30, rate: 1.5f, energy: 0, ammo: 1000, speed: 900, range: 1800, spread: 0.3f, price: 2500, ammoPrice: 1, new Color(1f, 0.75f, 0.3f));
+            Weapon("gatling", WeaponKind.Gatling, beam: false, damage: 5, rate: 12, energy: 0, ammo: 1000, speed: 1000, range: 1100, spread: 1.5f, price: 2000, ammoPrice: 1, new Color(1f, 0.9f, 0.5f));
             WeaponModel("pulse_laser", "LaserPulse_Weapon.prefab");
             WeaponModel("beam_laser", "LaserPulse_Weapon.prefab");
             WeaponModel("autocannon", "PlasmaCanon_Weapon.FBX");

@@ -7,14 +7,14 @@ namespace PulseFactor
     public static class WeaponLogic
     {
         // Avanca a cadencia e dispara se houver carga/municao. Retorna quantos tiros saem neste passo (0 ou 1).
-        public static int Fire(WeaponDef def, WeaponSlot slot, EnergyPool pool, float dt)
+        public static int Fire(WeaponDef def, WeaponSlot slot, EnergyPool pool, float dt, bool infiniteAmmo = false)
         {
             if (def == null || slot == null) return 0;
             slot.cooldown -= dt;
             if (slot.cooldown > 0f) return 0;
-            if (def.UsesAmmo && slot.ammo <= 0) { slot.cooldown = 0f; return 0; }
+            if (def.UsesAmmo && !infiniteAmmo && slot.ammo <= 0) { slot.cooldown = 0f; return 0; }
             if (def.UsesEnergy && (pool == null || !pool.TryUse(def.energyPerShot))) { slot.cooldown = 0f; return 0; }
-            if (def.UsesAmmo) slot.ammo--;
+            if (def.UsesAmmo && !infiniteAmmo) slot.ammo--;
             slot.cooldown = def.fireRate > 0 ? 1f / def.fireRate : 0.2f;
             return 1;
         }

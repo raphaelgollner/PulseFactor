@@ -23,6 +23,8 @@ namespace PulseFactor
             ["settings.volume_ui"] = ("INTERFACE", "INTERFACE"),
             ["settings.volume_music"] = ("MÚSICA", "MUSIC"),
             ["loading.title"] = ("CARREGANDO", "LOADING"),
+            ["msg.out_of_ammo"] = ("Sem munição: recarregue em qualquer estação.", "Out of ammo: rearm at any station."),
+            ["terminal.service_ok"] = ("OK", "OK"),
             ["loading.boot"] = ("> MONTANDO SISTEMA ESTELAR...", "> MOUNTING STAR SYSTEM..."),
 
             ["terminal.ship"] = ("NAVE", "SHIP"),

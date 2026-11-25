@@ -5,6 +5,51 @@ namespace PulseFactor.Tests
 {
     public class CombatTests
     {
+        // Fase 5: energia bate mais no escudo, balistica no casco.
+        [Test]
+        public void Energy_hits_shield_harder()
+        {
+            var d = new Durability(100, 100, 0, 4);
+            d.Apply(20, DamageType.Energy);
+            Assert.AreEqual(70f, d.Shield, 0.001f);
+            Assert.AreEqual(100f, d.Hull, 0.001f);
+        }
+
+        [Test]
+        public void Ballistic_hits_hull_harder()
+        {
+            var d = new Durability(0, 100, 0, 4);
+            d.Apply(20, DamageType.Ballistic);
+            Assert.AreEqual(70f, d.Hull, 0.001f);
+        }
+
+        [Test]
+        public void Leftover_converts_by_ratio()
+        {
+            var b = new Durability(6, 100, 0, 4);
+            b.Apply(30, DamageType.Ballistic); // 6 de escudo consomem 10 do tiro; 20 * 1,5 = 30 no casco
+            Assert.AreEqual(0f, b.Shield, 0.001f);
+            Assert.AreEqual(70f, b.Hull, 0.001f);
+        }
+
+        [Test]
+        public void Infinite_ammo_never_runs_out()
+        {
+            var w = Weapon(WeaponKind.Gatling, ammo: 1000);
+            var slot = new WeaponSlot { kind = WeaponKind.Gatling, ammo = 0 };
+            Assert.AreEqual(1, WeaponLogic.Fire(w, slot, null, 1f, infiniteAmmo: true));
+            Assert.AreEqual(0, slot.ammo);
+        }
+
+        [Test]
+        public void Player_ammo_decrements()
+        {
+            var w = Weapon(WeaponKind.Autocannon, ammo: 1000);
+            var slot = new WeaponSlot { kind = WeaponKind.Autocannon, ammo = 1000 };
+            Assert.AreEqual(1, WeaponLogic.Fire(w, slot, null, 1f));
+            Assert.AreEqual(999, slot.ammo);
+        }
+
         static WeaponDef Weapon(WeaponKind kind, float damage = 10, float rate = 5, float energy = 0, int ammo = 0, bool beam = false)
         {
             var w = ScriptableObject.CreateInstance<WeaponDef>();
