@@ -34,6 +34,10 @@ namespace PulseFactor
             ["hud.g_fuel"] = ("COMB", "FUEL"),
             ["settings.graphics"] = ("GRÁFICOS", "GRAPHICS"),
             ["settings.audio"] = ("ÁUDIO", "AUDIO"),
+            // ALPHA 1 (2026-11-25): faixa e aviso do menu.
+            ["menu.dev_banner"] = ("ALPHA 1 - VERSÃO DE DESENVOLVIMENTO", "ALPHA 1 - DEVELOPMENT VERSION"),
+            ["menu.prealpha_notice"] = ("ESTE É UM PROJETO EM DESENVOLVIMENTO, AGORA NO ALPHA 1. ESPERE BUGS, FALHAS E TOSQUICES. PODE ME REPORTAR PROBLEMAS E SUGESTÕES VIA DISCORD OU ZAPZAP",
+                "THIS IS A PROJECT IN DEVELOPMENT, NOW IN ALPHA 1. EXPECT BUGS, GLITCHES AND JANK. REPORT PROBLEMS AND SUGGESTIONS TO ME ON DISCORD OR WHATSAPP"),
             ["model.pioneer"] = ("Pioneer", "Pioneer"),
             ["storage.transport"] = ("TRAZER · {0} cr", "BRING HERE · {0} cr"),
             ["msg.ship_transported"] = ("{0} foi transportada para {1} ({2} cr)", "{0} was moved to {1} ({2} cr)"),

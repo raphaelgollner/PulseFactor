@@ -69,3 +69,6 @@ desktop.ini
 # Malhas juntadas das estacoes por corporacao: geometria do kit pago (fora do GitHub, como o kit)
 /[Aa]ssets/_Project/Prefabs/Stations/Corp/Meshes/
 /[Aa]ssets/_Project/Prefabs/Stations/Corp/Meshes.meta
+
+# Imagens dos posts (ficam so locais; os textos vao no Git)
+/Docs/Posts/**/*.png

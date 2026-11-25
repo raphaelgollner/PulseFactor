@@ -463,6 +463,63 @@ namespace PulseFactor.Tests
             yield return Shot("6_main_menu", menu);
         }
 
+        // ALPHA 1 (post e pagina): estacoes de cada corporacao vistas de fora e o terminal em cada aba (estaleiro).
+        [UnityTest]
+        public IEnumerator Capture_alpha1()
+        {
+            if (!File.Exists(SlicePath)) Assert.Ignore("Cena Slice ainda nao gerada");
+            GameBootstrap.SkipSave = true;
+            GameBootstrap.SkipIntro = true;
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(SlicePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return null;
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
+            var visits = new[] { "magna", "gollner", "cinturao_central", "centaurus_ii_yard", "federal_aster", "apollo", "halden_foundry", "sentinela_base" };
+            foreach (var id in visits)
+            {
+                var found = boot.galaxy.FindStation(id);
+                if (found == null) continue;
+                if (player.Sectors.Current != found.Value.sector) { player.Sectors.Load(found.Value.sector, null); yield return null; }
+                var station = player.Sectors.Stations.Find(s => s.DisplayId == id);
+                if (!station) continue;
+                var size = 0f;
+                foreach (var r in station.GetComponentsInChildren<MeshRenderer>()) size = Mathf.Max(size, r.bounds.size.magnitude);
+                double d = Mathf.Clamp(size * 0.75f, 250f, 1400f);
+                var pos = station.Position + new Unity.Mathematics.double3(d * 0.55, d * 0.4, -d);
+                player.Ship.GetComponent<WorldAnchor>().SetWorld(pos);
+                FloatingOrigin.Instance.Rebase(pos);
+                yield return null;
+                player.Ship.transform.rotation = Quaternion.LookRotation(station.transform.position - player.Ship.transform.position);
+                player.Targets.Select(station);
+                player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+                yield return new WaitForSeconds(0.5f);
+                yield return Shot("70_corp_" + id, hud);
+            }
+
+            // Docado na estacao federal (tem estaleiro): terminal aberto direto, aba por aba.
+            var aster = boot.galaxy.FindStation("federal_aster");
+            if (aster != null && player.Sectors.Current != aster.Value.sector) { player.Sectors.Load(aster.Value.sector, null); yield return null; }
+            var federal = player.Sectors.Stations.Find(s => s.DisplayId == "federal_aster");
+            if (federal && player.Docking.RestoreDocked(federal, -1))
+            {
+                yield return new WaitForSeconds(2f);
+                var term = Object.FindAnyObjectByType<StationTerminal>();
+                term.Open();
+                var doc = term.GetComponent<UIDocument>();
+                var select = typeof(StationTerminal).GetMethod("SelectTab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                var tabType = typeof(StationTerminal).GetNestedType("Tab", System.Reflection.BindingFlags.NonPublic);
+                foreach (var (tab, file) in new[] { ("Market", "71_terminal_market"), ("Contracts", "72_terminal_contracts"), ("Services", "73_terminal_services"),
+                             ("Shipyard", "74_terminal_shipyard"), ("Storage", "75_terminal_storage") })
+                {
+                    select.Invoke(term, new[] { System.Enum.Parse(tabType, tab) });
+                    yield return new WaitForSeconds(tab == "Shipyard" ? 1.5f : 0.3f);
+                    yield return Shot(file, doc);
+                }
+            }
+        }
+
         // Camera numa textura, interface (o painel do documento) em outra, e as duas somadas num PNG.
         static IEnumerator Shot(string name, UIDocument ui)
         {
