@@ -47,11 +47,72 @@ namespace PulseFactor.EditorTools
             public Vector3? eye;
             public Vector3 panelCenter;
             public Vector2 panelSize;
+            // Encaixes de arma extras (referencial do pacote), alem dos que saem das armas do pacote.
+            public Vector3[] hardpoints;
         }
 
         // Naves hibridas (pedido do autor, 2026-11-25): pecas da HiRez e do kit Creepy Cat juntas.
         static readonly Design[] Hybrids =
         {
+            // ---- Pelas plantas do autor (2026-11-25), sem as armas dos desenhos: so os encaixes. ----
+            new()
+            {
+                name = "Vetor", // VETOR-09, combate: naceles retangulares nas pontas das asas, cauda em V, dois motores
+                parts = new[]
+                {
+                    new Part(Trimmed, 0f, 0.479f, 1.958f),
+                    new Part("MainBody2", 0f, 0.475f, -3.98f),
+                    new Part("Wing6", -2.6f, 0.3f, -4.0f, mirror: true),
+                    new Part("kit:P_Reactor_03", -5.0f, 0.3f, -3.6f, scale: 0.33f, mirror: true),
+                    new Part("Engine1", -0.85f, 0.5f, -6.6f, scale: 0.85f, mirror: true),
+                    new Part("kit:P_Wing_06", -0.7f, 1.2f, -5.0f, rz: 28f, scale: 0.6f, mirror: true),
+                    new Part("kit:P_Reactor_Support_02", 0f, 1.25f, -2.6f, scale: 0.6f),
+                },
+                hardpoints = new[] { new Vector3(-0.62f, -0.3f, 3.4f), new Vector3(0.62f, -0.3f, 3.4f), new Vector3(-3.2f, 0f, -3.2f), new Vector3(3.2f, 0f, -3.2f) },
+            },
+            new()
+            {
+                name = "Mula", // C-07 MULA, carga: cabine quadrada, gaiola de carga, 4 motores redondos atras, 4 pods de manobra
+                parts = new[]
+                {
+                    new Part("kit:P_Cabin_01", 0f, 0f, 0f, scale: 0.75f),
+                    new Part("kit:P_Cockpit_Tech_03_Rev_A", 0f, -1.2f, 2.25f, ry: 180f, scale: 0.75f),
+                    new Part("kit:P_Container_02", 0f, -1.92f, -5.15f, scale: 1.1f),
+                    new Part("kit:P_Ship_Fuel_Tank_01", -2.45f, -1.5f, -5.2f, scale: 1.1f, mirror: true),
+                    new Part("kit:P_Reactor_01", -1.05f, 0.95f, -10.2f, scale: 0.28f, mirror: true),
+                    new Part("kit:P_Reactor_01", -1.05f, -0.95f, -10.2f, scale: 0.28f, mirror: true),
+                    new Part("kit:P_Citern_01", -2.9f, -1.5f, 0.6f, scale: 0.32f, mirror: true),
+                    new Part("kit:P_Citern_01", -2.9f, -1.5f, -7.9f, scale: 0.32f, mirror: true),
+                    new Part("kit:P_Reactor_Support_02", -2.0f, -0.4f, 0.6f, ry: 90f, scale: 0.5f, mirror: true),
+                    new Part("kit:P_Reactor_Support_02", -2.0f, -0.4f, -7.9f, ry: 90f, scale: 0.5f, mirror: true),
+                    new Part("kit:P_Antena_01", 0.6f, 1.1f, -0.8f, scale: 0.4f),
+                },
+                eye = new Vector3(0f, 0.49f, 2.63f),
+                panelCenter = new Vector3(0f, 0.19f, 3.34f),
+                panelSize = new Vector2(0.9f, 0.225f),
+                hardpoints = new[] { new Vector3(-0.8f, -1.2f, 4.2f), new Vector3(0.8f, -1.2f, 4.2f) },
+            },
+            new()
+            {
+                name = "Pioneiro", // EX-03 PIONEIRO, exploracao: cockpit panoramico, casulos, antena, radiadores, propulsores auxiliares
+                parts = new[]
+                {
+                    new Part(Trimmed, 0f, 0.479f, 1.958f),
+                    new Part("MainBody2", 0f, 0.475f, -3.98f),
+                    new Part("MainBody13", -1.75f, 0.05f, -3.4f, scale: 0.7f, mirror: true),
+                    new Part("Engine1", 0f, 0.55f, -7.4f, scale: 0.9f),
+                    new Part("kit:P_Reactor_02", -2.95f, 0.85f, -4.6f, scale: 0.22f, mirror: true),
+                    new Part("kit:P_Reactor_02", -2.95f, -0.65f, -5.3f, scale: 0.22f, mirror: true),
+                    new Part("kit:P_Radar_Part_03", -0.55f, 1.3f, -1.9f, rx: -30f, scale: 0.5f),
+                    new Part("kit:P_Antena_01", 0.45f, 1.3f, -2.7f, scale: 0.6f),
+                    new Part("kit:P_Antena_01", 0f, 1.3f, -4.2f, scale: 0.8f),
+                    new Part("kit:P_Antena_01", -0.5f, 1.3f, -5.6f, scale: 0.5f),
+                    new Part("kit:P_Solar_Panel_01", -1.15f, 1.35f, -5.4f, rz: 70f, scale: 0.45f, mirror: true),
+                    new Part("kit:P_Antena_01", 0.55f, -0.25f, 3.6f, rx: 90f, scale: 0.5f),
+                },
+                hardpoints = new[] { new Vector3(-0.7f, -0.35f, 3.0f), new Vector3(0.7f, -0.35f, 3.0f) },
+            },
+
             new()
             {
                 name = "Viper", // combate: asas em X, agil e agressiva
@@ -250,6 +311,11 @@ namespace PulseFactor.EditorTools
 
             AddMarkers(root.transform, hull);
             if (d.eye.HasValue && !root.transform.Find("EyePoint")) KitCabin(root.transform, hull, d);
+            if (d.hardpoints != null)
+            {
+                int hp = root.transform.Cast<Transform>().Count(t => t.name.StartsWith("Hardpoint"));
+                foreach (var p in d.hardpoints) Marker(root.transform, $"Hardpoint_{++hp:00}", hull.TransformPoint(p));
+            }
             PrefabUtility.SaveAsPrefabAsset(root, $"{OutFolder}/{d.name}.prefab");
             Object.DestroyImmediate(root);
         }
