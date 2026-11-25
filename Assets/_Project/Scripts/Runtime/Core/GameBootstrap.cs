@@ -387,6 +387,13 @@ namespace PulseFactor
             trails.Boosting = () => boost.Active;
             laser.Weapons = weaponSystem;
 
+            // Combustivel (fase 5): gasta em voo livre; cada nave da frota guarda o seu.
+            var fuel = go.AddComponent<ShipFuel>();
+            fuel.Configure(bp.body.classDef.dockSize, sameShip ? save.activeShip.fuel : -1f);
+            fuel.Input = input;
+            fuel.Consuming = () => (docking.Current == DockingAutopilot.Phase.Free || docking.Current == DockingAutopilot.Phase.Authorized)
+                                   && warp.Drive.State == WarpState.Idle;
+
             var rig = cam.GetComponent<CameraRig>();
             rig.Attach(go);
             rig.LookSource = input;
@@ -397,7 +404,7 @@ namespace PulseFactor
             {
                 Ship = ship, Visual = visual, Input = input, Warp = warp, Proximity = proximity, Targets = targets,
                 Docking = docking, Laser = laser, Boost = boost, CameraRig = rig, Config = config,
-                Health = health, Weapons = weaponSystem, Combat = combat,
+                Health = health, Weapons = weaponSystem, Combat = combat, Fuel = fuel,
                 LastDockSectorId = save?.lastDockSectorId, LastDockStationId = save?.lastDockStationId,
                 Wallet = new Wallet(save != null ? save.credits : config.startingCredits),
                 ShipName = save != null && !string.IsNullOrEmpty(save.shipName) ? PlayerContext.CleanShipName(save.shipName) : "PULSE-01",

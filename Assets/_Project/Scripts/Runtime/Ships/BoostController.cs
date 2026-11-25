@@ -28,7 +28,8 @@ namespace PulseFactor
         {
             if (Tank == null || ship.Flight == null) return;
             bool allowed = (!Warp || Warp.Drive.State == WarpState.Idle)
-                           && (!Docking || Docking.Current == DockingAutopilot.Phase.Free || Docking.Current == DockingAutopilot.Phase.Authorized);
+                           && (!Docking || Docking.Current == DockingAutopilot.Phase.Free || Docking.Current == DockingAutopilot.Phase.Authorized)
+                           && !(Input && Input.NoFuel);
             Active = Tank.Tick(Time.deltaTime, Input && Input.BoostHeld, allowed);
             ship.Flight.Boosting = Active; // sem teto enquanto houver barra; o FlightModel desacelera aos poucos depois
         }

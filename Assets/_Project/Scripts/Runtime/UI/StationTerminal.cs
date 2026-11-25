@@ -382,10 +382,22 @@ namespace PulseFactor
                 Refresh();
             }, "btn");
 
-            // Combustivel: ainda sem consumo nesta fase.
+            // Combustivel (fase 5): cobra sempre, mesmo no modo de teste.
+            var tank = Player.Fuel ? Player.Fuel.Tank : null;
+            int refuel = tank != null ? tank.RefuelCost() : 0;
             var fuelRow = Row(content, "market-row");
             Lbl(fuelRow, "cell cell-wide").text = Loc.T("terminal.fuel");
-            Lbl(fuelRow, "label").text = Loc.T("terminal.service_ok");
+            Lbl(fuelRow, "label").text = refuel > 0
+                ? Loc.T("terminal.fuel_cost", Mathf.FloorToInt(tank.Fraction * 100f), refuel.ToString("N0"))
+                : Loc.T("terminal.service_ok");
+            if (refuel > 0)
+                Btn(fuelRow, Loc.T("terminal.do_refuel"), () =>
+                {
+                    if (!Player.Wallet.TrySpend(refuel)) { GameMessages.Post("trade.NotEnoughCredits"); return; }
+                    tank.Fill();
+                    GameMessages.Post("msg.refueled", refuel);
+                    Refresh();
+                }, "btn");
 
             var hp = Player.Health ? Player.Health.State : null;
             int repair = hp != null ? Mathf.CeilToInt((hp.MaxHull - hp.Hull) * RepairPerHp) : 0;

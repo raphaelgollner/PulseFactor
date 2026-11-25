@@ -285,6 +285,10 @@ namespace PulseFactor
             gauges.Set(shield, hull, boost, energy);
             gaugeLeft.text = $"<color={UiTheme.Hex(new Color(0.27f, 0.67f, 1f))}>{Loc.T("hud.g_shield")} {Pct(shield)}</color>\n<color={UiTheme.Hex(new Color(1f, 0.63f, 0.25f))}>{Loc.T("hud.g_hull")} {Pct(hull)}</color>";
             gaugeRight.text = $"<color={UiTheme.Hex(new Color(0.47f, 1f, 0.82f))}>{Loc.T("hud.g_boost")} {Pct(boost)}</color>\n<color={UiTheme.Hex(new Color(1f, 0.67f, 0.24f))}>{Loc.T("hud.g_energy")} {Pct(energy)}</color>";
+            var tank = Player.Fuel ? Player.Fuel.Tank : null;
+            if (tank != null)
+                gaugeRight.text += "\n<color=" + UiTheme.Hex(tank.Fraction <= 0.25f ? UiTheme.Warn : new Color(0.94f, 0.89f, 0.78f)) + ">"
+                                   + Loc.T("hud.g_fuel") + " " + Pct(tank.Fraction) + "</color>";
             SetFill(cargoFill, Player.Ship.Cargo != null ? Player.Ship.Cargo.LoadFraction : 0f);
             UpdateWeaponList();
             weaponRing.Fraction = weapons ? weapons.Energy.Fraction : 1f;

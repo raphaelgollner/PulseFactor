@@ -25,6 +25,13 @@ namespace PulseFactor
             ["loading.title"] = ("CARREGANDO", "LOADING"),
             ["msg.out_of_ammo"] = ("Sem munição: recarregue em qualquer estação.", "Out of ammo: rearm at any station."),
             ["terminal.service_ok"] = ("OK", "OK"),
+            ["terminal.fuel_cost"] = ("Tanque {0}% — {1} cr para encher", "Tank {0}% — {1} cr to fill"),
+            ["terminal.do_refuel"] = ("REABASTECER", "REFUEL"),
+            ["msg.refueled"] = ("Tanque cheio (−{0} cr)", "Tank full (−{0} cr)"),
+            ["msg.fuel_25"] = ("Combustível em 25%.", "Fuel at 25%."),
+            ["msg.fuel_10"] = ("Combustível em 10%: procure uma estação.", "Fuel at 10%: find a station."),
+            ["msg.fuel_0"] = ("Sem combustível: propulsores desligados.", "Out of fuel: thrusters offline."),
+            ["hud.g_fuel"] = ("COMB", "FUEL"),
             ["loading.boot"] = ("> MONTANDO SISTEMA ESTELAR...", "> MOUNTING STAR SYSTEM..."),
 
             ["terminal.ship"] = ("NAVE", "SHIP"),

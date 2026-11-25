@@ -199,6 +199,7 @@ namespace PulseFactor
         public void SyncWeapons()
         {
             if (Fleet.Active != null && Player.Weapons?.Loadout != null) Fleet.Active.weapons = Player.Weapons.Loadout.ToList();
+            if (Fleet.Active != null && Player.Fuel && Player.Fuel.Tank != null) Fleet.Active.fuel = Player.Fuel.Tank.Amount;
         }
 
         // Valor da nave em uso (pecas + pintura), base do seguro.
@@ -237,6 +238,7 @@ namespace PulseFactor
             var loadout = record.weapons != null && record.weapons.Count > 0
                 ? WeaponLoadout.From(record.weapons, slots) : WeaponLoadout.PlayerDefault(slots);
             Apply(bp, cargo, loadout);
+            if (Player.Fuel) Player.Fuel.Configure(bp.body.classDef.dockSize, record.fuel);
         }
 
         void Apply(ShipBlueprint bp, CargoHold cargo, WeaponLoadout loadout = null)
@@ -253,6 +255,7 @@ namespace PulseFactor
                 box.size = bounds.size;
             }
             if (Player.Boost) Player.Boost.ResetTank();
+            if (Player.Fuel) Player.Fuel.Configure(bp.body.classDef.dockSize, Player.Fuel.Tank != null ? Player.Fuel.Tank.Amount : -1f);
             // Armas: as da nave (ou as atuais redimensionadas, na modificacao).
             loadout ??= WeaponLoadout.From(Player.Weapons?.Loadout?.ToList(), ShipSlots.Count(bp));
             if (Player.Laser) Player.Laser.Loadout = loadout;

@@ -64,7 +64,7 @@ namespace PulseFactor
             public readonly List<Button> tabButtons = new();
             public string signature;
             public readonly List<Blip> blips = new();
-            public Label speedLabel, speedUnit, stopIcon;
+            public Label speedLabel, speedUnit, stopIcon, fuelLabel, fuelUnit;
             public VisualElement cruiseIcon;
             public readonly List<Label> edgeLabels = new();
         }
@@ -196,6 +196,8 @@ namespace PulseFactor
                     for (int i = 0; i < 6; i++) p.edgeLabels.Add(Lbl(p.radar, "cp-edge-label"));
                     p.speedLabel = Lbl(p.radar, "cp-speed");
                     p.speedUnit = Lbl(p.radar, "cp-speed-unit");
+                    p.fuelLabel = Lbl(p.radar, "cp-fuel");
+                    p.fuelUnit = Lbl(p.radar, "cp-fuel-unit");
                     p.cruiseIcon = new VisualElement { pickingMode = PickingMode.Ignore };
                     p.cruiseIcon.AddToClassList("cp-cruise");
                     p.cruiseIcon.style.backgroundImage = UiIcon.Texture("cruise");
@@ -577,6 +579,14 @@ namespace PulseFactor
             int cut = text.LastIndexOf(' ');
             p.speedLabel.text = cut > 0 ? text.Substring(0, cut) : text;
             p.speedUnit.text = cut > 0 ? text.Substring(cut + 1).ToUpperInvariant() : "";
+            var tank = Player.Fuel ? Player.Fuel.Tank : null;
+            p.fuelLabel.style.display = p.fuelUnit.style.display = show && tank != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (tank != null)
+            {
+                p.fuelLabel.text = Mathf.CeilToInt(tank.Fraction * 100f) + "%";
+                p.fuelUnit.text = Loc.T("hud.g_fuel");
+                p.fuelLabel.style.color = tank.Fraction <= 0.25f ? UiTheme.Warn : new Color(0.94f, 0.89f, 0.78f);
+            }
             bool cruise = show && ship.Flight != null && ship.Flight.CruiseActive;
             p.cruiseIcon.style.display = cruise ? DisplayStyle.Flex : DisplayStyle.None;
             p.cruiseIcon.style.opacity = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 3f);
@@ -1035,6 +1045,7 @@ namespace PulseFactor
             pz.BeginPath(); pz.MoveTo(c + new Vector2(0, -ry)); pz.LineTo(c + new Vector2(0, ry)); pz.Stroke();
 
             DrawSpeedTape(pz, rect);
+            DrawFuelTape(pz, rect);
 
             foreach (var b in p.blips)
             {
@@ -1087,6 +1098,29 @@ namespace PulseFactor
                 pz.strokeColor = UiTheme.T(new Color(1f, 0.93f, 0.78f));
                 pz.lineWidth = 2f;
                 pz.BeginPath(); pz.MoveTo(new Vector2(x + w + 3f, cy)); pz.LineTo(new Vector2(x + w + 11f, cy - 5f)); pz.LineTo(new Vector2(x + w + 11f, cy + 5f)); pz.ClosePath(); pz.Stroke();
+            }
+        }
+
+        // Fita de combustivel: espelho da de velocidade, do lado direito; vermelha abaixo de 25%.
+        void DrawFuelTape(Painter2D pz, Rect rect)
+        {
+            var tank = Player.Fuel ? Player.Fuel.Tank : null;
+            if (tank == null) return;
+            const int Segments = 14;
+            float w = Mathf.Max(8f, rect.width * 0.018f), x = rect.xMax - rect.width * 0.035f - w;
+            float top = rect.yMin + rect.height * 0.14f, bottom = rect.yMax - rect.height * 0.3f;
+            float gap = 2f, h = (bottom - top - gap * (Segments - 1)) / Segments;
+            int lit = Mathf.CeilToInt(tank.Fraction * Segments);
+            var on = tank.Fraction <= 0.25f ? UiTheme.Warn : UiTheme.T(new Color(0.94f, 0.89f, 0.78f));
+            var off = new Color(on.r, on.g, on.b, 0.16f);
+            for (int i = 0; i < Segments; i++)
+            {
+                float y = bottom - (i + 1) * h - i * gap;
+                pz.fillColor = i < lit ? on : off;
+                pz.BeginPath();
+                pz.MoveTo(new Vector2(x, y)); pz.LineTo(new Vector2(x + w, y)); pz.LineTo(new Vector2(x + w, y + h)); pz.LineTo(new Vector2(x, y + h));
+                pz.ClosePath();
+                pz.Fill();
             }
         }
 

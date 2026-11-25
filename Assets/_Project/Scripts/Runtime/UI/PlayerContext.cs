@@ -22,6 +22,7 @@ namespace PulseFactor
         public ShipHealth Health;
         public WeaponSystem Weapons;
         public PlayerCombat Combat;
+        public ShipFuel Fuel;
 
         // Ultima estacao onde docou (seguro: volta para ela).
         public string LastDockSectorId, LastDockStationId;

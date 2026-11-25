@@ -15,6 +15,7 @@ namespace PulseFactor
         public string stationId; // estacao onde esta guardada (vazio = em uso)
         public List<SaveData.CargoEntry> cargo = new();
         public List<WeaponSlot> weapons = new();   // armas e municao desta nave (vazio = padrao)
+        public float fuel = -1f;                   // combustivel desta nave (-1 = cheio: nave nova ou save antigo)
 
         public static ShipRecord From(ShipBlueprint bp, string id, string name) => new ShipRecord
         {

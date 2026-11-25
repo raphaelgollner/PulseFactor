@@ -26,6 +26,9 @@ namespace PulseFactor
         public event Action<int> OnSkill;
 
         public bool FirePrimaryHeld => !PanelBlocked && Controls.FirePrimary.IsPressed() && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
+        public bool NoFuel;   // ShipFuel: tanque vazio
+        bool wasDry;
+
         public bool BoostHeld => Controls.Flight.enabled && Controls.Boost.IsPressed();
         public bool FireSecondaryHeld => !PanelBlocked && Controls.FireSecondary.IsPressed() && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
 
@@ -120,13 +123,17 @@ namespace PulseFactor
 
             var input = Ship.Input;
             bool frozen = CameraOnly || PanelBlocked;
-            input.throttle = frozen ? 0f : Controls.Throttle.ReadValue<float>();
-            input.strafe = frozen ? Vector2.zero : new Vector2(Controls.Strafe.ReadValue<float>(), Controls.Vertical.ReadValue<float>());
+            // Tanque vazio: sem propulsao (a nave freia ate parar e so gira).
+            bool dry = NoFuel;
+            input.throttle = frozen || dry ? 0f : Controls.Throttle.ReadValue<float>();
+            input.strafe = frozen || dry ? Vector2.zero : new Vector2(Controls.Strafe.ReadValue<float>(), Controls.Vertical.ReadValue<float>());
             input.roll = frozen ? 0f : Controls.Roll.ReadValue<float>();
             if (frozen) { aim = Ship.transform.forward; ReticleOffset = Vector2.zero; }
             input.aimDirection = aim;
-            if (cruisePressed) { input.cruiseToggle = !PanelBlocked; cruisePressed = false; }
+            if (cruisePressed) { input.cruiseToggle = !PanelBlocked && !dry; cruisePressed = false; }
             if (stopPressed) { input.fullStop = true; stopPressed = false; }
+            if (dry && !wasDry) input.fullStop = true;
+            wasDry = dry;
             Ship.Input = input;
         }
 
