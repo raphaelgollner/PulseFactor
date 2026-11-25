@@ -51,135 +51,6 @@ namespace PulseFactor.EditorTools
             public Vector3[] hardpoints;
         }
 
-        // Naves hibridas (pedido do autor, 2026-11-25): pecas da HiRez e do kit Creepy Cat juntas.
-        static readonly Design[] Hybrids =
-        {
-            // ---- Pelas plantas do autor (2026-11-25), sem as armas dos desenhos: so os encaixes. ----
-            new()
-            {
-                name = "Vetor", // VETOR-09, combate: naceles retangulares nas pontas das asas, cauda em V, dois motores
-                parts = new[]
-                {
-                    new Part(Trimmed, 0f, 0.479f, 1.958f),
-                    new Part("MainBody2", 0f, 0.475f, -3.98f),
-                    new Part("Wing6", -2.6f, 0.3f, -4.0f, mirror: true),
-                    new Part("kit:P_Reactor_03", -4.55f, 0.3f, -3.6f, scale: 0.33f, mirror: true),
-                    new Part("Engine1", -0.85f, 0.5f, -6.6f, scale: 0.85f, mirror: true),
-                    new Part("kit:P_Wing_06", -0.7f, 1.2f, -5.0f, rz: 28f, scale: 0.6f, mirror: true),
-                    new Part("kit:P_Reactor_Support_02", 0f, 1.05f, -2.6f, scale: 0.6f),
-                },
-                hardpoints = new[] { new Vector3(-0.62f, -0.3f, 3.4f), new Vector3(0.62f, -0.3f, 3.4f), new Vector3(-3.0f, 0f, -3.2f), new Vector3(3.0f, 0f, -3.2f) },
-            },
-            new()
-            {
-                name = "Mula", // C-07 MULA, carga: cabine quadrada, gaiola de carga, 4 motores redondos atras, 4 pods de manobra
-                parts = new[]
-                {
-                    new Part("kit:P_Cabin_01", 0f, 0f, 0f, scale: 0.75f),
-                    new Part("kit:P_Cockpit_Tech_03_Rev_A", 0f, -1.2f, 2.25f, ry: 180f, scale: 0.75f),
-                    new Part("kit:P_Container_02", 0f, -1.92f, -5.15f, scale: 1.1f),
-                    new Part("kit:P_Ship_Fuel_Tank_01", -2.45f, -1.5f, -5.2f, scale: 1.1f, mirror: true),
-                    new Part("kit:P_Reactor_01", -1.05f, 0.95f, -10.2f, scale: 0.28f, mirror: true),
-                    new Part("kit:P_Reactor_01", -1.05f, -0.95f, -10.2f, scale: 0.28f, mirror: true),
-                    new Part("kit:P_Citern_01", -1.7f, -1.5f, 0.6f, scale: 0.32f, mirror: true),
-                    new Part("kit:P_Citern_01", -2.6f, -1.5f, -9.2f, scale: 0.32f, mirror: true),
-                    new Part("kit:P_Reactor_Support_02", -1.95f, -0.55f, -9.2f, ry: 90f, scale: 0.5f, mirror: true),
-                    new Part("kit:P_Antena_01", 0.6f, 0.95f, -0.8f, scale: 0.4f),
-                },
-                eye = new Vector3(0f, 0.49f, 2.63f),
-                panelCenter = new Vector3(0f, 0.19f, 3.34f),
-                panelSize = new Vector2(0.9f, 0.225f),
-                hardpoints = new[] { new Vector3(-0.8f, -1.2f, 4.2f), new Vector3(0.8f, -1.2f, 4.2f) },
-            },
-            new()
-            {
-                name = "Pioneiro", // EX-03 PIONEIRO, exploracao: cockpit panoramico, casulos, antena, radiadores, propulsores auxiliares
-                parts = new[]
-                {
-                    new Part(Trimmed, 0f, 0.479f, 1.958f),
-                    new Part("MainBody2", 0f, 0.475f, -3.98f),
-                    new Part("MainBody13", -1.75f, 0.05f, -3.4f, scale: 0.7f, mirror: true),
-                    new Part("Engine1", 0f, 0.55f, -7.4f, scale: 0.9f),
-                    new Part("kit:P_Reactor_02", -2.75f, 0.7f, -4.6f, scale: 0.22f, mirror: true),
-                    new Part("kit:P_Reactor_02", -2.95f, -0.65f, -5.3f, scale: 0.22f, mirror: true),
-                    new Part("kit:P_Radar_Part_03", -0.55f, 1.12f, -1.9f, rx: -30f, scale: 0.5f),
-                    new Part("kit:P_Antena_01", 0.45f, 1.1f, -2.7f, scale: 0.6f),
-                    new Part("kit:P_Antena_01", 0f, 1.1f, -4.2f, scale: 0.8f),
-                    new Part("kit:P_Antena_01", -0.5f, 1.1f, -5.6f, scale: 0.5f),
-                    new Part("kit:P_Solar_Panel_01", -1.75f, 1.4f, -4.2f, rz: 90f, scale: 0.45f, mirror: true),
-                    new Part("kit:P_Antena_01", 0.3f, -0.2f, 3.2f, rx: 90f, scale: 0.5f),
-                },
-                hardpoints = new[] { new Vector3(-0.7f, -0.35f, 3.0f), new Vector3(0.7f, -0.35f, 3.0f) },
-            },
-
-            new()
-            {
-                name = "Viper", // combate: asas em X, agil e agressiva
-                parts = new[]
-                {
-                    new Part(Trimmed, 0f, 0.479f, 1.958f),
-                    new Part("MainBody2", 0f, 0.475f, -3.98f),
-                    new Part("Engine1", -1.25f, 0.55f, -6.3f, mirror: true),
-                    new Part("kit:P_Wing_04", -0.85f, 0.95f, -4.6f, rz: 40f, scale: 0.5f, mirror: true),
-                    new Part("kit:P_Wing_04", -0.85f, 0.05f, -4.6f, rx: 180f, rz: 40f, scale: 0.5f, mirror: true),
-                    new Part("kit:P_Wing_09", 0f, 1.25f, -6.0f, scale: 0.8f),
-                    new Part("kit:P_Canon_02", -0.75f, -0.35f, 1.2f, scale: 0.6f, mirror: true),
-                },
-            },
-            new()
-            {
-                name = "Wayfarer", // exploracao: sobria e agil, asas planas enflechadas, tanques de longo alcance
-                parts = new[]
-                {
-                    new Part(Trimmed, 0f, 0.479f, 1.958f),
-                    new Part("MainBody2", 0f, 0.475f, -3.98f),
-                    new Part("Engine1", 0f, 0.55f, -7.6f, scale: 1.2f),
-                    new Part("kit:P_Wing_07", -0.9f, 0.2f, -2.2f, ry: 50f, scale: 0.8f, mirror: true),
-                    new Part("kit:P_Ship_Fuel_Tank_01", -1.35f, 0.1f, -4.2f, mirror: true),
-                    new Part("kit:P_Antena_01", 0f, 1.3f, -3.0f, scale: 0.45f),
-                    new Part("kit:P_Canon_02", 0f, -0.45f, 0.9f, scale: 0.5f),
-                },
-            },
-            new()
-            {
-                name = "Mule", // carga P: cabine quadrada industrial, contêineres e reatores de caixa
-                parts = new[]
-                {
-                    new Part("kit:P_Cabin_01", 0f, 0f, 0f),
-                    new Part("kit:P_Cockpit_Tech_03_Rev_A", 0f, -1.6f, 3.0f, ry: 180f),
-                    new Part("kit:P_Container_02", 0f, -1.4f, -4.75f, scale: 0.8f),
-                    new Part("kit:P_Container_03", 0f, -1.4f, -9.55f, scale: 0.8f),
-                    new Part("kit:P_Reactor_03", -2.2f, 0f, -10.2f, scale: 0.4f, mirror: true),
-                    new Part("kit:P_Crate_Simple_02", 0f, 1.5f, -1.0f),
-                    new Part("kit:P_Antena_01", 0.9f, 1.5f, -2.0f, scale: 0.5f),
-                    new Part("kit:P_Canon_02", 0f, -1.7f, 5.5f, scale: 0.5f),
-                },
-                eye = new Vector3(0f, 0.65f, 3.5f),
-                panelCenter = new Vector3(0f, 0.25f, 4.45f),
-                panelSize = new Vector2(1.2f, 0.3f),
-            },
-            new()
-            {
-                name = "Ox", // carga M: cabine grande, grade de contêineres, tanque e dois reatores redondos
-                parts = new[]
-                {
-                    new Part("kit:P_Cabin_01", 0f, -1.75f, -0.1f, scale: 1.3f),
-                    new Part("kit:P_Cockpit_Tech_03_Rev_A", 0f, -3.83f, 3.8f, ry: 180f, scale: 1.3f),
-                    new Part("kit:P_Container_02", -2.05f, -3.5f, -6.0f),
-                    new Part("kit:P_Container_03", 2.05f, -3.5f, -6.0f),
-                    new Part("kit:P_Container_04", -2.05f, -3.5f, -12.1f),
-                    new Part("kit:P_Container_02", 2.05f, -3.5f, -12.1f),
-                    new Part("kit:P_Cruiser_Tank_01", 0f, 0f, -9.0f, scale: 0.6f),
-                    new Part("kit:P_Reactor_01", -2.2f, -1.8f, -18.3f, scale: 0.5f, mirror: true),
-                    new Part("kit:P_Crate_Simple_01", -1.0f, 0.2f, -1.5f, mirror: true),
-                    new Part("kit:P_Antena_01", 1.2f, 0.2f, -2.6f, scale: 0.6f),
-                    new Part("kit:P_Canon_02", -1.0f, -3.9f, 5.0f, scale: 0.5f, mirror: true),
-                },
-                eye = new Vector3(0f, -0.9f, 4.45f),
-                panelCenter = new Vector3(0f, -1.42f, 5.68f),
-                panelSize = new Vector2(1.5f, 0.36f),
-            },
-        };
 
         internal const string Cockpit = "Cockpit3_WithInterior";
         public const string Trimmed = "Cockpit3_Trimmed";
@@ -208,7 +79,8 @@ namespace PulseFactor.EditorTools
             new() { name = "Harrier", example = "Examples/Example2_Grey" },
             new() { name = "Shrike", example = "Examples/Example3_Red" },
             new() { name = "Osprey", example = "Examples/Example4_Grey" },
-            new() { name = "Condor", example = "Examples/Example5_Grey" },
+            // O exemplo 5 virou a testcockpit do autor (2026-11-25): a Condor usa o mesmo casco, com o cockpit enxuto.
+            new() { name = "Condor", example = "Examples/testcockpit" },
             // Nave inicial (pedido do autor, 2026-11-25): o exemplo "testcockpit" que ele editou, com o cockpit
             // enxuto (sem telas, molduras, hologramas, mostradores e manche) para os paineis do jogo ficarem a vista.
             new() { name = "Pioneer", example = "Examples/testcockpit" },
@@ -219,7 +91,7 @@ namespace PulseFactor.EditorTools
                 name = "Lancer", // interceptador: fuselagem, asas grandes, dois motores
                 parts = new[]
                 {
-                    new Part(Cockpit, 0f, 0.479f, 1.958f),
+                    new Part(Trimmed, 0f, 0.479f, 1.958f),
                     new Part("MainBody2", 0f, 0.475f, -3.98f),
                     new Part("Wing6", -3.0f, -0.3f, -3.2f, rz: 8f, mirror: true),
                     new Part("Engine1", -1.45f, 0.6f, -5.0f, mirror: true),
@@ -231,7 +103,7 @@ namespace PulseFactor.EditorTools
                 name = "Bulwark", // pesada: casulos laterais, tres motores, quatro encaixes
                 parts = new[]
                 {
-                    new Part(Cockpit, 0f, 0.479f, 1.958f),
+                    new Part(Trimmed, 0f, 0.479f, 1.958f),
                     new Part("MainBody2", 0f, 0.475f, -3.98f),
                     new Part("MainBody13", -2.3f, -0.416f, -0.311f, mirror: true),
                     new Part("MainBody13", -2.3f, -0.416f, -5.4f, mirror: true),
@@ -247,7 +119,7 @@ namespace PulseFactor.EditorTools
                 name = "Dart", // corredora pequena: cabine, um motor e aletas
                 parts = new[]
                 {
-                    new Part(Cockpit, 0f, 0.479f, 1.958f),
+                    new Part(Trimmed, 0f, 0.479f, 1.958f),
                     new Part("Engine1", 0f, 0.55f, -2.4f, scale: 1.25f),
                     new Part("Wing2", -1.0f, 0.3f, -1.4f, mirror: true),
                     new Part("Wing6", -2.2f, -0.4f, -2.0f, rz: 20f, scale: 0.6f, mirror: true),
@@ -259,9 +131,8 @@ namespace PulseFactor.EditorTools
         public static bool PackInstalled => AssetDatabase.IsValidFolder(Pack);
 
         // Ids (minusculos) das naves modulares que ja tem prefab gerado.
-        public static IEnumerable<Design> All => Designs.Concat(Hybrids);
+        public static IEnumerable<Design> All => Designs;
 
-        // So as naves que ja estao no jogo; as hibridas (Viper, Wayfarer, Mule, Ox) esperam a decisao do autor.
         public static IEnumerable<string> GeneratedIds() =>
             Designs.Where(d => File.Exists($"{OutFolder}/{d.name}.prefab")).Select(d => d.name.ToLowerInvariant());
 
@@ -290,7 +161,7 @@ namespace PulseFactor.EditorTools
 
         internal static List<(string part, float gap)> LoosePartsOf(Transform hull)
         {
-            var parts = hull.Cast<Transform>().ToList();
+            var parts = hull.Cast<Transform>().Where(t => !Weapons.Any(w => t.name.StartsWith(w))).ToList(); // armas do pacote viram encaixes
             var cells = parts.Select(p => SurfaceCells(p)).ToList();
             var owner = new Dictionary<Vector3Int, int>();
             var shared = new HashSet<Vector3Int>();
@@ -360,7 +231,7 @@ namespace PulseFactor.EditorTools
 
         internal static List<(string part, float gap)> LoosePartsByBox(Transform hull)
         {
-            var parts = hull.Cast<Transform>().ToList();
+            var parts = hull.Cast<Transform>().Where(t => !Weapons.Any(w => t.name.StartsWith(w))).ToList(); // armas do pacote viram encaixes
             var boxes = parts.Select(p => p.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled).Select(r => r.bounds).ToList()).ToList();
             var loose = new List<(string, float)>();
             for (int i = 0; i < parts.Count; i++)
@@ -396,6 +267,9 @@ namespace PulseFactor.EditorTools
                 PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
                 while (inst.transform.childCount > 0) inst.transform.GetChild(0).SetParent(hull, false);
                 Object.DestroyImmediate(inst);
+                // Todas as naves com o cockpit da HiRez usam o da Pioneer (pedido do autor, 2026-11-25).
+                foreach (var c in hull.Cast<Transform>().Where(t => t.name.StartsWith(Cockpit)).ToList())
+                    if (c.GetComponentsInChildren<Transform>(true).Any(t => TrimmedOut.Contains(t.name))) Trim(c);
             }
             foreach (var p in d.parts)
             {
