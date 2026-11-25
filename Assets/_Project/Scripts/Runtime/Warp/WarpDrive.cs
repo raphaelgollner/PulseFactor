@@ -5,7 +5,14 @@ namespace PulseFactor
 {
     public enum WarpState { Idle, Charging, Active, Exiting, Aligning } // Aligning: so na dobra guiada
 
-    public enum WarpFailReason { None, NoTarget, MassLocked, AlreadyActive }
+    public enum WarpFailReason { None, NoTarget, MassLocked, AlreadyActive, Cooldown }
+
+    // Recarga depois da dobra (fase 5): 10 s + 80 s por milhao de km, no maximo 90 s.
+    public static class WarpCooldown
+    {
+        public const double Min = 10, PerMillionKm = 80, Max = 90;
+        public static double For(double meters) => Math.Min(Max, Min + PerMillionKm * Math.Max(0, meters) / 1e9);
+    }
 
     [Serializable]
     public class WarpSettings
@@ -51,15 +58,21 @@ namespace PulseFactor
         public float ChargeRemaining => State == WarpState.Charging ? Mathf.Max(0f, ChargeTotal - elapsed) : 0f;
         public float ChargeProgress => State == WarpState.Charging ? Mathf.Clamp01(elapsed / ChargeTotal) : 0f;
         public double Speed { get; private set; }
+        public float Cooldown { get; private set; }   // s ate poder dobrar de novo
+        public double Traveled { get; private set; }  // m percorridos nesta dobra
+
+        public void TickCooldown(float dt) => Cooldown = Mathf.Max(0f, Cooldown - dt);
 
         // A dobra so ativa com alvo (selecionado com T ou proximo ponto da rota).
         public bool TryStartCharge(bool massLocked, bool hasTarget, out WarpFailReason reason)
         {
             reason = State != WarpState.Idle ? WarpFailReason.AlreadyActive
+                : Cooldown > 0f ? WarpFailReason.Cooldown
                 : !hasTarget ? WarpFailReason.NoTarget
                 : massLocked ? WarpFailReason.MassLocked
                 : WarpFailReason.None;
             if (reason != WarpFailReason.None) return false;
+            Traveled = 0;
             State = WarpState.Charging;
             elapsed = 0f;
             addedDelay = 0f;
@@ -69,10 +82,12 @@ namespace PulseFactor
         public bool TryStartAlign(bool massLocked, bool hasTarget, out WarpFailReason reason)
         {
             reason = State != WarpState.Idle ? WarpFailReason.AlreadyActive
+                : Cooldown > 0f ? WarpFailReason.Cooldown
                 : !hasTarget ? WarpFailReason.NoTarget
                 : massLocked ? WarpFailReason.MassLocked
                 : WarpFailReason.None;
             if (reason != WarpFailReason.None) return false;
+            Traveled = 0;
             Guided = true;
             State = WarpState.Aligning;
             AlignProgress = 0f;
@@ -111,6 +126,7 @@ namespace PulseFactor
             double v = Math.Min(cruise, Speed + ramp);
             v = Math.Min(v, s.guidedBrakeK * remaining + 50);
             Speed = Math.Max(v, 0);
+            Traveled += Speed * dt;
             return Speed;
         }
 
@@ -138,7 +154,13 @@ namespace PulseFactor
             AlignProgress = 0f;
         }
 
-        public void Complete() => Cancel();
+        // Fim da dobra: liga a recarga se a nave chegou a se mover em dobra.
+        public void Complete()
+        {
+            if (Traveled > 0) Cooldown = (float)WarpCooldown.For(Traveled);
+            Traveled = 0;
+            Cancel();
+        }
 
         // Retorna a velocidade de dobra (m/s); 0 fora do estado Active.
         // distToTarget = infinito quando nao ha alvo.
@@ -170,6 +192,7 @@ namespace PulseFactor
                     if (headingToTarget) v = Math.Min(v, s.brakeK * distToTarget);
                     v = Math.Min(v, s.bodyK * distToNearestBody);
                     Speed = Math.Max(v, 0);
+                    Traveled += Speed * dt;
                     break;
                 default:
                     Speed = 0;

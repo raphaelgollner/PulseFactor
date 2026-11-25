@@ -83,7 +83,7 @@ namespace PulseFactor
                 case WarpState.Idle:
                     if (GuidedEnabled) StartGuided();
                     else if (Drive.TryStartCharge(MassLocked, Target != null, out var reason)) GameMessages.Post("msg.warp_charging");
-                    else GameMessages.Post(reason == WarpFailReason.NoTarget ? "msg.warp_no_target" : "msg.warp_masslocked");
+                    else PostFail(reason);
                     break;
                 case WarpState.Charging:
                     Drive.Cancel();
@@ -95,12 +95,18 @@ namespace PulseFactor
             }
         }
 
+        void PostFail(WarpFailReason reason)
+        {
+            if (reason == WarpFailReason.Cooldown) GameMessages.Post("msg.warp_cooldown", Mathf.CeilToInt(Drive.Cooldown));
+            else GameMessages.Post(reason == WarpFailReason.NoTarget ? "msg.warp_no_target" : "msg.warp_masslocked");
+        }
+
         public void StartGuided()
         {
             var target = Target;
             if (!Drive.TryStartAlign(MassLocked, target != null, out var reason))
             {
-                GameMessages.Post(reason == WarpFailReason.NoTarget ? "msg.warp_no_target" : "msg.warp_masslocked");
+                PostFail(reason);
                 return;
             }
             locked = target;
@@ -132,6 +138,7 @@ namespace PulseFactor
         {
             var origin = FloatingOrigin.Instance;
             if (!origin) return;
+            Drive.TickCooldown(Time.deltaTime);
             var shipWorld = origin.ToWorld(transform.position);
 
             lockSources.Clear();

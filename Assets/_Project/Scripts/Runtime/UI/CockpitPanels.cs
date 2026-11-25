@@ -796,7 +796,19 @@ namespace PulseFactor
         void FillContracts()
         {
             var service = Player.Contracts;
-            if (!service || service.Log.Active.Count == 0) { R(Loc.T("panel.no_contracts"), null, "cp-muted"); return; }
+            // Socorro e dividas (fase 5) antes dos contratos.
+            if (Player.NeedsRescue)
+            {
+                var help = R(Loc.T("cp.rescue"), null, "cp-contract");
+                help.buttons.Add((Loc.T("cp.rescue_call"), () => { Player.RequestRescue?.Invoke(); dirty = true; }, false));
+            }
+            foreach (var d in Player.Debts.All)
+                R(Loc.T("cp.debt", d.amount.ToString("N0")), Loc.T("target." + d.stationId), "cp-contract");
+            if (!service || service.Log.Active.Count == 0)
+            {
+                if (Player.Debts.All.Count == 0 && !Player.NeedsRescue) R(Loc.T("panel.no_contracts"), null, "cp-muted");
+                return;
+            }
             var route = Player.Route;
             foreach (var c in service.Log.Active)
             {

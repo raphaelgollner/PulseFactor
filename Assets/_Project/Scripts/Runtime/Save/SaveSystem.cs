@@ -32,6 +32,7 @@ namespace PulseFactor
         public List<Economy.StockEntry> stocks = new(); // vazio em saves antigos: estoques iniciais
         public ShipRecord activeShip;                   // vazio em saves antigos: nave inicial
         public List<ShipRecord> fleet = new();          // naves guardadas em estacoes
+        public List<DebtBook.Entry> debts = new();      // dividas do socorro (fase 5)
     }
 
     // Save em JSON. Ausente, corrompido ou de versao futura: retorna null (o jogo comeca do zero).

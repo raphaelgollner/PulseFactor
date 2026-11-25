@@ -167,6 +167,60 @@ namespace PulseFactor
             deathScreen.Show(info, Loc.T("death.cargo_lost"), stationName, () => Respawn(outcome, cost, sector, stationId));
         }
 
+        // ---------- Socorro (tanque vazio) ----------
+
+        // Com dinheiro: estacao mais proxima. Sem o valor todo: paga o que tem, deve o resto e vai para a estacao
+        // com estaleiro mais proxima (no setor; senao, a primeira da galaxia que tenha). Chega docado com 25%.
+        void CallRescue()
+        {
+            if (!Player.NeedsRescue) return;
+            var here = Player.Ship.GetComponent<WorldAnchor>().World;
+            var stations = Player.Sectors.Stations.FindAll(s => s);
+            var info = stations.ConvertAll(s => (WorldPosition.Distance(here, s.Position), s.Def && s.Def.hasShipyard));
+            int nearest = Rescue.Nearest(info, false);
+            int fee = Rescue.Fee(nearest >= 0 ? info[nearest].Item1 : 0);
+            bool canPay = Player.Wallet.Credits >= fee;
+            var sector = Player.Sectors.Current;
+            string stationId = nearest >= 0 ? stations[nearest].DisplayId : null;
+            if (!canPay)
+            {
+                int yard = Rescue.Nearest(info, true);
+                if (yard >= 0) stationId = stations[yard].DisplayId;
+                else
+                {
+                    var fallback = galaxy.sectors.Find(s => s.stations.Exists(p => p.def && p.def.hasShipyard));
+                    if (fallback)
+                    {
+                        sector = fallback;
+                        stationId = fallback.stations.Find(p => p.def && p.def.hasShipyard).def.id;
+                    }
+                }
+            }
+            if (stationId == null || !sector) return;
+            var (paid, debt) = Rescue.Split(Player.Wallet.Credits, fee);
+            Player.Wallet.TrySpend(paid);
+            if (debt > 0) Player.Debts.Add(stationId, sector.id, debt);
+
+            Player.Docking.ResetToFree();
+            Player.Warp.Drive.Cancel();
+            Player.Ship.TranslationLocked = false;
+            Player.Targets.Select(null);
+            if (sector != Player.Sectors.Current) Player.Sectors.Load(sector, null);
+            var station = Player.Sectors.Stations.Find(s => s && s.DisplayId == stationId);
+            if (station)
+            {
+                var pos = station.Position + new double3(0, 200, -1500);
+                Player.Ship.GetComponent<WorldAnchor>().SetWorld(pos);
+                origin.Rebase(pos);
+                Player.Docking.RestoreDocked(station, -1);
+            }
+            Player.Fuel.Tank.SetFraction(Mathf.Max(Player.Fuel.Tank.Fraction, Rescue.ArrivalFuel));
+            string name = Loc.T("target." + stationId);
+            if (debt > 0) GameMessages.Post("msg.rescue_debt", paid.ToString("N0"), debt.ToString("N0"), name);
+            else GameMessages.Post("msg.rescue_paid", paid.ToString("N0"), name);
+            Save();
+        }
+
         (SectorDef sector, string stationId) RespawnPoint()
         {
             var sector = galaxy.sectors.Find(s => s.id == Player.LastDockSectorId);
@@ -272,6 +326,7 @@ namespace PulseFactor
                 data.fleet.AddRange(fleet.Stored);
             }
             data.stocks.AddRange(c.Economy.Snapshot());
+            data.debts.AddRange(Player.Debts.All);
             try { SaveSystem.Save(data, SaveSystem.DefaultPath); }
             catch (System.Exception e) { Debug.LogWarning("[PulseFactor] Falha ao salvar: " + e.Message); }
         }
@@ -289,6 +344,7 @@ namespace PulseFactor
             }
             contracts.Log.Restore(save.contracts);
             contracts.Economy.Restore(save.stocks);
+            Player.Debts.Load(save.debts);
         }
 
         void PlaceAtSaved(SaveData save)
@@ -532,6 +588,8 @@ namespace PulseFactor
             pause.ShouldLockCursorOnResume = () => docking.Current != DockingAutopilot.Phase.Docked && !map.IsOpen && !panels.MouseMode;
             panels.ShouldLockCursorOnClose = () => docking.Current != DockingAutopilot.Phase.Docked && !map.IsOpen && !pause.IsOpen;
             pause.BeforeQuit = Save;
+            pause.CanRescue = () => Player != null && Player.NeedsRescue;
+            pause.Rescue = () => Player?.RequestRescue?.Invoke();
             pauseGo.SetActive(true);
 
             var deathGo = Doc("DeathScreen", terminalPanel, 45);
@@ -541,6 +599,8 @@ namespace PulseFactor
             Player.Combat.Health = Player.Health;
             Player.Combat.Weapons = Player.Weapons;
             Player.Combat.Died += OnPlayerDied;
+            Player.RequestRescue = CallRescue;
+            if (Player.Fuel) Player.Fuel.Emptied += () => HudNotice.Show("notice.fuel_empty", 10f);
 
             var debugGo = Doc("DebugMenu", terminalPanel, 50);
             var debug = debugGo.AddComponent<DebugMenu>();

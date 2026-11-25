@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace PulseFactor
 {
-    public enum WarpHudState { Ready, NoTarget, MassLocked, Charging, Active, Aligning, GuidedTravel }
+    public enum WarpHudState { Ready, NoTarget, MassLocked, Charging, Active, Aligning, GuidedTravel, Cooldown }
 
     public struct WarpHud
     {
@@ -18,7 +18,8 @@ namespace PulseFactor
             WarpState.Active or WarpState.Exiting => new WarpHud { state = WarpHudState.Active, progress = 1f, level = d.Level },
             _ => new WarpHud
             {
-                state = massLocked ? WarpHudState.MassLocked : !hasTarget ? WarpHudState.NoTarget : WarpHudState.Ready,
+                state = d.Cooldown > 0f ? WarpHudState.Cooldown : massLocked ? WarpHudState.MassLocked : !hasTarget ? WarpHudState.NoTarget : WarpHudState.Ready,
+                progress = d.Cooldown,
                 level = d.Level,
             },
         };
@@ -35,6 +36,7 @@ namespace PulseFactor
                 WarpHudState.GuidedTravel => Loc.T("hud.guided_travel"),
                 WarpHudState.Active => Loc.T("hud.warp_active", w.level),
                 WarpHudState.MassLocked => Loc.T("hud.warp_masslocked"),
+                WarpHudState.Cooldown => Loc.T("hud.warp_cooldown", UnityEngine.Mathf.CeilToInt(w.progress)),
                 WarpHudState.NoTarget => Loc.T("hud.warp_no_target"),
                 _ => Loc.T(WarpController.GuidedEnabled ? "hud.guided_ready" : "hud.warp_ready"),
             };

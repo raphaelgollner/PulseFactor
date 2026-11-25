@@ -114,6 +114,7 @@ namespace PulseFactor
         void Update()
         {
             if (!Sectors || FloatingOrigin.Instance == null) return;
+            drive.TickCooldown(Time.deltaTime);
             if (!brain && TryGetComponent(out brain)) brain.CanEngage = () => CanFight;
             if (brain && brain.Engaged) return; // em combate a IA de combate pilota
             if (role == Role.Escort) { UpdateEscort(); return; }

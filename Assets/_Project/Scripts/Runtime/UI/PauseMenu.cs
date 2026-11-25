@@ -13,6 +13,9 @@ namespace PulseFactor
     {
         public Func<bool> ShouldLockCursorOnResume = () => true;
         public Action BeforeQuit;
+        public Func<bool> CanRescue = () => false;
+        public Action Rescue;
+        Button rescue;
 
         VisualElement root, main, controls, howTo, confirm, settings, page;
         Label title, controlsList, howToText, confirmText, confirmNote, languageLabel, banner;
@@ -55,6 +58,8 @@ namespace PulseFactor
             main = new VisualElement();
             box.Add(main);
             resume = Btn(main, Close);
+            rescue = Btn(main, () => { Close(); Rescue?.Invoke(); });
+            rescue.AddToClassList("btn-danger");
             controlsButton = Btn(main, () => Show(controls));
             howToButton = Btn(main, () => Show(howTo));
             settingsButton = Btn(main, () => Show(settings));
@@ -195,6 +200,8 @@ namespace PulseFactor
                 : page == confirm ? (confirmMenu ? "pause.menu_title" : "pause.quit_title")
                 : page == settings ? "pause.settings" : "pause.title");
             resume.text = UiTheme.Num(1, Loc.T("pause.resume"));
+            rescue.text = Loc.T("pause.rescue");
+            rescue.style.display = CanRescue() ? DisplayStyle.Flex : DisplayStyle.None;
             controlsButton.text = UiTheme.Num(2, Loc.T("pause.controls"));
             howToButton.text = UiTheme.Num(3, Loc.T("pause.howto"));
             settingsButton.text = UiTheme.Num(4, Loc.T("pause.settings"));

@@ -235,6 +235,14 @@ namespace PulseFactor
             tabMarket.EnableInClassList("tab-active", tab == Tab.Market);
             tabContracts.EnableInClassList("tab-active", tab == Tab.Contracts);
             tabServices.EnableInClassList("tab-active", tab == Tab.Services);
+            // Divida nesta estacao (fase 5): so pagar e contratos.
+            long owed = Player.Debts.Owed(Station.DisplayId);
+            bool locked = owed > 0;
+            if (locked) tab = Tab.Contracts;
+            tabMarket.SetEnabled(!locked);
+            tabServices.SetEnabled(!locked);
+            tabShipyard.SetEnabled(!locked);
+            tabStorage.SetEnabled(!locked);
             bool hasShipyard = ShipyardView.HasShipyard(Station) && Player.Fleet;
             if (!hasShipyard && tab == Tab.Shipyard) tab = Tab.Market;
             if (!Player.Fleet && tab == Tab.Storage) tab = Tab.Market;
@@ -259,6 +267,18 @@ namespace PulseFactor
             fixedContent.style.display = fixedTab ? DisplayStyle.Flex : DisplayStyle.None;
             shipyard ??= new ShipyardView(Player, Refresh);
             if (tab != Tab.Shipyard) shipyard.Hide();
+            if (locked)
+            {
+                var debtRow = Row(content, "market-row");
+                Lbl(debtRow, "cell cell-wide").text = Loc.T("terminal.debt", owed.ToString("N0"));
+                Btn(debtRow, Loc.T("terminal.pay"), () =>
+                {
+                    if (!Player.Debts.Pay(Station.DisplayId, Player.Wallet)) { GameMessages.Post("trade.NotEnoughCredits"); return; }
+                    GameMessages.Post("msg.debt_paid", owed.ToString("N0"));
+                    Refresh();
+                }, "btn");
+                Lbl(content, "label").text = Loc.T("terminal.locked_debt");
+            }
             switch (tab)
             {
                 case Tab.Market: BuildMarket(); break;

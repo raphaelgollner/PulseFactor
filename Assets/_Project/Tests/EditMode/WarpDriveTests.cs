@@ -10,6 +10,39 @@ namespace PulseFactor.Tests
 
         static WarpDrive Drive() => new WarpDrive(new WarpSettings());
 
+        // Fase 5: a dobra nao gasta combustivel, mas fica em recarga pela distancia percorrida.
+        [Test]
+        public void Cooldown_scales_with_distance()
+        {
+            Assert.AreEqual(10.0, WarpCooldown.For(0), 1e-6);
+            Assert.AreEqual(50.0, WarpCooldown.For(5e8), 1e-6);   // 500.000 km
+            Assert.AreEqual(90.0, WarpCooldown.For(5e9), 1e-6);   // 5 milhoes de km: teto
+        }
+
+        [Test]
+        public void Cannot_charge_during_cooldown()
+        {
+            var d = Active();
+            Run(d, 2f);
+            Assert.Greater(d.Traveled, 0);
+            d.Complete();
+            Assert.Greater(d.Cooldown, 9.9f);
+            Assert.IsFalse(d.TryStartCharge(false, true, out var reason));
+            Assert.AreEqual(WarpFailReason.Cooldown, reason);
+            d.TickCooldown(100f);
+            Assert.IsTrue(d.TryStartCharge(false, true, out _));
+        }
+
+        [Test]
+        public void Cancel_before_jump_has_no_cooldown()
+        {
+            var d = Drive();
+            Assert.IsTrue(d.TryStartCharge(false, true, out _));
+            d.Tick(1f, Far, NoTarget, false);
+            d.Complete();
+            Assert.AreEqual(0f, d.Cooldown);
+        }
+
         static WarpDrive Active()
         {
             var d = Drive();

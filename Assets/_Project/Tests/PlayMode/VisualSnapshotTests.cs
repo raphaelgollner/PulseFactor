@@ -64,6 +64,15 @@ namespace PulseFactor.Tests
             yield return new WaitForSeconds(3f);
             var terminal = Object.FindAnyObjectByType<StationTerminal>().GetComponent<UIDocument>();
             yield return Shot("5_docked_terminal", terminal);
+
+            // Fase 5: aba Servicos com combustivel gasto, e o painel central com a fita de combustivel.
+            player.Fuel.Tank.SetFraction(0.2f);
+            var term = Object.FindAnyObjectByType<StationTerminal>();
+            var select = typeof(StationTerminal).GetMethod("SelectTab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var tabType = typeof(StationTerminal).GetNestedType("Tab", System.Reflection.BindingFlags.NonPublic);
+            select.Invoke(term, new[] { System.Enum.Parse(tabType, "Services") });
+            yield return null;
+            yield return Shot("5b_terminal_services", terminal);
         }
 
         // Uma nave modular (pacote HiRez) em terceira pessoa e no cockpit.

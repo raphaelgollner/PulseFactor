@@ -116,6 +116,19 @@
 }
 .theme-crt .btn:active { background-color: var(--hi); color: var(--bg); }
 .theme-crt .btn:disabled { color: var(--pd); border-color: var(--pd); background-color: rgba(0, 0, 0, 0); }
+
+/* Campos de texto (nome da nave): fundo escuro, texto e borda de fosforo, como os botoes. */
+.theme-crt .unity-base-text-field__input {
+    background-color: rgba(0, 0, 0, 0.55);
+    color: var(--hi);
+    border-width: 1px;
+    border-color: var(--p);
+    border-radius: 0;
+    padding: 4px 8px;
+    --unity-cursor-color: var(--hi);
+    --unity-selection-color: var(--pd);
+}
+.theme-crt .unity-base-text-field:focus .unity-base-text-field__input { border-color: var(--hi); }
 .theme-crt .btn-danger { border-color: var(--warn); color: var(--warn); }
 .theme-crt .btn-danger:hover { background-color: var(--warn); color: rgb(10, 4, 2); }
 .theme-crt .btn-deliver { border-color: var(--hi); color: var(--hi); }

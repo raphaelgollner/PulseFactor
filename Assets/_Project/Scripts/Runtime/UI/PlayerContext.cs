@@ -23,6 +23,13 @@ namespace PulseFactor
         public WeaponSystem Weapons;
         public PlayerCombat Combat;
         public ShipFuel Fuel;
+        public DebtBook Debts = new();
+
+        // Tanque vazio em voo livre: pode chamar o socorro (botao no menu do Esc e na aba Contratos).
+        public bool NeedsRescue => Fuel && Fuel.Tank != null && Fuel.Tank.Empty
+                                   && Docking && Docking.Current == DockingAutopilot.Phase.Free
+                                   && (!Warp || Warp.Drive.State == WarpState.Idle);
+        public System.Action RequestRescue;
 
         // Ultima estacao onde docou (seguro: volta para ela).
         public string LastDockSectorId, LastDockStationId;

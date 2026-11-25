@@ -66,4 +66,4 @@ Referência: print de "PAD 04" do Elite Dangerous (enviado no chat).
   - Missão humanitária: estação danificada fica só com contratos de pedido de recursos (água, materiais de construção…), pequenos e grandes; dura no máximo 1 h.
 
 ## Notas de playtest para a próxima rodada de ajustes
-- Terminal, aba Serviços: o campo do nome da nave (caixa branca) destoa do tema CRT; usar fundo escuro, texto e borda de fósforo, como o botão "Renomear".
+- Terminal, aba Serviços: o campo do nome da nave (caixa branca) destoa do tema CRT; usar fundo escuro, texto e borda de fósforo, como o botão "Renomear". **Feito na fase 5, etapa 1.**
