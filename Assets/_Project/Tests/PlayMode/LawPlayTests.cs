@@ -13,6 +13,16 @@ namespace PulseFactor.Tests
     {
         const string ScenePath = "Assets/_Project/Scenes/Slice.unity";
 
+        // Descarrega a fatia (senao os testes seguintes rodam em cima da cena do jogo).
+        [UnityTearDown]
+        public IEnumerator Unload()
+        {
+            var old = SceneManager.GetActiveScene();
+            var empty = SceneManager.CreateScene("Empty_" + System.Guid.NewGuid().ToString("N"));
+            SceneManager.SetActiveScene(empty);
+            if (old.IsValid() && old != empty) yield return SceneManager.UnloadSceneAsync(old);
+        }
+
         [UnityTest]
         public IEnumerator Assault_over_a_quarter_fines_and_turns_the_ship_hostile()
         {
@@ -27,7 +37,7 @@ namespace PulseFactor.Tests
 
             NpcLaw target = null;
             foreach (var law in Object.FindObjectsByType<NpcLaw>(FindObjectsSortMode.None))
-                if (law.GetComponent<CombatBrain>()) { target = law; break; }
+                if (law.TryGetComponent<CombatBrain>(out var b) && b.CanEngage()) { target = law; break; } // em voo (docada nao luta)
             if (!target) Assert.Ignore("nenhuma nave armada de corporacao no setor inicial");
             var health = target.GetComponent<ShipHealth>();
             var brain = target.GetComponent<CombatBrain>();

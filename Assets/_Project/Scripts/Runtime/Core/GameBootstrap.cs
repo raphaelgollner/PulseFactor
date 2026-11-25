@@ -100,6 +100,10 @@ namespace PulseFactor
             route.Sectors = sectors;
             Player.Route = route;
             Player.Warp.Route = route;
+            // Destino escolhido no mapa vira o alvo da nave: antes um alvo antigo (ex.: a estacao de partida)
+            // continuava marcado e a dobra ia para ele em vez do destino.
+            route.Changed += () => SelectWaypoint(route);
+            sectors.Loaded += _ => SelectWaypoint(route);
             if (save != null && !string.IsNullOrEmpty(save.routeTargetId))
                 route.SetDestination(save.routeSectorId, save.routeTargetId);
 
@@ -166,6 +170,12 @@ namespace PulseFactor
                 ? Loc.T("death.insurance_paid", cost.ToString("N0"))
                 : Loc.T("death.insurance_starter", cost.ToString("N0"), Loc.T("model." + startingShip.id));
             deathScreen.Show(info, Loc.T("death.cargo_lost"), stationName, () => Respawn(outcome, cost, sector, stationId));
+        }
+
+        void SelectWaypoint(RouteService route)
+        {
+            var w = route && route.HasRoute ? route.Waypoint : null;
+            if (w != null && Player?.Targets) Player.Targets.Select(w);
         }
 
         // ---------- Socorro (tanque vazio) ----------
