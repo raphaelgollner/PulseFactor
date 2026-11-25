@@ -20,6 +20,7 @@ namespace PulseFactor
         public List<CorporationDef> Corporations = new();
         public Func<double> Clock = () => 0;          // relogio do jogo (orbitas)
         public Func<bool> CanRideOrbit = () => true;  // o jogador anda junto com a estacao (nao em dobra)
+        public Func<ITargetable> WarpTarget = () => null; // alvo da dobra em andamento (a nave acompanha o alvo)
     }
 
     // Carrega um setor por vez: corpos celestes, sol, estacoes, campos (com piratas) e jump gates.
@@ -74,7 +75,7 @@ namespace PulseFactor
                 if (st) stationList.Add((st, s.at));
             }
             motion.Init(sector, root.GetComponentsInChildren<CelestialBody>(), stationList, Context.Clock(),
-                Player ? Player.GetComponent<WorldAnchor>() : null, Context.CanRideOrbit);
+                Player ? Player.GetComponent<WorldAnchor>() : null, Context.CanRideOrbit, Context.WarpTarget);
             foreach (var f in sector.fields) BuildField(f, SectorDef.Resolve(f.at, bodies));
 
             var planetPos = bodies.Count > 0 ? bodies[sector.bodies[0].id] : double3.zero;

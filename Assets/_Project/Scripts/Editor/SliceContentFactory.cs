@@ -292,7 +292,18 @@ namespace PulseFactor.EditorTools
         }
 
         static void Body(SectorDef s, string id, string parent, double radius, double orbit, float angle, Color color) =>
-            s.bodies.Add(new SolarSystemDef.Body { id = id, parentId = parent, radius = radius, orbitDistance = orbit * DistanceScale, orbitAngleDeg = angle, color = color });
+            s.bodies.Add(new SolarSystemDef.Body { id = id, parentId = parent, radius = radius, orbitDistance = MoonOrbit(s, parent, orbit) * DistanceScale, orbitAngleDeg = angle, color = color });
+
+        // Luas muito longe (mais de 20 raios do planeta) chegam a 15% da distancia (playtest 2026-11-25): o planeta
+        // fica grande no ceu, como a Terra nas fotos tiradas da Lua, e a lua anda menos. As de Centaurus ja estao perto.
+        public const double MoonCompression = 0.15;
+        static double MoonOrbit(SectorDef s, string parent, double orbit)
+        {
+            var p = string.IsNullOrEmpty(parent) ? null : s.bodies.Find(b => b.id == parent);
+            if (p == null || p.radius <= 0) return orbit;
+            double ratio = orbit / p.radius;
+            return ratio > 20 ? orbit * MoonCompression : orbit;
+        }
 
         static readonly DockSize[] Standard = { DockSize.P, DockSize.P, DockSize.P, DockSize.P, DockSize.M, DockSize.M, DockSize.G };
         static readonly DockSize[] Outpost = { DockSize.P, DockSize.M, DockSize.G };

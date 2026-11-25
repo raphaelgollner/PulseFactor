@@ -42,7 +42,7 @@ MonoBehaviour:
   - id: luna
     parentId: aster
     radius: 3500000
-    orbitDistance: 800000000
+    orbitDistance: 120000000
     orbitAngleDeg: 30
     color: {r: 0.78, g: 0.78, b: 0.8, a: 1}
     isStar: 0
@@ -61,7 +61,7 @@ MonoBehaviour:
     at:
       parentId: luna
       distance: 4600000
-      angleDeg: -149.26799
+      angleDeg: -144.43748
       elevationDeg: 0
     faceTowardStationId: gollner
   - def: {fileID: 11400000, guid: 1ac9924d89b59eb4bb1863d61b954e01, type: 2}

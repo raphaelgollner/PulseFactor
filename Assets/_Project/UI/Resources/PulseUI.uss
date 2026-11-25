@@ -214,7 +214,7 @@
 .message { font-size: 15px; letter-spacing: 1px; color: rgb(226, 238, 245); background-color: rgba(7, 13, 20, 0.55); padding: 4px 14px; margin-bottom: 4px; border-left-width: 2px; border-color: rgba(110, 215, 250, 0.7); }
 
 /* Em volta da mira e cantos de baixo */
-.bottom-center { position: absolute; left: 0; right: 0; bottom: 18px; align-items: center; } /* rodape (2026-11-25) */
+.bottom-center { position: absolute; left: 0; right: 0; bottom: 4px; align-items: center; } /* rodape (2026-11-25) */
 .bottom-left { position: absolute; left: 30px; bottom: 30px; }
 .bottom-right { position: absolute; right: 30px; bottom: 30px; align-items: flex-end; }
 .weapon-list { font-size: 15px; letter-spacing: 1px; color: rgb(226, 238, 245); padding: 6px 12px; margin-bottom: 4px; background-color: rgba(7, 13, 20, 0.55); border-left-width: 3px; border-color: rgb(255, 158, 44); -unity-text-outline-width: 0.5px; -unity-text-outline-color: rgba(0, 0, 0, 0.6); }

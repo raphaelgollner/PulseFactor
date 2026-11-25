@@ -42,7 +42,7 @@ MonoBehaviour:
   - id: sulun
     parentId: nulus
     radius: 1800000
-    orbitDistance: 220000000
+    orbitDistance: 33000000
     orbitAngleDeg: 120
     color: {r: 0.55, g: 0.52, b: 0.5, a: 1}
     isStar: 0

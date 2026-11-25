@@ -27,6 +27,8 @@ namespace PulseFactor
 
         public DockTarget(Dock dock) { this.dock = dock; }
 
+        public Station Station => dock ? dock.GetComponentInParent<Station>() : null;
+
         public bool IsAlive => dock && dock.LandingPoint;
 
         public WorldPosition Position

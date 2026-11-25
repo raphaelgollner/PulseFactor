@@ -42,7 +42,7 @@ MonoBehaviour:
   - id: calico
     parentId: venera
     radius: 2400000
-    orbitDistance: 600000000
+    orbitDistance: 90000000
     orbitAngleDeg: 200
     color: {r: 0.72, g: 0.64, b: 0.55, a: 1}
     isStar: 0

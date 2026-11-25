@@ -349,6 +349,8 @@ namespace PulseFactor
                 ? Loc.T("hud.cruise", Mathf.RoundToInt(ship.Flight.CruiseTarget))
                 : Loc.T("hud.max_speed", Mathf.RoundToInt(max));
             warp.text = WarpText();
+            // Durante a dobra o painel de cima ja mostra o andamento; o rodape fica so com a velocidade.
+            warp.style.display = Player.Warp && Player.Warp.Drive.State != WarpState.Idle ? DisplayStyle.None : DisplayStyle.Flex;
 
             cargo.text = Loc.T("hud.cargo", ship.Cargo.Used, ship.Cargo.Capacity);
             slotLabel.text = Loc.T("hud.slot_mining", Player.Laser && Player.Laser.Firing ? "●" : "○");

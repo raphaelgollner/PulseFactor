@@ -88,6 +88,8 @@ namespace PulseFactor
                 SmallTraders = smallTraders, MediumTrader = mediumTrader, Corporations = corporations,
                 Clock = () => contracts.Clock.Seconds,
                 CanRideOrbit = () => Player?.Warp == null || Player.Warp.Drive.State != WarpState.Active,
+                // Dobra manual: a nave acompanha o alvo em orbita (a guiada ja faz isso pelo caminho).
+                WarpTarget = () => Player?.Warp != null && Player.Warp.Drive.State == WarpState.Active && !Player.Warp.Drive.Guided ? Player.Warp.Target : null,
             };
             Player.Sectors = sectors;
             var sky = SkyDirector.Create(cam);

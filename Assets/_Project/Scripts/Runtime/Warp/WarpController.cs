@@ -303,8 +303,12 @@ namespace PulseFactor
             return p.Points[1];
         }
 
+        // Onde o alvo estava quando o caminho foi tracado: estacoes e luas andam em orbita (2026-11-25).
+        WorldPosition targetAtStart;
+
         void BeginTravel(WorldPosition shipWorld, ITargetable target)
         {
+            targetAtStart = target.Position;
             path = GuidedPath.Build(shipWorld.value, target.Position.value, ExitDistance(target), obstacles);
             travelled = 0;
             ship.ControlsLocked = true;
@@ -323,6 +327,10 @@ namespace PulseFactor
             double speed = Drive.TickGuided(dt, path.Length, RemainingDistance);
             travelled = math.min(path.Length, travelled + speed * dt);
             var (pos, dir) = path.At(travelled);
+            // O caminho acompanha o alvo em orbita: o quanto ele andou desde o inicio entra aos poucos, inteiro no
+            // fim (senao a nave chegava onde a lua/estacao estava, a centenas de km).
+            if (locked != null && path.Length > 0)
+                pos += (locked.Position.value - targetAtStart.value) * (travelled / path.Length);
             anchor.SetWorld(new WorldPosition(pos));
             origin.Rebase(anchor.World);
             // O nariz acompanha o caminho (vira suave nas curvas de desvio).

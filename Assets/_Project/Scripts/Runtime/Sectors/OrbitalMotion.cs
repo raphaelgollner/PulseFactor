@@ -16,7 +16,7 @@ namespace PulseFactor
     public class OrbitalMotion : MonoBehaviour
     {
         public const double StationPeriod = 2700;   // 45 min
-        public const double MoonPeriod = 7200;      // 2 h
+        public const double MoonPeriod = 7200 / 0.7; // ~2 h 51 min (30% mais lenta que a primeira versao)
         public const double PlanetSpinPeriod = 2400; // 40 min
         public const double RideRadius = 30000;
 
@@ -26,6 +26,8 @@ namespace PulseFactor
         readonly Dictionary<string, CelestialBody> bodies = new();
         readonly List<(Station station, Placement at)> stations = new();
         Func<bool> canRide = () => true;
+        Func<ITargetable> warpTarget = () => null;
+        readonly Dictionary<string, double3> lastBody = new();
         WorldAnchor player;
         double time;
 
@@ -57,8 +59,9 @@ namespace PulseFactor
             return SectorDef.Resolve(moving, bodyPositions);
         }
 
-        public void Init(SectorDef s, IEnumerable<CelestialBody> bodyList, IEnumerable<(Station, Placement)> stationList, double now, WorldAnchor playerAnchor, Func<bool> rideAllowed)
+        public void Init(SectorDef s, IEnumerable<CelestialBody> bodyList, IEnumerable<(Station, Placement)> stationList, double now, WorldAnchor playerAnchor, Func<bool> rideAllowed, Func<ITargetable> warpingTo = null)
         {
+            if (warpingTo != null) warpTarget = warpingTo;
             Instance = this;
             sector = s;
             foreach (var b in bodyList) if (b) bodies[b.Id] = b;
@@ -94,6 +97,12 @@ namespace PulseFactor
             time += UnityEngine.Time.fixedDeltaTime;
             var pos = BodyPositions(sector, time);
             UpdateBodies(pos);
+            var bodyDelta = new Dictionary<string, double3>();
+            foreach (var kv in pos)
+            {
+                if (lastBody.TryGetValue(kv.Key, out var before)) bodyDelta[kv.Key] = kv.Value - before;
+                lastBody[kv.Key] = kv.Value;
+            }
 
             // Deslocamento de cada estacao neste passo e quem anda junto (naves a menos de RideRadius dela).
             var deltas = new Dictionary<Station, double3>(stations.Count);
@@ -139,6 +148,24 @@ namespace PulseFactor
                 if (!Frame && origin) a.Place(origin.Origin);
             }
             if (Frame && origin) origin.ShiftFrame(frameDelta, riding);
+
+            // Em dobra para uma estacao ou lua, a nave acompanha o movimento do alvo (a dobra freia perto do fim
+            // e, sem isso, nunca alcancava uma lua ou estacao em orbita).
+            if (!Frame && player && origin)
+            {
+                double3 follow = double3.zero;
+                switch (warpTarget())
+                {
+                    case Station st when deltas.TryGetValue(st, out var d): follow = d; break;
+                    case DockTarget dt when dt.Station && deltas.TryGetValue(dt.Station, out var d2): follow = d2; break;
+                    case CelestialBody b when bodyDelta.TryGetValue(b.Id, out var d3): follow = d3; break;
+                }
+                if (math.lengthsq(follow) > 0)
+                {
+                    player.MoveWorld(follow);
+                    player.Place(origin.Origin);
+                }
+            }
         }
     }
 }
