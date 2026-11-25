@@ -63,12 +63,12 @@ namespace PulseFactor.EditorTools
                     new Part(Trimmed, 0f, 0.479f, 1.958f),
                     new Part("MainBody2", 0f, 0.475f, -3.98f),
                     new Part("Wing6", -2.6f, 0.3f, -4.0f, mirror: true),
-                    new Part("kit:P_Reactor_03", -5.0f, 0.3f, -3.6f, scale: 0.33f, mirror: true),
+                    new Part("kit:P_Reactor_03", -4.55f, 0.3f, -3.6f, scale: 0.33f, mirror: true),
                     new Part("Engine1", -0.85f, 0.5f, -6.6f, scale: 0.85f, mirror: true),
                     new Part("kit:P_Wing_06", -0.7f, 1.2f, -5.0f, rz: 28f, scale: 0.6f, mirror: true),
-                    new Part("kit:P_Reactor_Support_02", 0f, 1.25f, -2.6f, scale: 0.6f),
+                    new Part("kit:P_Reactor_Support_02", 0f, 1.05f, -2.6f, scale: 0.6f),
                 },
-                hardpoints = new[] { new Vector3(-0.62f, -0.3f, 3.4f), new Vector3(0.62f, -0.3f, 3.4f), new Vector3(-3.2f, 0f, -3.2f), new Vector3(3.2f, 0f, -3.2f) },
+                hardpoints = new[] { new Vector3(-0.62f, -0.3f, 3.4f), new Vector3(0.62f, -0.3f, 3.4f), new Vector3(-3.0f, 0f, -3.2f), new Vector3(3.0f, 0f, -3.2f) },
             },
             new()
             {
@@ -81,11 +81,10 @@ namespace PulseFactor.EditorTools
                     new Part("kit:P_Ship_Fuel_Tank_01", -2.45f, -1.5f, -5.2f, scale: 1.1f, mirror: true),
                     new Part("kit:P_Reactor_01", -1.05f, 0.95f, -10.2f, scale: 0.28f, mirror: true),
                     new Part("kit:P_Reactor_01", -1.05f, -0.95f, -10.2f, scale: 0.28f, mirror: true),
-                    new Part("kit:P_Citern_01", -2.9f, -1.5f, 0.6f, scale: 0.32f, mirror: true),
-                    new Part("kit:P_Citern_01", -2.9f, -1.5f, -7.9f, scale: 0.32f, mirror: true),
-                    new Part("kit:P_Reactor_Support_02", -2.0f, -0.4f, 0.6f, ry: 90f, scale: 0.5f, mirror: true),
-                    new Part("kit:P_Reactor_Support_02", -2.0f, -0.4f, -7.9f, ry: 90f, scale: 0.5f, mirror: true),
-                    new Part("kit:P_Antena_01", 0.6f, 1.1f, -0.8f, scale: 0.4f),
+                    new Part("kit:P_Citern_01", -1.7f, -1.5f, 0.6f, scale: 0.32f, mirror: true),
+                    new Part("kit:P_Citern_01", -2.6f, -1.5f, -9.2f, scale: 0.32f, mirror: true),
+                    new Part("kit:P_Reactor_Support_02", -1.95f, -0.55f, -9.2f, ry: 90f, scale: 0.5f, mirror: true),
+                    new Part("kit:P_Antena_01", 0.6f, 0.95f, -0.8f, scale: 0.4f),
                 },
                 eye = new Vector3(0f, 0.49f, 2.63f),
                 panelCenter = new Vector3(0f, 0.19f, 3.34f),
@@ -101,14 +100,14 @@ namespace PulseFactor.EditorTools
                     new Part("MainBody2", 0f, 0.475f, -3.98f),
                     new Part("MainBody13", -1.75f, 0.05f, -3.4f, scale: 0.7f, mirror: true),
                     new Part("Engine1", 0f, 0.55f, -7.4f, scale: 0.9f),
-                    new Part("kit:P_Reactor_02", -2.95f, 0.85f, -4.6f, scale: 0.22f, mirror: true),
+                    new Part("kit:P_Reactor_02", -2.75f, 0.7f, -4.6f, scale: 0.22f, mirror: true),
                     new Part("kit:P_Reactor_02", -2.95f, -0.65f, -5.3f, scale: 0.22f, mirror: true),
-                    new Part("kit:P_Radar_Part_03", -0.55f, 1.3f, -1.9f, rx: -30f, scale: 0.5f),
-                    new Part("kit:P_Antena_01", 0.45f, 1.3f, -2.7f, scale: 0.6f),
-                    new Part("kit:P_Antena_01", 0f, 1.3f, -4.2f, scale: 0.8f),
-                    new Part("kit:P_Antena_01", -0.5f, 1.3f, -5.6f, scale: 0.5f),
-                    new Part("kit:P_Solar_Panel_01", -1.15f, 1.35f, -5.4f, rz: 70f, scale: 0.45f, mirror: true),
-                    new Part("kit:P_Antena_01", 0.55f, -0.25f, 3.6f, rx: 90f, scale: 0.5f),
+                    new Part("kit:P_Radar_Part_03", -0.55f, 1.12f, -1.9f, rx: -30f, scale: 0.5f),
+                    new Part("kit:P_Antena_01", 0.45f, 1.1f, -2.7f, scale: 0.6f),
+                    new Part("kit:P_Antena_01", 0f, 1.1f, -4.2f, scale: 0.8f),
+                    new Part("kit:P_Antena_01", -0.5f, 1.1f, -5.6f, scale: 0.5f),
+                    new Part("kit:P_Solar_Panel_01", -1.75f, 1.4f, -4.2f, rz: 90f, scale: 0.45f, mirror: true),
+                    new Part("kit:P_Antena_01", 0.3f, -0.2f, 3.2f, rx: 90f, scale: 0.5f),
                 },
                 hardpoints = new[] { new Vector3(-0.7f, -0.35f, 3.0f), new Vector3(0.7f, -0.35f, 3.0f) },
             },
@@ -283,6 +282,105 @@ namespace PulseFactor.EditorTools
 
         internal static GameObject Module(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Pack}/Modules/{name}.prefab");
 
+        // Pecas soltas: uma peca so "encosta" se a caixa de algum renderer dela toca (com 3 cm de folga) a de algum
+        // renderer de outra peca. Loga cada peca solta com a distancia ate a vizinha mais proxima.
+        // Pela superficie de verdade: amostra os triangulos de cada peca numa grade de 8 cm; a peca encosta se alguma
+        // celula dela e vizinha (ou igual) a uma celula de outra peca.
+        const float LooseCell = 0.08f;
+
+        internal static List<(string part, float gap)> LoosePartsOf(Transform hull)
+        {
+            var parts = hull.Cast<Transform>().ToList();
+            var cells = parts.Select(p => SurfaceCells(p)).ToList();
+            var owner = new Dictionary<Vector3Int, int>();
+            var shared = new HashSet<Vector3Int>();
+            for (int i = 0; i < parts.Count; i++)
+                foreach (var c in cells[i])
+                    if (owner.TryGetValue(c, out int o) && o != i) shared.Add(c);
+                    else owner[c] = i;
+            var loose = new List<(string, float)>();
+            for (int i = 0; i < parts.Count; i++)
+            {
+                if (cells[i].Count == 0) continue;
+                int contact = 0;
+                foreach (var c in cells[i])
+                {
+                    bool near = false;
+                    for (int x = -1; x <= 1 && !near; x++)
+                    for (int y = -1; y <= 1 && !near; y++)
+                    for (int z = -1; z <= 1 && !near; z++)
+                        if (owner.TryGetValue(c + new Vector3Int(x, y, z), out int o) && o != i) near = true;
+                    if (near) contact++;
+                }
+                // Area de contato (m2, aproximada): pouca = peca so encostando numa beirada.
+                Debug.Log($"[Contact] {hull.parent?.name}: {parts[i].name} @ {parts[i].localPosition.ToString("F2")} contato {contact * LooseCell * LooseCell:0.000} m2");
+                if (contact > 0) continue;
+                float best = float.MaxValue;
+                var mine = cells[i].Take(400).ToList();
+                for (int j = 0; j < parts.Count; j++)
+                    if (j != i)
+                        foreach (var a in mine)
+                        foreach (var b in cells[j].Where((_, k) => k % 7 == 0))
+                            best = Mathf.Min(best, Vector3Int.Distance(a, b) * LooseCell);
+                loose.Add(($"{parts[i].name} @ {parts[i].localPosition.ToString("F2")}", best));
+            }
+            return loose;
+        }
+
+        static HashSet<Vector3Int> SurfaceCells(Transform part)
+        {
+            var set = new HashSet<Vector3Int>();
+            foreach (var f in part.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var r = f.GetComponent<MeshRenderer>();
+                if (!r || !r.enabled || !f.sharedMesh) continue;
+                var mesh = f.sharedMesh;
+                Vector3[] v;
+                int[] tris;
+                try { v = mesh.vertices; tris = mesh.triangles; }
+                catch { continue; }
+                if (v.Length == 0) continue;
+                var m = f.transform.localToWorldMatrix;
+                var w = v.Select(p => m.MultiplyPoint3x4(p)).ToArray();
+                for (int t = 0; t + 2 < tris.Length; t += 3)
+                {
+                    var a = w[tris[t]]; var b = w[tris[t + 1]]; var c = w[tris[t + 2]];
+                    float len = Mathf.Max((b - a).magnitude, (c - a).magnitude);
+                    int n = Mathf.Clamp(Mathf.CeilToInt(len / LooseCell), 1, 40);
+                    for (int i = 0; i <= n; i++)
+                    for (int j = 0; i + j <= n; j++)
+                    {
+                        var p = a + (b - a) * (i / (float)n) + (c - a) * (j / (float)n);
+                        set.Add(Vector3Int.FloorToInt(p / LooseCell));
+                    }
+                }
+            }
+            return set;
+        }
+
+        internal static List<(string part, float gap)> LoosePartsByBox(Transform hull)
+        {
+            var parts = hull.Cast<Transform>().ToList();
+            var boxes = parts.Select(p => p.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled).Select(r => r.bounds).ToList()).ToList();
+            var loose = new List<(string, float)>();
+            for (int i = 0; i < parts.Count; i++)
+            {
+                float best = float.MaxValue;
+                for (int j = 0; j < parts.Count && best > 0f; j++)
+                {
+                    if (i == j) continue;
+                    foreach (var a in boxes[i])
+                    foreach (var b in boxes[j])
+                    {
+                        var gap = Vector3.Max(Vector3.zero, Vector3.Max(a.min - b.max, b.min - a.max));
+                        best = Mathf.Min(best, gap.magnitude);
+                    }
+                }
+                if (best > 0.03f) loose.Add(($"{parts[i].name} @ {parts[i].localPosition.ToString("F2")}", best));
+            }
+            return loose;
+        }
+
         static void Build(Design d)
         {
             var root = new GameObject(d.name);
@@ -307,6 +405,7 @@ namespace PulseFactor.EditorTools
             // Trem de pouso das pecas do kit (a cabine vem com a roda baixada).
             foreach (var t in hull.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Gear_") || t.name.StartsWith("Wheel_")).ToList())
                 if (t) Object.DestroyImmediate(t.gameObject);
+            foreach (var (part, gap) in LoosePartsOf(hull)) Debug.LogWarning($"[Loose] {d.name}: {part} solta ({gap:0.00} m da vizinha)");
             hull.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
             AddMarkers(root.transform, hull);
