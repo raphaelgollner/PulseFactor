@@ -34,6 +34,7 @@ namespace PulseFactor
             ["hud.g_fuel"] = ("COMB", "FUEL"),
             ["settings.graphics"] = ("GRÁFICOS", "GRAPHICS"),
             ["settings.audio"] = ("ÁUDIO", "AUDIO"),
+            ["model.pioneer"] = ("Pioneer", "Pioneer"),
             ["storage.transport"] = ("TRAZER · {0} cr", "BRING HERE · {0} cr"),
             ["msg.ship_transported"] = ("{0} foi transportada para {1} ({2} cr)", "{0} was moved to {1} ({2} cr)"),
             ["settings.screen"] = ("TELA", "SCREEN"),

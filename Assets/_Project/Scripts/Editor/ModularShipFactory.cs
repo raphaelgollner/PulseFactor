@@ -51,6 +51,9 @@ namespace PulseFactor.EditorTools
             new() { name = "Shrike", example = "Examples/Example3_Red" },
             new() { name = "Osprey", example = "Examples/Example4_Grey" },
             new() { name = "Condor", example = "Examples/Example5_Grey" },
+            // Nave inicial (pedido do autor, 2026-11-25): o exemplo "testcockpit" que ele editou, com o cockpit
+            // enxuto (sem telas, molduras, hologramas, mostradores e manche) para os paineis do jogo ficarem a vista.
+            new() { name = "Pioneer", example = "Examples/testcockpit" },
 
             // Desenhos proprios. Pecas do lado esquerdo do pacote (x negativo) com mirror = true.
             new()
@@ -183,31 +186,68 @@ namespace PulseFactor.EditorTools
 
             var cockpit = hull.Cast<Transform>().FirstOrDefault(t => t.name.StartsWith("Cockpit"));
             if (!cockpit) return;
+            // O olho segue o assento deste cockpit (o da Pioneer foi adiantado pelo autor). As telas sao medidas no
+            // modulo original, posto no mesmo lugar (o cockpit editado nao tem mais as telas do pacote).
+            var probe = Probe(cockpit);
+            var source = probe ? probe.transform : cockpit;
             var seat = cockpit.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "CockpitEquipments_Seat" && t.GetComponent<MeshRenderer>())
                        ?? cockpit.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "CockpitEquipments_Seat");
-            if (!seat) return;
-            var s = BoundsOf(seat);
-            // Olhos do piloto: perto do topo do encosto, um pouco a frente (frente = -Z).
-            var eye = new Vector3(s.center.x, s.max.y - EyeBelowSeatTop, s.center.z - EyeAheadOfSeat);
-            Marker(root, "EyePoint", eye);
-            AddPanels(root, cockpit, eye);
+            if (seat)
+            {
+                var s = BoundsOf(seat);
+                // Olhos do piloto: perto do topo do encosto, um pouco a frente (frente = -Z).
+                var eye = new Vector3(s.center.x, s.max.y - EyeBelowSeatTop, s.center.z - EyeAheadOfSeat);
+                // Assento muito a frente (o da Pioneer): as telas ficavam embaixo do queixo, fora da vista de 60 graus.
+                // Recua o assento so o bastante para a borda de baixo das telas ficar a MaxPanelAngle da linha de visao.
+                var screens = source.GetComponentsInChildren<MeshRenderer>(true).Where(IsScreen).ToList();
+                if (screens.Count > 0)
+                {
+                    var b = screens[0].bounds;
+                    foreach (var r in screens) b.Encapsulate(r.bounds);
+                    float drop = eye.y - b.min.y;                           // borda de baixo (a mais perto do piloto)
+                    float need = drop / Mathf.Tan(MaxPanelAngle * Mathf.Deg2Rad);
+                    float back = need - (eye.z - b.max.z);                  // frente = -Z
+                    if (back > 0f)
+                    {
+                        seat.position += new Vector3(0f, 0f, back);
+                        eye.z += back;
+                        Debug.Log($"[PulseFactor] {root.name}: assento recuado {back:0.00} m para as telas caberem na vista.");
+                    }
+                }
+                Marker(root, "EyePoint", eye);
+                AddPanels(root, cockpit, source, eye);
+            }
+            if (probe) Object.DestroyImmediate(probe);
+        }
+
+        static GameObject Probe(Transform cockpit)
+        {
+            var prefab = Module(Cockpit);
+            if (!prefab) return null;
+            var probe = (GameObject)PrefabUtility.InstantiatePrefab(prefab, cockpit.parent);
+            probe.transform.SetLocalPositionAndRotation(cockpit.localPosition, cockpit.localRotation);
+            probe.transform.localScale = cockpit.localScale;
+            return probe;
         }
 
         const float EyeBelowSeatTop = 0.12f, EyeAheadOfSeat = 0.18f;
+        const float MaxPanelAngle = 28f; // camera do cockpit: 60 graus na vertical (30 para baixo), com folga
 
-        const float PanelGap = 0.012f, TopStripHeight = 0.065f, TopStripWidth = 0.2f;
+        const float PanelGap = 0.012f; // so os 3 paineis de baixo (as faixas de cima sairam: o jogo nao as usa)
 
-        // As cinco telas do jogo no painel do cockpit do pacote. As duas telas largas do painel dao lugar a tres
-        // (esquerda, radar no centro, direita), no mesmo plano inclinado; as duas faixas de cima ficam logo acima
-        // da borda do painel. O holograma de mira do pacote sai (ficava no meio da visao; a mira e do HUD).
+        // As tres telas do jogo no painel do cockpit do pacote. As duas telas largas do painel dao lugar a tres
+        // (esquerda, radar no centro, direita), no mesmo plano inclinado.
+        // O holograma de mira do pacote sai (ficava no meio da visao; a mira e do HUD).
         // O ShipModelSetup troca cada "Screen" pelo painel de verdade.
-        static void AddPanels(Transform root, Transform cockpit, Vector3 eye)
+        static bool IsScreen(MeshRenderer r) => r.name == "CockpitEquipments_Screen-1" || r.name == "CockpitEquipments_Screen-2";
+
+        static void AddPanels(Transform root, Transform cockpit, Transform measure, Vector3 eye)
         {
-            var screens = cockpit.GetComponentsInChildren<MeshRenderer>(true)
-                .Where(r => r.name == "CockpitEquipments_Screen-1" || r.name == "CockpitEquipments_Screen-2").ToList();
+            var screens = measure.GetComponentsInChildren<MeshRenderer>(true).Where(IsScreen).ToList();
             if (screens.Count == 0) return;
             var b = screens[0].bounds;
-            foreach (var r in screens) { b.Encapsulate(r.bounds); r.enabled = false; }
+            foreach (var r in screens) b.Encapsulate(r.bounds);
+            foreach (var r in cockpit.GetComponentsInChildren<MeshRenderer>(true)) if (IsScreen(r)) r.enabled = false;
             foreach (var r in cockpit.GetComponentsInChildren<MeshRenderer>(true))
                 if (r.name == "CockpitEquipments_HUD-2") r.enabled = false;
 
@@ -236,12 +276,6 @@ namespace PulseFactor.EditorTools
             Add("Painel_Inferior_Esquerdo", -(third + PanelGap), mid, third, height, rotation);
             Add("Painel_Inferior_Direito", third + PanelGap, mid, third, height, rotation);
 
-            // Faixas de cima: em pe, viradas para o piloto, apoiadas na borda de cima do painel.
-            var top = new Vector3(b.center.x, b.max.y + TopStripHeight * 0.5f + 0.01f, b.min.z);
-            var facing = Quaternion.LookRotation((top - eye).normalized, Vector3.up);
-            float side = (b.size.x - TopStripWidth) * 0.5f;
-            Add("Painel_Superior_Esquerdo", -side, top, TopStripWidth, TopStripHeight, facing);
-            Add("Painel_Superior_Direito", side, top, TopStripWidth, TopStripHeight, facing);
         }
 
         static Transform Marker(Transform root, string name, Vector3 position)
@@ -291,6 +325,16 @@ namespace PulseFactor.EditorTools
                 var eye = go.transform.Find("EyePoint");
                 Debug.Log($"[ModularPreview] {d.name}: size {b.size}, center {b.center}, hardpoints {ShipModelSetup.CountHardpoints(go)}, " +
                           $"thrusters {go.transform.Cast<Transform>().Count(t => t.name.StartsWith("Thruster"))}, eye {(eye ? eye.position.ToString("F2") : "none")}");
+                // Paineis: angulo abaixo da linha de visao (a camera do cockpit tem 60 graus na vertical: ate ~27 aparece).
+                var centerPanel = go.transform.Find("Painel_Inferior_Central");
+                if (eye && centerPanel)
+                {
+                    var rel = centerPanel.position - eye.position;
+                    var q = centerPanel.GetComponentInChildren<MeshRenderer>().bounds;
+                    float Angle(float y, float z) => Mathf.Atan2(-y, -z) * Mathf.Rad2Deg;
+                    Debug.Log($"[ModularPreview]   {d.name} panel rel {rel.ToString("F3")} size {q.size.ToString("F3")}, " +
+                              $"top {Angle(q.max.y - eye.position.y, q.min.z - eye.position.z):0.0} deg, bottom {Angle(q.min.y - eye.position.y, q.max.z - eye.position.z):0.0} deg below");
+                }
                 if (false && eye)
                     foreach (var t in go.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name.StartsWith("CockpitEquipments") || r.name.StartsWith("Cockpit3")))
                         Debug.Log($"[ModularPreview]   {t.name}: rel {(t.bounds.center - eye.position).ToString("F2")} size {t.bounds.size.ToString("F2")}");
@@ -308,6 +352,8 @@ namespace PulseFactor.EditorTools
                     cam.fieldOfView = 60f;
                     cam.transform.SetPositionAndRotation(eye.position, Quaternion.LookRotation(Vector3.back));
                     Save(cam, rt, Path.Combine(folder, $"ship_{d.name}_cockpit.png"));
+                    cam.transform.rotation = Quaternion.LookRotation(Quaternion.Euler(-30f, 0f, 0f) * Vector3.back);
+                    Save(cam, rt, Path.Combine(folder, $"ship_{d.name}_cockpit_down.png"));
                 }
                 Object.DestroyImmediate(go);
             }

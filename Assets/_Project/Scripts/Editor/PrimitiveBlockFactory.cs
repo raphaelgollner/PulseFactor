@@ -54,6 +54,8 @@ namespace PulseFactor.EditorTools
             WholeShip("cruise_combat_mk2", "Small/Scout/Cruise/Cruise_Combat_MK2", razzor, ShipClass.Scout, DockSize.P, 30, 205, 38, 85, mil, 120, 180, 42, 5000, 150, 18000);
             WholeShip("hulker", "Medium/Hulker", hauling, ShipClass.Cargo, DockSize.M, 600, 300, 40, 35, reinforcedHull, 250, 200, 40, 6000, 200, 87000);
             // Naves modulares (PulseFactor/Generate Modular Ships); so entram se os prefabs existirem.
+            // Pioneer: nave inicial (numeros da Rapid Fire Starter, que ela substitui).
+            ModularShip("pioneer", razzor, ShipClass.Assault, 60, 190, 32, 78, std, 90, 130, 30, 5000, 150, 6000);
             ModularShip("dart", razzor, ShipClass.Scout, 30, 290, 52, 100, std, 60, 130, 32, 5000, 220, 12000);
             ModularShip("osprey", razzor, ShipClass.Scout, 60, 240, 44, 94, std, 80, 150, 35, 7000, 170, 12500);
             ModularShip("lancer", cyber, ShipClass.Assault, 40, 230, 40, 88, std, 100, 170, 40, 5000, 150, 16000);

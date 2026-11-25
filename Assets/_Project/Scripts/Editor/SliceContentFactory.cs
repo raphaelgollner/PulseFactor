@@ -687,7 +687,9 @@ namespace PulseFactor.EditorTools
             var boot = new GameObject("GameBootstrap").AddComponent<GameBootstrap>();
             boot.galaxy = galaxy;
             boot.config = config;
-            boot.startingShip = AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_rapidfire_starter.asset");
+            // Nave inicial: a Pioneer (pacote HiRez, cockpit editado pelo autor); sem o pacote, a Rapid Fire Starter.
+            boot.startingShip = AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_pioneer.asset")
+                ?? AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_rapidfire_starter.asset");
             boot.catalog = AssetDatabase.FindAssets("t:BlockDef", new[] { Root + "/Data/Ships/Blocks" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<BlockDef>(AssetDatabase.GUIDToAssetPath(g))).ToList();
             boot.resources = Goods.Select(k => res[k]).ToList();
