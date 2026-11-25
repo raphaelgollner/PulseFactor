@@ -430,3 +430,6 @@
 .cf-stripes, .cf-stripes-v { display: none; }
 .theme-crt .cf-stripes, .theme-crt .cf-stripes-v { display: flex; }
 .manual-header { font-size: 14px; letter-spacing: 2px; color: rgb(110, 215, 250); margin-bottom: 8px; }
+
+/* Abas das configuracoes (GRAFICOS / AUDIO) */
+.settings-tabs { margin-bottom: 10px; }

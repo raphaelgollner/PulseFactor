@@ -117,6 +117,25 @@ namespace PulseFactor
             });
         }
 
+        // ---------- Transporte de nave guardada em outra estacao ----------
+
+        public int TransportFee(ShipRecord ship, Station station, GalaxyDef galaxy) =>
+            ship == null || !station ? -1 : ShipTransport.FeeBetween(galaxy, ship.stationId, station.DisplayId);
+
+        public ShipyardError Transport(string shipId, Station station, GalaxyDef galaxy)
+        {
+            ShipRecord ship = null;
+            foreach (var s in Fleet.Stored) if (s.id == shipId) ship = s;
+            if (ship == null || !station) return ShipyardError.NotHere;
+            if (ship.stationId == station.DisplayId) return ShipyardError.None;
+            int fee = TransportFee(ship, station, galaxy);
+            if (fee < 0) return ShipyardError.Invalid;
+            if (!Player.Wallet.TrySpend(fee)) return ShipyardError.NotEnoughCredits;
+            Fleet.Move(ship.id, station.DisplayId);
+            GameMessages.Post("msg.ship_transported", ship.name, Loc.T("target." + station.DisplayId), fee.ToString("N0"));
+            return ShipyardError.None;
+        }
+
         public void CancelPreparing()
         {
             if (!pendingStation) return;

@@ -105,9 +105,7 @@ namespace PulseFactor
             settings.Add(langs);
             Btn(langs, () => Loc.SetLanguage("pt-BR")).text = "Português";
             Btn(langs, () => Loc.SetLanguage("en")).text = "English";
-            refreshVolumes = UiSounds.AddVolumeRows(settings);
-            UiTheme.AddThemeRow(settings);
-            GraphicsOptions.AddRows(settings);
+            SettingsTabs.Add(settings, out refreshVolumes);
             settingsBack = Btn(settings, () => Show(main));
             UiIcon.Add(settingsBack, "back", 1);
 

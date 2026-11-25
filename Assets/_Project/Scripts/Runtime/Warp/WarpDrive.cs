@@ -10,7 +10,7 @@ namespace PulseFactor
     // Recarga depois da dobra (fase 5): 10 s + 80 s por milhao de km, no maximo 90 s.
     public static class WarpCooldown
     {
-        public const double Min = 10, PerMillionKm = 80, Max = 90;
+        public const double Min = 7.5, PerMillionKm = 60, Max = 67.5; // 25% menos (playtest 2026-11-25)
         public static double For(double meters) => Math.Min(Max, Min + PerMillionKm * Math.Max(0, meters) / 1e9);
     }
 

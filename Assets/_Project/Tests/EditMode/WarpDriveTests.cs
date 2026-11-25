@@ -14,9 +14,9 @@ namespace PulseFactor.Tests
         [Test]
         public void Cooldown_scales_with_distance()
         {
-            Assert.AreEqual(10.0, WarpCooldown.For(0), 1e-6);
-            Assert.AreEqual(50.0, WarpCooldown.For(5e8), 1e-6);   // 500.000 km
-            Assert.AreEqual(90.0, WarpCooldown.For(5e9), 1e-6);   // 5 milhoes de km: teto
+            Assert.AreEqual(7.5, WarpCooldown.For(0), 1e-6);
+            Assert.AreEqual(37.5, WarpCooldown.For(5e8), 1e-6);   // 500.000 km
+            Assert.AreEqual(67.5, WarpCooldown.For(5e9), 1e-6);   // 5 milhoes de km: teto
         }
 
         [Test]
@@ -26,7 +26,7 @@ namespace PulseFactor.Tests
             Run(d, 2f);
             Assert.Greater(d.Traveled, 0);
             d.Complete();
-            Assert.Greater(d.Cooldown, 9.9f);
+            Assert.Greater(d.Cooldown, 7.4f);
             Assert.IsFalse(d.TryStartCharge(false, true, out var reason));
             Assert.AreEqual(WarpFailReason.Cooldown, reason);
             d.TickCooldown(100f);

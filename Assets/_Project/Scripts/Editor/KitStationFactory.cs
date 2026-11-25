@@ -90,8 +90,34 @@ namespace PulseFactor.EditorTools
             float step = TileSize * tileScale, half = tiles * step * 0.5f;
             for (int i = 0; i < tiles; i++)
             for (int j = 0; j < tiles; j++)
-                Add(deck, Tile, new Vector3(i * step - half, 0f, j * step - half), default, tileScale);
+            {
+                var top = Add(deck, Tile, new Vector3(i * step - half, 0f, j * step - half), default, tileScale);
+                // O piso so tem a face de cima: por baixo ficava transparente (playtest 2026-11-25). Uma copia
+                // virada para baixo, colada embaixo, fecha a vista.
+                var under = Add(deck, Tile, new Vector3(i * step - half, 0f, j * step - half), new Vector3(180f, 0f, 0f), tileScale);
+                if (top && under) StackBelow(under, top);
+            }
             return deck;
+        }
+
+        // Encosta "under" logo abaixo de "top" (mesmo centro em XZ), pelos limites dos renderers.
+        static void StackBelow(Transform under, Transform top)
+        {
+            if (!TryBounds(top, out var a) || !TryBounds(under, out var b)) return;
+            var shift = new Vector3(a.center.x - b.center.x, a.min.y - b.max.y, a.center.z - b.center.z);
+            under.position += shift;
+        }
+
+        static bool TryBounds(Transform t, out Bounds bounds)
+        {
+            bounds = default;
+            bool any = false;
+            foreach (var r in t.GetComponentsInChildren<Renderer>())
+            {
+                if (!any) { bounds = r.bounds; any = true; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            return any;
         }
 
         internal const int PadTilesP = 4, PadTilesMG = 7;

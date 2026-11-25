@@ -96,6 +96,16 @@ namespace PulseFactor
 
         public IEnumerable<ShipRecord> StoredAt(string stationId) => stored.FindAll(s => s.stationId == stationId);
 
+        // Transporte: a nave guardada passa a ficar em outra estacao.
+        public FleetError Move(string shipId, string stationId)
+        {
+            var ship = stored.Find(s => s.id == shipId);
+            if (ship == null) return FleetError.Unknown;
+            ship.stationId = stationId;
+            Changed?.Invoke();
+            return FleetError.None;
+        }
+
         public void Restore(ShipRecord active, IEnumerable<ShipRecord> storedShips)
         {
             stored.Clear();

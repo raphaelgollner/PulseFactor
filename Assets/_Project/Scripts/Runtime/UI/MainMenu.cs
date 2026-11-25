@@ -90,9 +90,7 @@ namespace PulseFactor
             var langs = Row(options);
             Btn(langs, () => Loc.SetLanguage("pt-BR")).text = "Português";
             Btn(langs, () => Loc.SetLanguage("en")).text = "English";
-            refreshVolumes = UiSounds.AddVolumeRows(options);
-            UiTheme.AddThemeRow(options);
-            GraphicsOptions.AddRows(options);
+            SettingsTabs.Add(options, out refreshVolumes);
             optionsBack = Btn(options, () => Show(main));
             UiIcon.Add(optionsBack, "back", 1);
 

@@ -32,7 +32,6 @@ namespace PulseFactor
         readonly int[] colors = { 0, 2, 4 };
         bool startCustom;
         readonly int[] startColors = { 0, 2, 4 };
-        string shipName = "";
         float scroll; // posicao da rolagem das pecas (o terminal reconstroi a tela a cada clique)
 
         public ShipyardView(PlayerContext player, Action refresh)
@@ -98,15 +97,6 @@ namespace PulseFactor
             }
             PaintRow(right);
 
-            if (mode == Mode.Buy)
-            {
-                Section(right, "shipyard.name");
-                var field = new TextField { value = shipName, maxLength = PlayerContext.MaxShipNameLength };
-                field.AddToClassList("name-field");
-                field.RegisterValueChangedCallback(e => shipName = e.newValue);
-                right.Add(field);
-            }
-
             var footer = Row(right, "shipyard-footer");
             int price = Price();
             Lbl(footer, "shipyard-price").text = Loc.T("shipyard.total", price.ToString("N0"));
@@ -132,7 +122,6 @@ namespace PulseFactor
             var first = catalog.Models.FirstOrDefault();
             draft = first ? first.ToBlueprint() : Copy(player.Fleet.ActiveBlueprint);
             customPaint = false;
-            shipName = NextName();
         }
 
         string modifyingId;
@@ -164,9 +153,9 @@ namespace PulseFactor
         void Buy()
         {
             if (!LawRules.AllowsBuying(player.ReputationWith(station.Def.CorpId))) { GameMessages.Post("msg.low_rep_buy"); return; }
-            var e = player.Fleet.Buy(WithPaint(draft), shipName, station);
+            // A nave vem com o nome do modelo; o jogador renomeia depois, nos servicos de um estaleiro.
+            var e = player.Fleet.Buy(WithPaint(draft), ModelName(draft), station);
             if (e != ShipyardError.None) GameMessages.Post("shipyard." + e);
-            else shipName = NextName();
             refresh();
         }
 
@@ -267,7 +256,9 @@ namespace PulseFactor
         void Stats(VisualElement parent)
         {
             var def = draft.body.classDef;
-            Lbl(parent, "shipyard-stat-title").text = $"{Loc.T("class." + def.shipClass)} · {draft.body.size}";
+            // Nome antes da classe e do tamanho: o do modelo na compra, o da nave em uso na modificacao.
+            string name = mode == Mode.Buy ? ModelName(draft) : player.ShipName;
+            Lbl(parent, "shipyard-stat-title").text = $"{name} · {Loc.T("class." + def.shipClass)} · {draft.body.size}";
             Lbl(parent, "shipyard-stat").text = Loc.T("shipyard.stats", def.cargoCapacity, Mathf.RoundToInt(def.maxSpeed), ShipSlots.Count(draft));
             if (mode == Mode.Modify && player.Ship.Cargo.Used > def.cargoCapacity)
                 Lbl(parent, "shipyard-warning").text = Loc.T("shipyard.CargoTooBig");
@@ -311,7 +302,12 @@ namespace PulseFactor
             return best;
         }
 
-        string NextName() => $"PULSE-{player.Fleet.Fleet.Count + 1:00}";
+        // Nome do modelo do estaleiro com estas pecas; montagem propria leva o nome do modelo do casco.
+        string ModelName(ShipBlueprint bp)
+        {
+            var model = catalog?.Models.FirstOrDefault(m => m.body == bp.body && m.cockpit == bp.cockpit && m.tail == bp.tail && m.wing == bp.wing);
+            return Loc.T("model." + (model ? model.id : bp.body.ModelId));
+        }
 
         // Troca esperando doca: so a faixa de "preparando" e o botao de cancelar.
         bool PreparingBanner(VisualElement content)
@@ -474,7 +470,19 @@ namespace PulseFactor
                     if (e != ShipyardError.None) GameMessages.Post("shipyard." + e);
                     refresh();
                 }, "btn btn-deliver");
+                return;
             }
+            // Em outra estacao: transporte ate este estaleiro por uma taxa pela distancia.
+            var galaxy = player.Route ? player.Route.Galaxy : null;
+            int fee = service.TransportFee(ship, current, galaxy);
+            if (fee < 0) return;
+            var bring = Btn(row, Loc.T("storage.transport", fee.ToString("N0")), () =>
+            {
+                var e = service.Transport(ship.id, current, galaxy);
+                if (e != ShipyardError.None) GameMessages.Post("shipyard." + e);
+                refresh();
+            }, "btn");
+            bring.SetEnabled(player.Wallet.Credits >= fee);
         }
 
         // ---------- Elementos ----------

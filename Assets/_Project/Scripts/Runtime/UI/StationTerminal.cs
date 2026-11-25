@@ -10,14 +10,14 @@ namespace PulseFactor
     {
         enum Tab { Market, Contracts, Services, Shipyard, Storage }
 
-        const long WelcomeMs = 3300; // tela de boas-vindas animada (logo, linhas digitadas, nome)
+        const long WelcomeMs = 8300; // tela de boas-vindas animada (logo, linhas digitadas, nome); +5 s parada (playtest 2026-11-25)
 
         public PlayerContext Player;
         public List<ResourceDef> Resources = new();
 
         VisualElement root, window, content, fixedContent, welcome;
         Label title, corp, credits, testMode, cargoLabel, welcomeLabel, welcomeLines, welcomeHello;
-        VisualElement welcomeBox, welcomeStripes;
+        VisualElement welcomeBox, welcomeStripes, welcomeCursor;
         IVisualElementScheduledItem welcomeAnim;
         Image corpLogo, welcomeLogo;
         VisualElement crt, crtRoll;
@@ -34,7 +34,7 @@ namespace PulseFactor
             crtRoll.style.top = Mathf.Repeat(t / 7f, 1f) * (h + 120f) - 120f;
         }
         VisualElement cargoFill;
-        Button tabMarket, tabContracts, tabServices, tabShipyard, tabStorage, language;
+        Button tabMarket, tabContracts, tabServices, tabShipyard, tabStorage;
         ShipyardView shipyard;
         Tab tab = Tab.Market;
         readonly Dictionary<ResourceDef, int> quantities = new();
@@ -59,7 +59,18 @@ namespace PulseFactor
             welcomeBox.Add(welcomeLogo);
             welcomeLines = Lbl(welcomeBox, "welcome-lines");
             welcomeHello = Lbl(welcomeBox, "welcome-hello");
-            welcomeLabel = Lbl(welcomeBox, "welcome-text");
+            // Nome e cursor lado a lado: o cursor e um bloco fino desenhado (a fonte nao tem bloco fino) com um
+            // espaco depois da ultima letra.
+            var nameRow = new VisualElement();
+            nameRow.style.flexDirection = FlexDirection.Row;
+            nameRow.style.alignItems = Align.Center;
+            nameRow.style.maxWidth = Length.Percent(100);
+            welcomeBox.Add(nameRow);
+            welcomeLabel = Lbl(nameRow, "welcome-text");
+            welcomeLabel.style.flexShrink = 1;
+            welcomeCursor = new VisualElement();
+            welcomeCursor.AddToClassList("welcome-cursor");
+            nameRow.Add(welcomeCursor);
             welcomeStripes = UiTheme.Stripes(welcomeBox);
 
             window = new VisualElement();
@@ -83,7 +94,7 @@ namespace PulseFactor
             credits = Lbl(right, "label");
             testMode = Lbl(right, "test-mode");
             testMode.style.position = Position.Relative;
-            language = Btn(right, "", () => Loc.SetLanguage(Loc.CurrentLanguage.StartsWith("pt") ? "en" : "pt-BR"), "btn");
+            // Idioma so nas configuracoes (o botao PT / EN saiu do terminal no playtest de 2026-11-25).
 
             UiTheme.Stripes(window);
             var tabs = Row(window, "terminal-tabs");
@@ -179,7 +190,17 @@ namespace PulseFactor
                 welcomeHello.text = ms > 1500f ? hello : "";
                 int nameChars = Mathf.Clamp((int)((ms - 1650f) / 850f * name.Length), 0, name.Length);
                 bool blink = Mathf.Repeat(ms, 500f) < 250f;
-                welcomeLabel.text = ms > 1650f ? name.Substring(0, nameChars) + (blink ? "█" : " ") : "";
+                welcomeLabel.text = ms > 1650f ? name.Substring(0, nameChars) : "";
+                welcomeCursor.style.visibility = ms > 1650f && blink ? Visibility.Visible : Visibility.Hidden;
+                float size = welcomeLabel.resolvedStyle.fontSize;
+                if (!float.IsNaN(size) && size > 0f)
+                {
+                    welcomeCursor.style.width = Mathf.Max(3f, size * 0.22f);
+                    welcomeCursor.style.height = size * 0.85f;
+                    welcomeCursor.style.marginLeft = size * 0.3f;
+                    welcomeCursor.style.marginBottom = 8f; // centra no texto (o nome tem 2 px de margem em cima e 10 embaixo)
+                    welcomeCursor.style.backgroundColor = welcomeLabel.resolvedStyle.color;
+                }
                 if (nameChars != typed && nameChars > 0 && nameChars % 2 == 0) Sfx.Ui("ui_click", 0.18f);
                 typed = nameChars;
                 float open = Mathf.Clamp01((ms - 2400f) / 500f);
@@ -228,7 +249,6 @@ namespace PulseFactor
                 Mathf.RoundToInt((rep?.DiscountFor(corpId) ?? 0f) * 100));
             credits.text = Loc.T("hud.credits", Player.Wallet.Credits.ToString("N0"));
             testMode.text = Player.Config && Player.Config.testMode ? Loc.T("hud.test_mode") : "";
-            language.text = Loc.T("terminal.language");
             tabMarket.text = Loc.T("terminal.market");
             tabContracts.text = Loc.T("terminal.contracts");
             tabServices.text = Loc.T("terminal.services");
@@ -246,11 +266,12 @@ namespace PulseFactor
             tabStorage.SetEnabled(!locked);
             bool hasShipyard = ShipyardView.HasShipyard(Station) && Player.Fleet;
             if (!hasShipyard && tab == Tab.Shipyard) tab = Tab.Market;
-            if (!Player.Fleet && tab == Tab.Storage) tab = Tab.Market;
+            // Guardar e trazer naves so em estacao com estaleiro (playtest 2026-11-25).
+            if (!hasShipyard && tab == Tab.Storage) tab = Tab.Market;
             tabShipyard.text = Loc.T("terminal.shipyard");
             tabStorage.text = Loc.T("terminal.storage");
             tabShipyard.style.display = hasShipyard ? DisplayStyle.Flex : DisplayStyle.None;
-            tabStorage.style.display = Player.Fleet ? DisplayStyle.Flex : DisplayStyle.None;
+            tabStorage.style.display = hasShipyard ? DisplayStyle.Flex : DisplayStyle.None;
             tabShipyard.EnableInClassList("tab-active", tab == Tab.Shipyard);
             tabStorage.EnableInClassList("tab-active", tab == Tab.Storage);
             tabMarket.EnableInClassList("tab-active", tab == Tab.Market);
@@ -258,6 +279,10 @@ namespace PulseFactor
 
             cargoLabel.text = Loc.T("hud.cargo", ship.Cargo.Used, ship.Cargo.Capacity);
             cargoFill.style.width = Length.Percent(ship.Cargo.LoadFraction * 100f);
+            // No estaleiro a carga atual confundia com a carga da nave a venda.
+            var cargoShown = tab == Tab.Shipyard ? DisplayStyle.None : DisplayStyle.Flex;
+            cargoLabel.style.display = cargoShown;
+            cargoFill.parent.style.display = cargoShown;
 
             // Estaleiro e armazenamento usam a tela toda; as outras abas deixam a nave a vista.
             window.EnableInClassList("terminal-wide", tab == Tab.Shipyard || tab == Tab.Storage);
@@ -412,20 +437,23 @@ namespace PulseFactor
 
         void BuildServices()
         {
-            // Nome da nave (max. 18 caracteres). Na compra de nave, futuramente, o nome e pedido ali.
-            var nameRow = Row(content, "market-row");
-            Lbl(nameRow, "cell cell-wide").text = Loc.T("terminal.ship_name");
-            var field = new TextField { value = Player.ShipName, maxLength = PlayerContext.MaxShipNameLength };
-            field.AddToClassList("name-field");
-            nameRow.Add(field);
-            Btn(nameRow, Loc.T("terminal.rename"), () =>
+            // Nome da nave (max. 18 caracteres): so em estacao com estaleiro (a nave nova vem com o nome do modelo).
+            if (ShipyardView.HasShipyard(Station))
             {
-                var clean = PlayerContext.CleanShipName(field.value);
-                if (clean.Length == 0) return;
-                Player.ShipName = clean;
-                GameMessages.Post("msg.ship_renamed", clean);
-                Refresh();
-            }, "btn");
+                var nameRow = Row(content, "market-row");
+                Lbl(nameRow, "cell cell-wide").text = Loc.T("terminal.ship_name");
+                var field = new TextField { value = Player.ShipName, maxLength = PlayerContext.MaxShipNameLength };
+                field.AddToClassList("name-field");
+                nameRow.Add(field);
+                Btn(nameRow, Loc.T("terminal.rename"), () =>
+                {
+                    var clean = PlayerContext.CleanShipName(field.value);
+                    if (clean.Length == 0) return;
+                    Player.ShipName = clean;
+                    GameMessages.Post("msg.ship_renamed", clean);
+                    Refresh();
+                }, "btn");
+            }
 
             // Combustivel (fase 5): cobra sempre, mesmo no modo de teste.
             var tank = Player.Fuel ? Player.Fuel.Tank : null;
