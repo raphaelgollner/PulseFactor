@@ -357,7 +357,7 @@ namespace PulseFactor.EditorTools
         static void KitCabin(Transform root, Transform hull, Design d) =>
             KitCabin(root, hull.TransformPoint(d.eye.Value), hull.TransformPoint(d.panelCenter), d.panelSize);
 
-        // Olho e telas em coordenadas do mundo (o Ship Builder usa os marcadores da cena).
+        // Olho e telas em coordenadas do mundo.
         internal static void KitCabin(Transform root, Vector3 eye, Vector3 center, Vector2 size)
         {
             Marker(root, "EyePoint", eye);
@@ -555,54 +555,6 @@ namespace PulseFactor.EditorTools
         {
             Generate();
             Preview();
-        }
-
-        // ---------- Ship Builder ----------
-
-        // Monta um desenho do gerador dentro de "parts" (referencial final, nariz -Z) para editar no Ship Builder.
-        // Devolve cada peca, a peca de que ela e o espelho (ou null) e se o espelho e por escala (sem par no pacote),
-        // e o olho/telas da cabine do kit em coordenadas do mundo.
-        internal static List<(Transform part, Transform mirrorOf, bool flipX, string kind)> PlaceForEditing(Design d, Transform parts,
-            out Vector3? eye, out Vector3 panelCenter, out Vector2 panelSize)
-        {
-            var list = new List<(Transform, Transform, bool, string)>();
-            var temp = new GameObject("TempHull").transform;
-            temp.SetParent(parts, false);
-            temp.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            string Kind(Transform t) => Weapons.Any(w => t.name.StartsWith(w)) ? "weapon" : IsEngine(t) ? "engine" : "";
-            if (!string.IsNullOrEmpty(d.example))
-            {
-                var example = AssetDatabase.LoadAssetAtPath<GameObject>($"{Pack}/{d.example}.prefab");
-                if (example)
-                {
-                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(example);
-                    PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
-                    while (inst.transform.childCount > 0)
-                    {
-                        var c = inst.transform.GetChild(0);
-                        c.SetParent(temp, false);
-                        list.Add((c, null, false, Kind(c)));
-                    }
-                    Object.DestroyImmediate(inst);
-                }
-            }
-            foreach (var p in d.parts)
-            {
-                var a = Place(temp, p, false);
-                if (a) list.Add((a, null, false, Kind(a)));
-                if (!p.mirror) continue;
-                var b = Place(temp, p, true);
-                bool flip = p.module.StartsWith("kit:") && !KitMirror.ContainsKey(p.module.Substring(4));
-                if (b) list.Add((b, a, flip, Kind(b)));
-            }
-            foreach (var t in temp.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Gear_") || t.name.StartsWith("Wheel_")).ToList())
-                if (t) Object.DestroyImmediate(t.gameObject);
-            eye = d.eye.HasValue ? temp.TransformPoint(d.eye.Value) : null;
-            panelCenter = temp.TransformPoint(d.panelCenter);
-            panelSize = d.panelSize;
-            foreach (var e in list) if (e.Item1) e.Item1.SetParent(parts, true);
-            Object.DestroyImmediate(temp.gameObject);
-            return list.Where(e => e.Item1).ToList();
         }
 
         // ---------- Ferramentas de desenho (batch) ----------

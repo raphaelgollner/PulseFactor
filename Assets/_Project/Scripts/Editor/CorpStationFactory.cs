@@ -41,7 +41,7 @@ namespace PulseFactor.EditorTools
         static readonly Theme Atlas = new() { id = "atlas", main = new Color(0.6f, 0.43f, 0.31f), accent = new Color(0.52f, 0.48f, 0.43f), light = new Color(1f, 0.96f, 0.88f), smoothness = 0.15f, beacon = new Color(1f, 0.55f, 0.1f) };
         static readonly Theme Federation = new() { id = "federation", main = new Color(0.38f, 0.46f, 0.64f), accent = new Color(0.72f, 0.76f, 0.84f), light = new Color(0.9f, 0.94f, 1f), smoothness = 0.35f, beacon = new Color(1f, 0.12f, 0.1f), beaconBlink = true };
 
-        // Temas na ordem do Station Builder.
+        // Os quatro temas de corporacao.
         internal static readonly Theme[] Themes = { Magna, Nova, Atlas, Federation };
 
         // ---------- Geracao ----------
@@ -86,7 +86,7 @@ namespace PulseFactor.EditorTools
 
         static void Save(string id, GameObject root, Theme theme, bool paint = true) => SaveTo(root, id, theme, paint, PrefabPath(id));
 
-        // Pinta, tira as luzes do kit, faz a casca de colisao, junta as malhas e grava (tambem usado pelo Station Builder).
+        // Pinta, tira as luzes do kit, faz a casca de colisao, junta as malhas e grava.
         internal static void SaveTo(GameObject root, string id, Theme theme, bool paint, string path)
         {
             Directory.CreateDirectory(MeshFolder);
