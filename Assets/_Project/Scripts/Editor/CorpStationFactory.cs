@@ -41,6 +41,9 @@ namespace PulseFactor.EditorTools
         static readonly Theme Atlas = new() { id = "atlas", main = new Color(0.6f, 0.43f, 0.31f), accent = new Color(0.52f, 0.48f, 0.43f), light = new Color(1f, 0.96f, 0.88f), smoothness = 0.15f, beacon = new Color(1f, 0.55f, 0.1f) };
         static readonly Theme Federation = new() { id = "federation", main = new Color(0.38f, 0.46f, 0.64f), accent = new Color(0.72f, 0.76f, 0.84f), light = new Color(0.9f, 0.94f, 1f), smoothness = 0.35f, beacon = new Color(1f, 0.12f, 0.1f), beaconBlink = true };
 
+        // Temas na ordem do Station Builder.
+        internal static readonly Theme[] Themes = { Magna, Nova, Atlas, Federation };
+
         // ---------- Geracao ----------
 
         [MenuItem("PulseFactor/Generate Corp Stations")]
@@ -81,16 +84,20 @@ namespace PulseFactor.EditorTools
             Preview(new[] { "halden_foundry", "ignis_refinery", "apollo", "orion_institute", "kepler_lab", "atlas7_scrapyard", "vega_observatory", "sentinela_base", "bastiao_post" }, "corp_outposts.png");
         }
 
-        static void Save(string id, GameObject root, Theme theme, bool paint = true)
+        static void Save(string id, GameObject root, Theme theme, bool paint = true) => SaveTo(root, id, theme, paint, PrefabPath(id));
+
+        // Pinta, tira as luzes do kit, faz a casca de colisao, junta as malhas e grava (tambem usado pelo Station Builder).
+        internal static void SaveTo(GameObject root, string id, Theme theme, bool paint, string path)
         {
+            Directory.CreateDirectory(MeshFolder);
             root.name = "Station_" + id;
-            if (paint) Paint(root.transform, theme);
+            if (paint && theme != null) Paint(root.transform, theme);
             // As pecas do kit trazem centenas de luzes; ficam so os holofotes e giroflex (desempenho).
             foreach (var l in root.GetComponentsInChildren<Light>(true))
                 if (!l.GetComponentInParent<BeaconSpin>() && l.name != "FloodLight") Object.DestroyImmediate(l);
             CollisionShell.Build(root, 6f, 60, immediate: true, clear: PrefabStationBuilder.PadColumns(root));
             Combine(root, id);
-            PrefabUtility.SaveAsPrefabAsset(root, PrefabPath(id));
+            PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
         }
 
@@ -163,7 +170,7 @@ namespace PulseFactor.EditorTools
         // ---------- Cenario ----------
 
         // Giroflex: lampada + farol que gira (ou pisca, nas luzes de navegacao).
-        static void Beacon(Transform parent, Vector3 pos, Theme theme, float size = 3f, bool? blink = null)
+        internal static void Beacon(Transform parent, Vector3 pos, Theme theme, float size = 3f, bool? blink = null)
         {
             var root = new GameObject("Beacon").transform;
             root.SetParent(parent, false);
@@ -190,7 +197,7 @@ namespace PulseFactor.EditorTools
         }
 
         // Holofote no chao do conves (poste do kit + luz pontual na cor do tema).
-        static void Flood(Transform parent, Vector3 pos, Theme theme, float scale = 2.5f, bool withLight = true)
+        internal static void Flood(Transform parent, Vector3 pos, Theme theme, float scale = 2.5f, bool withLight = true)
         {
             var post = Add(parent, "P_Light_Exterior_02", pos, default, scale);
             if (!post || !withLight) return;
@@ -214,7 +221,7 @@ namespace PulseFactor.EditorTools
         static readonly string[] Ships = { "P_Spaceship_Akorn_Mark_1", "P_Spaceship_Akorn_Mark_2", "P_Spaceship_Akorn_Mark_3", "P_Spaceship_Akorn_Mark_4", "P_Spaceship_Akorn_Mark_5" };
 
         // Conves de cenario (nao e plataforma de pouso) com uma nave pousada e carga em volta.
-        static void ParkingDeck(Transform parent, Vector3 center, float yaw, Theme theme, System.Random rng, bool dropShip = false)
+        internal static void ParkingDeck(Transform parent, Vector3 center, float yaw, Theme theme, System.Random rng, bool dropShip = false)
         {
             var deck = Deck(parent, "Scenery_Deck", center, 4, 2f, yaw);
             var ship = Add(deck, dropShip ? "P_Drop_Ship_Mark_01" : Ships[rng.Next(Ships.Length)], new Vector3(0f, 2.5f, 0f), new Vector3(0f, rng.Next(4) * 90f + 15f, 0f), dropShip ? 1f : 1.3f);
@@ -227,7 +234,7 @@ namespace PulseFactor.EditorTools
         static readonly string[] Boxes = { "P_Container_02", "P_Container_03", "P_Container_04" };
 
         // Pilha de conteineres (n de largura) com caixas e barris.
-        static void Cargo(Transform parent, Vector3 at, Theme theme, System.Random rng, int width, float scale = 1.6f)
+        internal static void Cargo(Transform parent, Vector3 at, Theme theme, System.Random rng, int width, float scale = 1.6f)
         {
             var pile = new GameObject("Cargo").transform;
             pile.SetParent(parent, false);
@@ -246,7 +253,7 @@ namespace PulseFactor.EditorTools
         }
 
         // Guindaste: torre do kit com um braco e um conteiner pendurado.
-        static void Crane(Transform parent, Vector3 at, float yaw, Theme theme)
+        internal static void Crane(Transform parent, Vector3 at, float yaw, Theme theme)
         {
             var crane = new GameObject("Crane").transform;
             crane.SetParent(parent, false);

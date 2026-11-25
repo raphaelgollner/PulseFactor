@@ -17,6 +17,9 @@ namespace PulseFactor.EditorTools
 
         // Uma peca: modulo do pacote, posicao, rotacao (Euler) e escala, no referencial do pacote (nariz em +Z).
         // mirror: repete do outro lado (x, e os giros em Y e Z, invertidos) usando o modulo espelhado quando existe.
+        // "kit:P_Nome" = peca do kit Creepy Cat (naves hibridas, 2026-11-25): ja entra virada para o nariz (+Z);
+        // sem par espelhado no kit, o lado de la e a mesma peca com escala -1 em X.
+        // "Cockpit3_Trimmed" = o cockpit enxuto da Pioneer (sem telas, molduras, hologramas, mostradores e manche).
         public struct Part
         {
             public string module;
@@ -39,10 +42,105 @@ namespace PulseFactor.EditorTools
             public string name;
             public string example; // prefab de exemplo do pacote usado como base (ou null: so as pecas)
             public Part[] parts = new Part[0];
+            // Cabine do kit (sem o cockpit do pacote): olho do piloto e centro/tamanho do conjunto das 3 telas,
+            // no referencial do pacote (nariz +Z). As telas ficam lado a lado, viradas para o olho.
+            public Vector3? eye;
+            public Vector3 panelCenter;
+            public Vector2 panelSize;
         }
 
-        const string Cockpit = "Cockpit3_WithInterior";
-        static readonly string[] Weapons = { "Blaster", "Big_Launcher" };
+        // Naves hibridas (pedido do autor, 2026-11-25): pecas da HiRez e do kit Creepy Cat juntas.
+        static readonly Design[] Hybrids =
+        {
+            new()
+            {
+                name = "Viper", // combate: asas em X, agil e agressiva
+                parts = new[]
+                {
+                    new Part(Trimmed, 0f, 0.479f, 1.958f),
+                    new Part("MainBody2", 0f, 0.475f, -3.98f),
+                    new Part("Engine1", -1.25f, 0.55f, -6.3f, mirror: true),
+                    new Part("kit:P_Wing_04", -0.85f, 0.95f, -4.6f, rz: 40f, scale: 0.5f, mirror: true),
+                    new Part("kit:P_Wing_04", -0.85f, 0.05f, -4.6f, rx: 180f, rz: 40f, scale: 0.5f, mirror: true),
+                    new Part("kit:P_Wing_09", 0f, 1.25f, -6.0f, scale: 0.8f),
+                    new Part("kit:P_Canon_02", -0.75f, -0.35f, 1.2f, scale: 0.6f, mirror: true),
+                },
+            },
+            new()
+            {
+                name = "Wayfarer", // exploracao: sobria e agil, asas planas enflechadas, tanques de longo alcance
+                parts = new[]
+                {
+                    new Part(Trimmed, 0f, 0.479f, 1.958f),
+                    new Part("MainBody2", 0f, 0.475f, -3.98f),
+                    new Part("Engine1", 0f, 0.55f, -7.6f, scale: 1.2f),
+                    new Part("kit:P_Wing_07", -0.9f, 0.2f, -2.2f, ry: 50f, scale: 0.8f, mirror: true),
+                    new Part("kit:P_Ship_Fuel_Tank_01", -1.35f, 0.1f, -4.2f, mirror: true),
+                    new Part("kit:P_Antena_01", 0f, 1.3f, -3.0f, scale: 0.45f),
+                    new Part("kit:P_Canon_02", 0f, -0.45f, 0.9f, scale: 0.5f),
+                },
+            },
+            new()
+            {
+                name = "Mule", // carga P: cabine quadrada industrial, contêineres e reatores de caixa
+                parts = new[]
+                {
+                    new Part("kit:P_Cabin_01", 0f, 0f, 0f),
+                    new Part("kit:P_Cockpit_Tech_03_Rev_A", 0f, -1.6f, 3.0f, ry: 180f),
+                    new Part("kit:P_Container_02", 0f, -1.4f, -4.75f, scale: 0.8f),
+                    new Part("kit:P_Container_03", 0f, -1.4f, -9.55f, scale: 0.8f),
+                    new Part("kit:P_Reactor_03", -2.2f, 0f, -10.2f, scale: 0.4f, mirror: true),
+                    new Part("kit:P_Crate_Simple_02", 0f, 1.5f, -1.0f),
+                    new Part("kit:P_Antena_01", 0.9f, 1.5f, -2.0f, scale: 0.5f),
+                    new Part("kit:P_Canon_02", 0f, -1.7f, 5.5f, scale: 0.5f),
+                },
+                eye = new Vector3(0f, 0.65f, 3.5f),
+                panelCenter = new Vector3(0f, 0.25f, 4.45f),
+                panelSize = new Vector2(1.2f, 0.3f),
+            },
+            new()
+            {
+                name = "Ox", // carga M: cabine grande, grade de contêineres, tanque e dois reatores redondos
+                parts = new[]
+                {
+                    new Part("kit:P_Cabin_01", 0f, -1.75f, -0.1f, scale: 1.3f),
+                    new Part("kit:P_Cockpit_Tech_03_Rev_A", 0f, -3.83f, 3.8f, ry: 180f, scale: 1.3f),
+                    new Part("kit:P_Container_02", -2.05f, -3.5f, -6.0f),
+                    new Part("kit:P_Container_03", 2.05f, -3.5f, -6.0f),
+                    new Part("kit:P_Container_04", -2.05f, -3.5f, -12.1f),
+                    new Part("kit:P_Container_02", 2.05f, -3.5f, -12.1f),
+                    new Part("kit:P_Cruiser_Tank_01", 0f, 0f, -9.0f, scale: 0.6f),
+                    new Part("kit:P_Reactor_01", -2.2f, -1.8f, -18.3f, scale: 0.5f, mirror: true),
+                    new Part("kit:P_Crate_Simple_01", -1.0f, 0.2f, -1.5f, mirror: true),
+                    new Part("kit:P_Antena_01", 1.2f, 0.2f, -2.6f, scale: 0.6f),
+                    new Part("kit:P_Canon_02", -1.0f, -3.9f, 5.0f, scale: 0.5f, mirror: true),
+                },
+                eye = new Vector3(0f, -0.9f, 4.45f),
+                panelCenter = new Vector3(0f, -1.42f, 5.68f),
+                panelSize = new Vector2(1.5f, 0.36f),
+            },
+        };
+
+        internal const string Cockpit = "Cockpit3_WithInterior";
+        public const string Trimmed = "Cockpit3_Trimmed";
+        static readonly string[] Weapons = { "Blaster", "Big_Launcher", "P_Canon_02" };
+
+        // Pecas tiradas do cockpit pelo autor no prefab testcockpit; o assento foi 0,568 m para a frente.
+        static readonly HashSet<string> TrimmedOut = new()
+        {
+            "CockpitEquipments_HUD-1", "CockpitEquipments_HUD-2", "CockpitEquipments_Gauge1-Screen", "CockpitEquipments_Gauge1-Base",
+            "CockpitEquipments_Gauge2-Screen", "CockpitEquipments_Gauge2-Base", "CockpitEquipments_Joystick2-Handle",
+            "CockpitEquipments_Joystick2-Base", "CockpitEquipments_Stand", "CockpitEquipments_Screen-1", "CockpitEquipments_Screen-2",
+            "CockpitEquipments_ScreenFrame-1", "CockpitEquipments_ScreenFrame-2", "CockpitEquipments_SeatEjectorHandle",
+        };
+        const float TrimmedSeatForward = 0.568f;
+
+        // Pares espelhados do kit.
+        internal static readonly Dictionary<string, string> KitMirror = new()
+        {
+            ["P_Wing_04"] = "P_Wing_05", ["P_Wing_05"] = "P_Wing_04", ["P_Wing_07"] = "P_Wing_08", ["P_Wing_08"] = "P_Wing_07",
+            ["P_Reactor_04_Left"] = "P_Reactor_04_Right", ["P_Reactor_04_Right"] = "P_Reactor_04_Left",
+        };
 
         public static readonly Design[] Designs =
         {
@@ -101,6 +199,9 @@ namespace PulseFactor.EditorTools
         public static bool PackInstalled => AssetDatabase.IsValidFolder(Pack);
 
         // Ids (minusculos) das naves modulares que ja tem prefab gerado.
+        public static IEnumerable<Design> All => Designs.Concat(Hybrids);
+
+        // So as naves que ja estao no jogo; as hibridas (Viper, Wayfarer, Mule, Ox) esperam a decisao do autor.
         public static IEnumerable<string> GeneratedIds() =>
             Designs.Where(d => File.Exists($"{OutFolder}/{d.name}.prefab")).Select(d => d.name.ToLowerInvariant());
 
@@ -114,12 +215,12 @@ namespace PulseFactor.EditorTools
             }
             Directory.CreateDirectory(OutFolder);
             AssetDatabase.Refresh();
-            foreach (var d in Designs) Build(d);
+            foreach (var d in All) Build(d);
             AssetDatabase.SaveAssets();
-            Debug.Log($"[PulseFactor] {Designs.Length} naves modulares geradas em {OutFolder}.");
+            Debug.Log($"[PulseFactor] {All.Count()} naves modulares geradas em {OutFolder}.");
         }
 
-        static GameObject Module(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Pack}/Modules/{name}.prefab");
+        internal static GameObject Module(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Pack}/Modules/{name}.prefab");
 
         static void Build(Design d)
         {
@@ -142,35 +243,67 @@ namespace PulseFactor.EditorTools
                 Place(hull, p, false);
                 if (p.mirror) Place(hull, p, true);
             }
+            // Trem de pouso das pecas do kit (a cabine vem com a roda baixada).
+            foreach (var t in hull.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Gear_") || t.name.StartsWith("Wheel_")).ToList())
+                if (t) Object.DestroyImmediate(t.gameObject);
             hull.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
             AddMarkers(root.transform, hull);
+            if (d.eye.HasValue && !root.transform.Find("EyePoint")) KitCabin(root.transform, hull, d);
             PrefabUtility.SaveAsPrefabAsset(root, $"{OutFolder}/{d.name}.prefab");
             Object.DestroyImmediate(root);
         }
 
-        static void Place(Transform hull, Part p, bool mirrored)
+        internal static Transform Place(Transform hull, Part p, bool mirrored)
         {
             string name = p.module;
-            if (mirrored && Module(name + "_Mirrored")) name += "_Mirrored";
-            var prefab = Module(name);
-            if (!prefab) { Debug.LogError("[PulseFactor] Modulo nao encontrado: " + name); return; }
+            bool kit = name.StartsWith("kit:");
+            bool trim = name == Trimmed;
+            bool flipX = false;
+            GameObject prefab;
+            if (kit)
+            {
+                name = name.Substring(4);
+                if (mirrored) { if (KitMirror.TryGetValue(name, out var pair)) name = pair; else flipX = true; }
+                prefab = KitStationFactory.Piece(name);
+            }
+            else
+            {
+                if (trim) name = Cockpit;
+                if (mirrored && Module(name + "_Mirrored")) name += "_Mirrored";
+                prefab = Module(name);
+            }
+            if (!prefab) { Debug.LogError("[PulseFactor] Modulo nao encontrado: " + name); return null; }
             var t = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, hull)).transform;
             var pos = p.pos;
             var euler = p.euler;
             if (mirrored) { pos.x = -pos.x; euler.y = -euler.y; euler.z = -euler.z; }
             t.localPosition = pos;
-            t.localRotation = Quaternion.Euler(euler);
-            t.localScale = Vector3.one * p.scale;
+            // O kit modela o nariz em -Z; aqui (referencial do pacote) o nariz e +Z.
+            t.localRotation = Quaternion.Euler(euler) * (kit ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity);
+            t.localScale = new Vector3(flipX ? -p.scale : p.scale, p.scale, p.scale);
+            if (trim) Trim(t);
+            return t;
+        }
+
+        internal static void Trim(Transform cockpit)
+        {
+            if (PrefabUtility.IsPartOfPrefabInstance(cockpit)) PrefabUtility.UnpackPrefabInstance(cockpit.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            foreach (var t in cockpit.GetComponentsInChildren<Transform>(true).Where(t => t && TrimmedOut.Contains(t.name)).ToList())
+                if (t) Object.DestroyImmediate(t.gameObject);
+            var seat = cockpit.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "CockpitEquipments_Seat");
+            if (seat) seat.localPosition += new Vector3(0f, 0f, TrimmedSeatForward);
         }
 
         // ---------- Marcadores ----------
 
-        static void AddMarkers(Transform root, Transform hull)
+        internal static void AddMarkers(Transform root, Transform hull, System.Func<Transform, bool> isWeapon = null, System.Func<Transform, bool> isEngine = null)
         {
+            isWeapon ??= t => Weapons.Any(w => t.name.StartsWith(w));
+            isEngine ??= IsEngine;
             // Encaixes onde estavam as armas do pacote.
             int n = 0;
-            foreach (var weapon in hull.Cast<Transform>().Where(t => Weapons.Any(w => t.name.StartsWith(w))).ToList())
+            foreach (var weapon in hull.Cast<Transform>().Where(isWeapon).ToList())
             {
                 Marker(root, $"Hardpoint_{++n:00}", BoundsOf(weapon).center);
                 Object.DestroyImmediate(weapon.gameObject);
@@ -178,7 +311,7 @@ namespace PulseFactor.EditorTools
 
             // Propulsores: a traseira de cada motor (depois do giro, a traseira e +Z).
             n = 0;
-            foreach (var engine in hull.Cast<Transform>().Where(t => t.name.StartsWith("Engine")))
+            foreach (var engine in hull.Cast<Transform>().Where(isEngine))
             {
                 var b = BoundsOf(engine);
                 Marker(root, $"Thruster_{++n:00}", new Vector3(b.center.x, b.center.y, b.max.z));
@@ -220,6 +353,34 @@ namespace PulseFactor.EditorTools
             if (probe) Object.DestroyImmediate(probe);
         }
 
+        // Cabine do kit: olho e as 3 telas (esquerda, centro, direita) viradas para o piloto.
+        static void KitCabin(Transform root, Transform hull, Design d) =>
+            KitCabin(root, hull.TransformPoint(d.eye.Value), hull.TransformPoint(d.panelCenter), d.panelSize);
+
+        // Olho e telas em coordenadas do mundo (o Ship Builder usa os marcadores da cena).
+        internal static void KitCabin(Transform root, Vector3 eye, Vector3 center, Vector2 size)
+        {
+            Marker(root, "EyePoint", eye);
+            var facing = Quaternion.LookRotation((center - eye).normalized, Vector3.up);
+            float w = (size.x - 2f * PanelGap) / 3f;
+            var right = facing * Vector3.right; // direita da tela vista pelo piloto
+            void Add(string name, float offset)
+            {
+                var panel = new GameObject(name).transform;
+                panel.SetParent(root, false);
+                panel.position = center + right * offset;
+                var screen = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                Object.DestroyImmediate(screen.GetComponent<Collider>());
+                screen.name = "Screen";
+                screen.transform.SetParent(panel, false);
+                screen.transform.localScale = new Vector3(w, size.y, 1f);
+                screen.transform.rotation = facing;
+            }
+            Add("Painel_Inferior_Central", 0f);
+            Add("Painel_Inferior_Esquerdo", -(w + PanelGap));
+            Add("Painel_Inferior_Direito", w + PanelGap);
+        }
+
         static GameObject Probe(Transform cockpit)
         {
             var prefab = Module(Cockpit);
@@ -229,6 +390,10 @@ namespace PulseFactor.EditorTools
             probe.transform.localScale = cockpit.localScale;
             return probe;
         }
+
+        // Motores: o do pacote e os reatores do kit (os suportes nao).
+        internal static bool IsEngine(Transform t) => t.name.StartsWith("Engine") || t.name == "P_Space_X_Engine"
+            || (t.name.StartsWith("P_Reactor") && !t.name.Contains("Support"));
 
         const float EyeBelowSeatTop = 0.12f, EyeAheadOfSeat = 0.18f;
         const float MaxPanelAngle = 28f; // camera do cockpit: 60 graus na vertical (30 para baixo), com folga
@@ -316,7 +481,7 @@ namespace PulseFactor.EditorTools
             cam.targetTexture = rt;
             RenderSettings.ambientLight = new Color(0.35f, 0.37f, 0.4f);
 
-            foreach (var d in Designs)
+            foreach (var d in All.Where(d => EnvList("PULSE_DESIGNS").Count == 0 || EnvList("PULSE_DESIGNS").Contains(d.name)))
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{OutFolder}/{d.name}.prefab");
                 if (!prefab) continue;
@@ -389,6 +554,119 @@ namespace PulseFactor.EditorTools
         public static void GenerateAndPreview()
         {
             Generate();
+            Preview();
+        }
+
+        // ---------- Ship Builder ----------
+
+        // Monta um desenho do gerador dentro de "parts" (referencial final, nariz -Z) para editar no Ship Builder.
+        // Devolve cada peca, a peca de que ela e o espelho (ou null) e se o espelho e por escala (sem par no pacote),
+        // e o olho/telas da cabine do kit em coordenadas do mundo.
+        internal static List<(Transform part, Transform mirrorOf, bool flipX, string kind)> PlaceForEditing(Design d, Transform parts,
+            out Vector3? eye, out Vector3 panelCenter, out Vector2 panelSize)
+        {
+            var list = new List<(Transform, Transform, bool, string)>();
+            var temp = new GameObject("TempHull").transform;
+            temp.SetParent(parts, false);
+            temp.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            string Kind(Transform t) => Weapons.Any(w => t.name.StartsWith(w)) ? "weapon" : IsEngine(t) ? "engine" : "";
+            if (!string.IsNullOrEmpty(d.example))
+            {
+                var example = AssetDatabase.LoadAssetAtPath<GameObject>($"{Pack}/{d.example}.prefab");
+                if (example)
+                {
+                    var inst = (GameObject)PrefabUtility.InstantiatePrefab(example);
+                    PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
+                    while (inst.transform.childCount > 0)
+                    {
+                        var c = inst.transform.GetChild(0);
+                        c.SetParent(temp, false);
+                        list.Add((c, null, false, Kind(c)));
+                    }
+                    Object.DestroyImmediate(inst);
+                }
+            }
+            foreach (var p in d.parts)
+            {
+                var a = Place(temp, p, false);
+                if (a) list.Add((a, null, false, Kind(a)));
+                if (!p.mirror) continue;
+                var b = Place(temp, p, true);
+                bool flip = p.module.StartsWith("kit:") && !KitMirror.ContainsKey(p.module.Substring(4));
+                if (b) list.Add((b, a, flip, Kind(b)));
+            }
+            foreach (var t in temp.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Gear_") || t.name.StartsWith("Wheel_")).ToList())
+                if (t) Object.DestroyImmediate(t.gameObject);
+            eye = d.eye.HasValue ? temp.TransformPoint(d.eye.Value) : null;
+            panelCenter = temp.TransformPoint(d.panelCenter);
+            panelSize = d.panelSize;
+            foreach (var e in list) if (e.Item1) e.Item1.SetParent(parts, true);
+            Object.DestroyImmediate(temp.gameObject);
+            return list.Where(e => e.Item1).ToList();
+        }
+
+        // ---------- Ferramentas de desenho (batch) ----------
+
+        static List<string> EnvList(string key) => (System.Environment.GetEnvironmentVariable(key) ?? "")
+            .Split(',').Select(s => s.Trim()).Where(s => s.Length > 0).ToList();
+
+        // Pecas no referencial do pacote (nariz +Z): frente, lado e cima, com as medidas no log. PULSE_PARTS = lista.
+        public static void SurveyParts()
+        {
+            bool big = System.Environment.GetEnvironmentVariable("PULSE_BIG") == "1";
+            var (cam, rt, light) = KitStationFactory.Studio(big ? 900 : 400, big ? 600 : 300);
+            var shots = new List<Texture2D>();
+            foreach (var n in EnvList("PULSE_PARTS"))
+            {
+                var hull = new GameObject("Hull").transform;
+                if (Place(hull, new Part(n, 0f, 0f, 0f), false))
+                {
+                    var b = BoundsOf(hull);
+                    Debug.Log($"[PartSurvey] {n}: size {b.size.ToString("F2")} min {b.min.ToString("F2")} max {b.max.ToString("F2")}");
+                    shots.Add(KitStationFactory.Render(cam, rt, b, 180f, 10f));
+                    shots.Add(KitStationFactory.Render(cam, rt, b, 90f, 5f));
+                    shots.Add(KitStationFactory.Render(cam, rt, b, 0f, 89f));
+                    if (big)
+                    {
+                        shots.Add(KitStationFactory.Render(cam, rt, b, 140f, 35f, 1.3f));
+                        foreach (var r in hull.GetComponentsInChildren<MeshRenderer>(true))
+                            Debug.Log($"[PartSurvey]   {r.name}: center {r.bounds.center.ToString("F2")} size {r.bounds.size.ToString("F2")}");
+                    }
+                }
+                Object.DestroyImmediate(hull.gameObject);
+            }
+            KitStationFactory.SaveSheet(shots, big ? 2 : 6, "part_survey.png");
+            KitStationFactory.CloseStudio(cam, rt, light);
+        }
+
+        // Gera so as naves de PULSE_DESIGNS e fotografa cada uma (3/4 de frente, lado, cima, 3/4 de tras) em
+        // Logs/Snapshots/design_<nome>.png, alem da foto do cockpit (Preview).
+        public static void GenerateDesigns()
+        {
+            var only = EnvList("PULSE_DESIGNS");
+            Directory.CreateDirectory(OutFolder);
+            foreach (var d in All.Where(d => only.Count == 0 || only.Contains(d.name))) Build(d);
+            AssetDatabase.SaveAssets();
+            var (cam, rt, light) = KitStationFactory.Studio(800, 500);
+            foreach (var d in All.Where(d => only.Contains(d.name)))
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{OutFolder}/{d.name}.prefab");
+                if (!prefab) continue;
+                var go = Object.Instantiate(prefab);
+                var b = BoundsOf(go.transform);
+                Debug.Log($"[Design] {d.name}: size {b.size.ToString("F1")}, hardpoints {ShipModelSetup.CountHardpoints(go)}, " +
+                          $"thrusters {go.transform.Cast<Transform>().Count(t => t.name.StartsWith("Thruster"))}");
+                var shots = new List<Texture2D>
+                {
+                    KitStationFactory.Render(cam, rt, b, 35f, 22f, 1.3f),
+                    KitStationFactory.Render(cam, rt, b, 90f, 4f, 1.3f),
+                    KitStationFactory.Render(cam, rt, b, 0f, 89f, 1.3f),
+                    KitStationFactory.Render(cam, rt, b, 150f, 18f, 1.3f),
+                };
+                KitStationFactory.SaveSheet(shots, 2, $"design_{d.name}.png");
+                Object.DestroyImmediate(go);
+            }
+            KitStationFactory.CloseStudio(cam, rt, light);
             Preview();
         }
     }
