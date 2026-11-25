@@ -17,12 +17,15 @@ def img(name):
     return f'<p><img src="{IMG[name]}"></p>'
 
 
-def title(key):
-    return img(key + ".gif")
+OLD = False  # ligado so enquanto gera o post do Pre-Alpha (titulos na identidade antiga)
 
 
-def section(key, pt, en, shots=()):
-    out = [title(key), "<ul>" + "".join(f"<li>{x}</li>" for x in pt) + "</ul>"]
+def title(key, old=False):
+    return img(("old_" if (old or OLD) else "") + key + ".gif")
+
+
+def section(key, pt, en, shots=(), old=False):
+    out = [title(key, old), "<ul>" + "".join(f"<li>{x}</li>" for x in pt) + "</ul>"]
     if en:
         out.append(f"<p><em>{en}</em></p>")
     out += [img(s) for s in shots]
@@ -232,6 +235,7 @@ if __name__ == "__main__":
     out = os.path.join(HERE, "html")
     os.makedirs(out, exist_ok=True)
     for name, fn in (("pagina", page), ("post_prealpha", post_prealpha), ("post_alpha1", post_alpha1)):
+        OLD = name == "post_prealpha"
         with open(os.path.join(out, name + ".html"), "w", encoding="utf-8") as f:
             f.write(fn())
     print("ok")

@@ -565,6 +565,7 @@ namespace PulseFactor.EditorTools
                 string path = $"{MeshFolder}/{id}_{n}.asset";
                 AssetDatabase.DeleteAsset(path);
                 AssetDatabase.CreateAsset(mesh, path);
+                BuildSizeOptimizer.Compress(mesh); // malha combinada comprimida (tamanho da build)
                 var go = new GameObject("Mesh_" + n);
                 go.transform.SetParent(holder, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -605,6 +606,7 @@ namespace PulseFactor.EditorTools
                 string path = $"{MeshFolder}/{name}_{n}.asset";
                 AssetDatabase.DeleteAsset(path);
                 AssetDatabase.CreateAsset(mesh, path);
+                BuildSizeOptimizer.Compress(mesh); // malha combinada comprimida (tamanho da build)
                 var go = new GameObject("PadMesh_" + n);
                 go.transform.SetParent(target, false);
                 go.AddComponent<MeshFilter>().sharedMesh = mesh;
