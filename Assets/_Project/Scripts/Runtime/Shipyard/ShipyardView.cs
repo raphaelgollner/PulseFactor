@@ -163,6 +163,7 @@ namespace PulseFactor
 
         void Buy()
         {
+            if (!LawRules.AllowsBuying(player.ReputationWith(station.Def.CorpId))) { GameMessages.Post("msg.low_rep_buy"); return; }
             var e = player.Fleet.Buy(WithPaint(draft), shipName, station);
             if (e != ShipyardError.None) GameMessages.Post("shipyard." + e);
             else shipName = NextName();

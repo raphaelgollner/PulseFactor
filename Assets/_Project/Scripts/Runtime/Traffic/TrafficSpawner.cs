@@ -141,6 +141,7 @@ namespace PulseFactor
             health.Faction = corp;
             health.Setup(bp.body.classDef);
             go.AddComponent<NpcDeath>();
+            if (!string.IsNullOrEmpty(corp)) go.AddComponent<NpcLaw>().Corp = corp;
             // Patrulhas e escoltas sao armadas e defendem contra piratas.
             if (role != NpcPilot.Role.Trader)
             {

@@ -73,6 +73,14 @@ namespace PulseFactor.Tests
             select.Invoke(term, new[] { System.Enum.Parse(tabType, "Services") });
             yield return null;
             yield return Shot("5b_terminal_services", terminal);
+
+            // Menu de desenvolvimento (F9) com os atalhos de teste.
+            var debug = Object.FindAnyObjectByType<DebugMenu>();
+            player.Fines.Add("nova", 500, station.DisplayId);
+            debug.Open();
+            yield return null;
+            yield return Shot("5c_debug_menu", debug.GetComponent<UIDocument>());
+            debug.Close();
         }
 
         // Uma nave modular (pacote HiRez) em terceira pessoa e no cockpit.

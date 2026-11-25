@@ -55,6 +55,8 @@ namespace PulseFactor
 
         public long Owed(string stationId) => entries.Find(x => x.stationId == stationId)?.amount ?? 0;
 
+        public void Clear() => entries.Clear();
+
         // Paga a divida inteira desta estacao; false se nao houver divida ou faltar dinheiro.
         public bool Pay(string stationId, Wallet wallet)
         {

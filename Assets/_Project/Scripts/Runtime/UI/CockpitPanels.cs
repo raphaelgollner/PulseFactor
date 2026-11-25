@@ -835,6 +835,10 @@ namespace PulseFactor
                 var row = R(Loc.T("corp." + corp), Loc.T("cp.rep_value", v, Mathf.RoundToInt((rep?.DiscountFor(corp) ?? 0f) * 100)));
                 row.bar = (v - Reputation.Min) / (float)(Reputation.Max - Reputation.Min);
                 row.barCls = v >= HudIcons.AllyReputation ? "cp-fill-ally" : v < 0 ? "cp-fill-hostile" : "cp-fill-neutral";
+                var fine = Player.Fines.Get(corp);
+                if (fine != null)
+                    R(Loc.T("cp.fine", fine.amount.ToString("N0")),
+                      Loc.T("cp.pay_at", fine.payAtStationId != null ? Loc.T("target." + fine.payAtStationId) : Loc.T("corp." + corp)), "cp-contract");
             }
         }
 

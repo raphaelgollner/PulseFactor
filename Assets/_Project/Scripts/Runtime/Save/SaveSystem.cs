@@ -33,6 +33,7 @@ namespace PulseFactor
         public ShipRecord activeShip;                   // vazio em saves antigos: nave inicial
         public List<ShipRecord> fleet = new();          // naves guardadas em estacoes
         public List<DebtBook.Entry> debts = new();      // dividas do socorro (fase 5)
+        public List<FineBook.Entry> fines = new();      // multas em aberto por corporacao (fase 5)
     }
 
     // Save em JSON. Ausente, corrompido ou de versao futura: retorna null (o jogo comeca do zero).

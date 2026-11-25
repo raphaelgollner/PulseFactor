@@ -156,6 +156,7 @@ namespace PulseFactor
 
         void OnPlayerDied()
         {
+            if (Player.Fines.Clear()) GameMessages.Post("msg.fines_cleared");
             Player.Combat.Player = Player;
             int cost = Insurance.Cost(Player.Fleet.ActiveValue());
             var outcome = Insurance.Decide(Player.Wallet.Credits, cost);
@@ -275,6 +276,41 @@ namespace PulseFactor
             }
         }
 
+        void OnDestroy() => NpcLaw.Offense -= OnOffense;
+
+        // ---------- Lei: multa e reputacao ao atacar/destruir nave de corporacao ----------
+
+        void OnOffense(NpcLaw law, bool destroyed)
+        {
+            if (Player == null || !law || string.IsNullOrEmpty(law.Corp)) return;
+            string corp = law.Corp;
+            int fine = destroyed ? LawRules.KillFine : LawRules.AssaultFine;
+            int rep = destroyed ? LawRules.KillRepLoss : LawRules.AssaultRepLoss;
+            string payAt = PayAtStation(corp, law.transform.position);
+            Player.Fines.Add(corp, fine, payAt);
+            Player.Contracts?.Reputation?.Change(corp, -rep);
+            GameMessages.Post("msg.fine_applied", fine.ToString("N0"), payAt != null ? Loc.T("target." + payAt) : Loc.T("corp." + corp));
+            GameMessages.Post("msg.rep_lost_law", Loc.T("corp." + corp), rep);
+        }
+
+        // Estacao da corporacao mais proxima no setor; senao, a primeira dela na galaxia.
+        string PayAtStation(string corp, Vector3 near)
+        {
+            Station best = null;
+            float bestDist = float.MaxValue;
+            foreach (var s in Player.Sectors.Stations)
+            {
+                if (!s || s.Def == null || s.Def.CorpId != corp) continue;
+                float d = Vector3.Distance(s.transform.position, near);
+                if (d < bestDist) { bestDist = d; best = s; }
+            }
+            if (best) return best.DisplayId;
+            foreach (var sector in galaxy.sectors)
+                foreach (var p in sector.stations)
+                    if (p.def && p.def.CorpId == corp) return p.def.id;
+            return null;
+        }
+
         void OnApplicationQuit()
         {
             Save();
@@ -327,6 +363,7 @@ namespace PulseFactor
             }
             data.stocks.AddRange(c.Economy.Snapshot());
             data.debts.AddRange(Player.Debts.All);
+            data.fines.AddRange(Player.Fines.All);
             try { SaveSystem.Save(data, SaveSystem.DefaultPath); }
             catch (System.Exception e) { Debug.LogWarning("[PulseFactor] Falha ao salvar: " + e.Message); }
         }
@@ -345,6 +382,7 @@ namespace PulseFactor
             contracts.Log.Restore(save.contracts);
             contracts.Economy.Restore(save.stocks);
             Player.Debts.Load(save.debts);
+            Player.Fines.Load(save.fines);
         }
 
         void PlaceAtSaved(SaveData save)
@@ -600,6 +638,7 @@ namespace PulseFactor
             Player.Combat.Weapons = Player.Weapons;
             Player.Combat.Died += OnPlayerDied;
             Player.RequestRescue = CallRescue;
+            NpcLaw.Offense += OnOffense;
             if (Player.Fuel) Player.Fuel.Emptied += () => HudNotice.Show("notice.fuel_empty", 10f);
 
             var debugGo = Doc("DebugMenu", terminalPanel, 50);

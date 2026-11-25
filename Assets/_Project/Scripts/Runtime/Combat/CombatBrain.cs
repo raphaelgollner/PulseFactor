@@ -14,6 +14,8 @@ namespace PulseFactor
         public float PreferredDistance = 450f;
         public bool FleesWhenDamaged;           // piratas
         public Func<bool> CanEngage = () => true; // ex.: patrulha em dobra ou pousando nao entra em combate
+        public Func<ShipHealth, bool> ShouldRetaliate = _ => true; // NpcLaw: ignora raspao do jogador
+        public Func<ShipHealth, bool> ExtraHostile = _ => false;    // NpcLaw: jogador que passou do limite
 
         public ShipHealth Target { get; private set; }
         public bool Fleeing { get; private set; }
@@ -39,7 +41,7 @@ namespace PulseFactor
         // Revida contra quem atirou (mesmo que nao seja inimigo natural).
         void OnDamaged(float amount, ShipHealth by)
         {
-            if (by && by != self && by.Alive && by.Faction != self.Faction && CanEngage()) Target = by;
+            if (by && by != self && by.Alive && by.Faction != self.Faction && CanEngage() && ShouldRetaliate(by)) Target = by;
         }
 
         void Update()
@@ -108,6 +110,17 @@ namespace PulseFactor
             fire = dist < range && Vector3.Angle(transform.forward, toAim) < 20f;
         }
 
+        public void Attack(ShipHealth target)
+        {
+            if (target && target != self && target.Alive && CanEngage()) Target = target;
+        }
+
+        public void Disengage()
+        {
+            Target = null;
+            Fleeing = false;
+        }
+
         void Scan()
         {
             if (Target && (!Target.Alive || Vector3.Distance(Target.transform.position, transform.position) > DisengageRange))
@@ -116,7 +129,7 @@ namespace PulseFactor
             float best = AggroRange;
             foreach (var other in ShipHealth.All)
             {
-                if (!other.Alive || other.Invulnerable || !Hostility.Hostile(self, other)) continue;
+                if (!other.Alive || other.Invulnerable || !(Hostility.Hostile(self, other) || ExtraHostile(other))) continue;
                 float d = Vector3.Distance(other.transform.position, transform.position);
                 if (d < best) { best = d; Target = other; }
             }
@@ -141,6 +154,14 @@ namespace PulseFactor
             {
                 LootCrate.Spawn(pos, LootTable.Pirate(new System.Random(LootSeed)));
                 if (killer && killer.IsPlayer) GameMessages.Post("msg.pirate_down");
+            }
+            else if (TryGetComponent<NpcShip>(out var npc) && npc.Role == "npc_trader")
+            {
+                // Nave de carga: solta 20% da capacidade em produtos comerciais (fase 5).
+                var ship = GetComponent<ShipController>();
+                int capacity = ship && ship.ClassDef ? ship.ClassDef.cargoCapacity : 50;
+                LootCrate.Spawn(pos, LootTable.Cargo(new System.Random(LootSeed + npc.Id.GetHashCode()), capacity));
+                if (killer && killer.IsPlayer) GameMessages.Post("msg.ship_down");
             }
             else if (killer && killer.IsPlayer) GameMessages.Post("msg.ship_down");
             Destroy(gameObject);

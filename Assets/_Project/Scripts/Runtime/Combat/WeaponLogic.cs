@@ -84,6 +84,24 @@ namespace PulseFactor
     {
         static readonly string[] Extras = { "iron", "copper", "titanium", "cobalt", "rations", "solid_fuel", "energy_cells", "ship_parts", "processors" };
 
+        static readonly string[] Goods = { "rations", "energy_cells", "ship_parts", "processors", "solid_fuel" };
+
+        // Nave de carga destruida: 20% da capacidade, em ate 3 produtos comerciais.
+        public static List<LootItem> Cargo(System.Random rng, int capacity)
+        {
+            int total = System.Math.Max(1, (int)System.Math.Round(capacity * 0.2));
+            int kinds = System.Math.Min(total, 1 + rng.Next(3));
+            var list = new List<LootItem>();
+            for (int i = 0; i < kinds; i++)
+            {
+                int share = i == kinds - 1 ? total : System.Math.Max(1, total / (kinds - i) + rng.Next(-1, 2));
+                share = System.Math.Min(share, total - (kinds - 1 - i));
+                total -= share;
+                list.Add(new LootItem { resourceId = Goods[rng.Next(Goods.Length)], count = share });
+            }
+            return list;
+        }
+
         // Pirata: sempre sucata, e as vezes algo de valor.
         public static List<LootItem> Pirate(System.Random rng)
         {

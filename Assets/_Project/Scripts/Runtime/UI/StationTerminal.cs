@@ -235,9 +235,10 @@ namespace PulseFactor
             tabMarket.EnableInClassList("tab-active", tab == Tab.Market);
             tabContracts.EnableInClassList("tab-active", tab == Tab.Contracts);
             tabServices.EnableInClassList("tab-active", tab == Tab.Services);
-            // Divida nesta estacao (fase 5): so pagar e contratos.
+            // Divida nesta estacao ou multa da corporacao dona (fase 5): so pagar e contratos.
             long owed = Player.Debts.Owed(Station.DisplayId);
-            bool locked = owed > 0;
+            long fine = Player.Fines.Owed(corpId);
+            bool locked = owed > 0 || fine > 0;
             if (locked) tab = Tab.Contracts;
             tabMarket.SetEnabled(!locked);
             tabServices.SetEnabled(!locked);
@@ -267,7 +268,18 @@ namespace PulseFactor
             fixedContent.style.display = fixedTab ? DisplayStyle.Flex : DisplayStyle.None;
             shipyard ??= new ShipyardView(Player, Refresh);
             if (tab != Tab.Shipyard) shipyard.Hide();
-            if (locked)
+            if (fine > 0)
+            {
+                var fineRow = Row(content, "market-row");
+                Lbl(fineRow, "cell cell-wide").text = Loc.T("terminal.fine", fine.ToString("N0"), Loc.T("corp." + corpId));
+                Btn(fineRow, Loc.T("terminal.pay"), () =>
+                {
+                    if (!Player.Fines.Pay(corpId, Player.Wallet)) { GameMessages.Post("trade.NotEnoughCredits"); return; }
+                    GameMessages.Post("msg.fine_paid", fine.ToString("N0"));
+                    Refresh();
+                }, "btn");
+            }
+            if (owed > 0)
             {
                 var debtRow = Row(content, "market-row");
                 Lbl(debtRow, "cell cell-wide").text = Loc.T("terminal.debt", owed.ToString("N0"));
@@ -277,8 +289,10 @@ namespace PulseFactor
                     GameMessages.Post("msg.debt_paid", owed.ToString("N0"));
                     Refresh();
                 }, "btn");
-                Lbl(content, "label").text = Loc.T("terminal.locked_debt");
             }
+            if (locked) Lbl(content, "label").text = Loc.T(fine > 0 ? "terminal.locked_fine" : "terminal.locked_debt");
+            else if (!LawRules.AllowsBuying(Player.ReputationWith(corpId)))
+                Lbl(content, "label").text = Loc.T("terminal.low_rep");
             switch (tab)
             {
                 case Tab.Market: BuildMarket(); break;
@@ -361,8 +375,10 @@ namespace PulseFactor
 
             // Mural da estacao.
             Lbl(content, "section-title").text = Loc.T("terminal.contracts_board");
+            int rep = Player.ReputationWith(Station.Def.CorpId);
             foreach (var c in service.Offers(stationId))
             {
+                if (!LawRules.AllowsContract(rep, c.reward)) continue; // reputacao negativa: so os pequenos
                 var row = Row(content, "contract-row");
                 ContractCells(row, c, now, false);
                 var accept = Btn(row, Loc.T("terminal.accept"), () => { service.Accept(stationId, c); Refresh(); }, "btn");
@@ -466,6 +482,7 @@ namespace PulseFactor
 
         void Trade(ResourceDef r, bool buy)
         {
+            if (buy && !LawRules.AllowsBuying(Player.ReputationWith(Station.Def.CorpId))) { GameMessages.Post("msg.low_rep_buy"); return; }
             var m = Station.Market;
             var result = buy
                 ? m.Buy(r, quantities[r], Player.Ship.Cargo, Player.Wallet)

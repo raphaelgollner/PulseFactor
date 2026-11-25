@@ -24,6 +24,9 @@ namespace PulseFactor
         public PlayerCombat Combat;
         public ShipFuel Fuel;
         public DebtBook Debts = new();
+        public FineBook Fines = new();
+
+        public int ReputationWith(string corpId) => Contracts && Contracts.Reputation != null ? Contracts.Reputation.Get(corpId) : 0;
 
         // Tanque vazio em voo livre: pode chamar o socorro (botao no menu do Esc e na aba Contratos).
         public bool NeedsRescue => Fuel && Fuel.Tank != null && Fuel.Tank.Empty

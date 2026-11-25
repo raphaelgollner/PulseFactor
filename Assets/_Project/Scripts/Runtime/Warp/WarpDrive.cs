@@ -62,6 +62,7 @@ namespace PulseFactor
         public double Traveled { get; private set; }  // m percorridos nesta dobra
 
         public void TickCooldown(float dt) => Cooldown = Mathf.Max(0f, Cooldown - dt);
+        public void ClearCooldown() => Cooldown = 0f;
 
         // A dobra so ativa com alvo (selecionado com T ou proximo ponto da rota).
         public bool TryStartCharge(bool massLocked, bool hasTarget, out WarpFailReason reason)

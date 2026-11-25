@@ -79,6 +79,7 @@ namespace PulseFactor
         }
 
         public void SetHull(float hull) => Hull = Mathf.Clamp(hull, 0, MaxHull);
+        public void SetShield(float shield) => Shield = Mathf.Clamp(shield, 0, MaxShield);
         public void RepairHull() => Hull = MaxHull;
         public void RestoreAll() { Hull = MaxHull; Shield = MaxShield; sinceHit = RegenDelay; }
     }
