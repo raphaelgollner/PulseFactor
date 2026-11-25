@@ -25,7 +25,7 @@ MonoBehaviour:
   corporationId: atlas
   corporation: {fileID: 11400000, guid: e9bbd8429a28ce049a93f83f8ef5d4e9, type: 2}
   style: 6
-  prefab: {fileID: 3357139239556158683, guid: 5fd4d7ad38d3e2b41b4be57cdd188beb, type: 3}
+  prefab: {fileID: 1386751079210331867, guid: 35784d5652b333a498abd4fe32ff80c0, type: 3}
   hasShipyard: 0
   shipyardModels: []
   dockSizes: 000000000000000000000000000000000100000002000000

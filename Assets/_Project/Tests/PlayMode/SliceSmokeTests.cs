@@ -42,14 +42,14 @@ namespace PulseFactor.Tests
         }
 
         [UnityTest]
-        public IEnumerator Every_sector_has_an_outpost_with_three_pads()
+        public IEnumerator Every_sector_has_an_outpost_with_four_pads()
         {
-            var styles = new[] { StationStyle.IndustrialOutpost, StationStyle.ScienceOutpost, StationStyle.MilitaryOutpost };
+            // Postos avancados de kit (2026-11-25): 2 P + M + G.
             Assert.AreEqual(7, boot.galaxy.sectors.Count, "Tau Ceti: sete setores");
             foreach (var sector in boot.galaxy.sectors)
-                Assert.GreaterOrEqual(sector.stations.Count(p => styles.Contains(p.def.style)), 1, sector.id);
+                Assert.GreaterOrEqual(sector.stations.Count(p => p.def.dockSizes.Length == 4), 1, sector.id);
             var halden = boot.Player.Sectors.Stations.First(s => s.DisplayId == "halden_foundry");
-            Assert.AreEqual(3, halden.Docks.Length);
+            Assert.AreEqual(4, halden.Docks.Length);
             yield return null;
         }
 
@@ -61,7 +61,7 @@ namespace PulseFactor.Tests
             sectors.Jump(venera, "gate_venera_nymora");
             yield return null;
             Assert.IsTrue(sectors.Stations.Any(s => s.DisplayId == "magna"));
-            Assert.AreEqual(7, sectors.Stations.First(s => s.DisplayId == "magna").Docks.Length);
+            Assert.AreEqual(6, sectors.Stations.First(s => s.DisplayId == "magna").Docks.Length, "4 P + M + G");
         }
 
         [UnityTest]
@@ -69,7 +69,8 @@ namespace PulseFactor.Tests
         {
             yield return null;
             var apollo = boot.Player.Sectors.Stations.First(s => s.DisplayId == "apollo");
-            CollectionAssert.AreEqual(new[] { DockSize.P, DockSize.M, DockSize.G }, apollo.Docks.Select(d => d.size).ToArray());
+            // Posto novo (2026-11-25): duas P, uma M e uma G (a P unica fazia fila sem fim).
+            CollectionAssert.AreEqual(new[] { DockSize.P, DockSize.P, DockSize.M, DockSize.G }, apollo.Docks.Select(d => d.size).ToArray());
         }
 
         [UnityTest]

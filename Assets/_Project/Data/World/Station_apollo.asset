@@ -24,11 +24,11 @@ MonoBehaviour:
     m_LocalVariables: []
   corporationId: nova
   corporation: {fileID: 11400000, guid: 1204066adbcbcab448fc45b819f5467d, type: 2}
-  style: 1
-  prefab: {fileID: 0}
+  style: 6
+  prefab: {fileID: 1896302815335362869, guid: 1dbd43f2e639dd349b92c87d7a34bad5, type: 3}
   hasShipyard: 0
   shipyardModels: []
-  dockSizes: 000000000100000002000000
+  dockSizes: 00000000000000000100000002000000
   market:
   - resource: {fileID: 11400000, guid: 4340199683d5d194ab4c71a7c49450af, type: 2}
     sells: 1

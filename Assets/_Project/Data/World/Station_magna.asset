@@ -24,11 +24,11 @@ MonoBehaviour:
     m_LocalVariables: []
   corporationId: magna
   corporation: {fileID: 11400000, guid: 5e204ea595e22684db9459e1f3250a25, type: 2}
-  style: 2
-  prefab: {fileID: 0}
+  style: 6
+  prefab: {fileID: 7148978423937480564, guid: ee858bc8854763344a2e70b795b3d634, type: 3}
   hasShipyard: 0
   shipyardModels: []
-  dockSizes: 00000000000000000000000000000000010000000100000002000000
+  dockSizes: 000000000000000000000000000000000100000002000000
   market:
   - resource: {fileID: 11400000, guid: 4340199683d5d194ab4c71a7c49450af, type: 2}
     sells: 1

@@ -65,3 +65,7 @@ desktop.ini
 # Musicas licenciadas (ficam so na maquina, nao vao para o GitHub)
 /[Aa]ssets/_Project/Audio/Resources/Music/
 /[Aa]ssets/_Project/Audio/Resources/Music.meta
+
+# Malhas juntadas das estacoes por corporacao: geometria do kit pago (fora do GitHub, como o kit)
+/[Aa]ssets/_Project/Prefabs/Stations/Corp/Meshes/
+/[Aa]ssets/_Project/Prefabs/Stations/Corp/Meshes.meta

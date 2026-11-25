@@ -39,6 +39,7 @@ namespace PulseFactor.EditorTools
 
         static void Save(string id, GameObject root)
         {
+            CollisionShell.Build(root, 6f, 60, immediate: true, clear: PrefabStationBuilder.PadColumns(root)); // colisao so por fora
             PrefabUtility.SaveAsPrefabAsset(root, PrefabPath(id));
             Object.DestroyImmediate(root);
         }
@@ -48,7 +49,7 @@ namespace PulseFactor.EditorTools
         static readonly Dictionary<string, GameObject> pieces = new();
 
         // Peca do kit pelo nome do prefab (em qualquer subpasta).
-        static GameObject Piece(string name)
+        internal static GameObject Piece(string name)
         {
             if (pieces.TryGetValue(name, out var p) && p) return p;
             foreach (var guid in AssetDatabase.FindAssets(name + " t:Prefab", new[] { Kit }))
@@ -63,7 +64,7 @@ namespace PulseFactor.EditorTools
             return p;
         }
 
-        static Transform Add(Transform parent, string piece, Vector3 pos, Vector3 euler = default, float scale = 1f)
+        internal static Transform Add(Transform parent, string piece, Vector3 pos, Vector3 euler = default, float scale = 1f)
         {
             var prefab = Piece(piece);
             if (!prefab) return null;
@@ -74,13 +75,13 @@ namespace PulseFactor.EditorTools
             return t;
         }
 
-        const string Tile = "P_Floor_05_B";   // piso de 6 m com o canto no pivo e o topo em y = 0
-        const float TileSize = 6f;
-        const string Cage = "P_Container_01"; // gaiola de 4 x 3,5 x 6 m (comprimento em Z), pivo no centro da base
-        const float CageLength = 6f, CageHeight = 3.5f;
+        internal const string Tile = "P_Floor_05_B";   // piso de 6 m com o canto no pivo e o topo em y = 0
+        internal const float TileSize = 6f;
+        internal const string Cage = "P_Container_01"; // gaiola de 4 x 3,5 x 6 m (comprimento em Z), pivo no centro da base
+        internal const float CageLength = 6f, CageHeight = 3.5f;
 
         // Conves quadrado de pisos, com o centro do topo em "center". name = Landing_Area_* vira plataforma de pouso.
-        static Transform Deck(Transform parent, string name, Vector3 center, int tiles, float tileScale, float yaw = 0f)
+        internal static Transform Deck(Transform parent, string name, Vector3 center, int tiles, float tileScale, float yaw = 0f)
         {
             var deck = new GameObject(name).transform;
             deck.SetParent(parent, false);
@@ -93,14 +94,14 @@ namespace PulseFactor.EditorTools
             return deck;
         }
 
-        const int PadTilesP = 4, PadTilesMG = 7;
-        const float PadTileScale = 2f; // P = 48 m, M/G = 84 m
+        internal const int PadTilesP = 4, PadTilesMG = 7;
+        internal const float PadTileScale = 2f; // P = 48 m, M/G = 84 m
 
-        static Transform PadP(Transform parent, Vector3 center, float yaw = 0f) => Deck(parent, "Landing_Area_P", center, PadTilesP, PadTileScale, yaw);
-        static Transform PadMG(Transform parent, Vector3 center, float yaw = 0f) => Deck(parent, "Landing_Area_M_G", center, PadTilesMG, PadTileScale, yaw);
+        internal static Transform PadP(Transform parent, Vector3 center, float yaw = 0f) => Deck(parent, "Landing_Area_P", center, PadTilesP, PadTileScale, yaw);
+        internal static Transform PadMG(Transform parent, Vector3 center, float yaw = 0f) => Deck(parent, "Landing_Area_M_G", center, PadTilesMG, PadTileScale, yaw);
 
         // Trelica de gaiolas entre dois pontos (eixo pelo meio da gaiola).
-        static void Truss(Transform parent, Vector3 from, Vector3 to, float scale)
+        internal static void Truss(Transform parent, Vector3 from, Vector3 to, float scale)
         {
             var delta = to - from;
             float length = delta.magnitude;
@@ -120,9 +121,9 @@ namespace PulseFactor.EditorTools
         }
 
         // Fundo arredondado sob uma plataforma (meia esfera virada para baixo).
-        static void Keel(Transform parent, Vector3 top, float radius) => Add(parent, "P_Hemisphere_01", top, default, radius);
+        internal static void Keel(Transform parent, Vector3 top, float radius) => Add(parent, "P_Hemisphere_01", top, default, radius);
 
-        static Vector3 Polar(float radius, float angleDeg, float y = 0f)
+        internal static Vector3 Polar(float radius, float angleDeg, float y = 0f)
         {
             float a = angleDeg * Mathf.Deg2Rad;
             return new Vector3(Mathf.Cos(a) * radius, y, Mathf.Sin(a) * radius);
@@ -234,7 +235,7 @@ namespace PulseFactor.EditorTools
 
         // ---------- Ferramentas de previa ----------
 
-        static Bounds BoundsOf(Transform t)
+        internal static Bounds BoundsOf(Transform t)
         {
             var renderers = t.GetComponentsInChildren<MeshRenderer>(true);
             if (renderers.Length == 0) return new Bounds(t.position, Vector3.zero);
@@ -245,7 +246,7 @@ namespace PulseFactor.EditorTools
 
         static string SnapshotFolder => Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "Snapshots");
 
-        static (Camera cam, RenderTexture rt, GameObject light) Studio(int w, int h)
+        internal static (Camera cam, RenderTexture rt, GameObject light) Studio(int w, int h)
         {
             var lightGo = new GameObject("PreviewLight");
             var light = lightGo.AddComponent<Light>();
@@ -263,7 +264,7 @@ namespace PulseFactor.EditorTools
             return (cam, rt, lightGo);
         }
 
-        static Texture2D Render(Camera cam, RenderTexture rt, Bounds b, float yaw, float pitch, float zoom = 1f)
+        internal static Texture2D Render(Camera cam, RenderTexture rt, Bounds b, float yaw, float pitch, float zoom = 1f)
         {
             float dist = Mathf.Max(b.extents.magnitude, 0.5f) * 3.1f / zoom;
             var dir = Quaternion.Euler(pitch, yaw, 0f) * Vector3.back;
@@ -280,7 +281,7 @@ namespace PulseFactor.EditorTools
         }
 
         // Folha com varias fotos lado a lado (cols por linha).
-        static void SaveSheet(List<Texture2D> shots, int cols, string file)
+        internal static void SaveSheet(List<Texture2D> shots, int cols, string file)
         {
             if (shots.Count == 0) return;
             int w = shots[0].width, h = shots[0].height;
@@ -296,7 +297,7 @@ namespace PulseFactor.EditorTools
             Object.DestroyImmediate(sheet);
         }
 
-        static void CloseStudio(Camera cam, RenderTexture rt, GameObject light)
+        internal static void CloseStudio(Camera cam, RenderTexture rt, GameObject light)
         {
             cam.targetTexture = null;
             Object.DestroyImmediate(cam.gameObject);

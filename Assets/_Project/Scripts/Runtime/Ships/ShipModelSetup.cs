@@ -14,7 +14,7 @@ namespace PulseFactor
         const string Hardpoint = "hardpoint";
 
         // Scripts do kit que so animam o visual; o resto (portas, pilotos do kit) sai.
-        static readonly HashSet<string> KeptScripts = new() { "Turn_Move", "ScrollTexture", "LedFlash", "AnimateSpriteSheet" };
+        static readonly HashSet<string> KeptScripts = new() { "Turn_Move", "ScrollTexture", "LedFlash", "AnimateSpriteSheet", "BeaconSpin" };
 
         static readonly Dictionary<string, string> PanelKinds = new()
         {

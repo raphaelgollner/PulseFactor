@@ -24,13 +24,13 @@ MonoBehaviour:
     m_LocalVariables: []
   corporationId: federation
   corporation: {fileID: 11400000, guid: a68ddf67dab81904c910fe913fdcb558, type: 2}
-  style: 5
-  prefab: {fileID: 0}
+  style: 6
+  prefab: {fileID: 5629349610906432845, guid: 41a3b24f78f598a418b661ff067bfcf7, type: 3}
   hasShipyard: 1
   shipyardModels:
   - {fileID: 11400000, guid: a602193d35c47de4599f3999f0fde8be, type: 2}
   - {fileID: 11400000, guid: 054a903229a485e4083d79befaa14dd7, type: 2}
-  dockSizes: 000000000000000001000000
+  dockSizes: 00000000000000000100000002000000
   market:
   - resource: {fileID: 11400000, guid: 28ccb08ef65e49146891a93fc03cbb4b, type: 2}
     sells: 1

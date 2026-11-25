@@ -22,6 +22,20 @@ namespace PulseFactor
             return sizes;
         }
 
+        // Coluna livre acima de cada plataforma (piso ate 160 m acima), no espaco do mundo.
+        public static List<Bounds> PadColumns(GameObject go)
+        {
+            var list = new List<Bounds>();
+            foreach (var (pad, _) in FindPads(go.transform))
+            {
+                var b = PadBounds(pad);
+                float size = Mathf.Max(Mathf.Max(b.size.x, b.size.z), MinPadSize);
+                var top = b.max.y;
+                list.Add(new Bounds(new Vector3(b.center.x, top + 80f + 1f, b.center.z), new Vector3(size, 160f, size)));
+            }
+            return list;
+        }
+
         public static Station Build(StationDef def, GameConfig config, Reputation reputation, WorldPosition position, Material hull, Economy economy = null)
         {
             // Entra inativa para os scripts do kit nao rodarem antes de sair (alguns usam o input antigo).
@@ -67,6 +81,8 @@ namespace PulseFactor
                 foreach (var c in script.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.Destroy(c);
             }
             foreach (var audio in go.GetComponentsInChildren<AudioSource>(true)) UnityEngine.Object.Destroy(audio);
+            // Colisao so por fora (2026-11-25): os prefabs ja vem com a casca gravada; sem ela, gera aqui.
+            if (!CollisionShell.HasShell(go)) CollisionShell.Build(go, clear: PadColumns(go));
             foreach (var light in go.GetComponentsInChildren<Light>(true))
             {
                 light.shadows = LightShadows.None;

@@ -24,11 +24,11 @@ MonoBehaviour:
     m_LocalVariables: []
   corporationId: atlas
   corporation: {fileID: 11400000, guid: e9bbd8429a28ce049a93f83f8ef5d4e9, type: 2}
-  style: 3
-  prefab: {fileID: 0}
+  style: 6
+  prefab: {fileID: 8022544470634554007, guid: 45fbd042ab01423438700c2bcc442d13, type: 3}
   hasShipyard: 0
   shipyardModels: []
-  dockSizes: 000000000100000002000000
+  dockSizes: 00000000000000000100000002000000
   market:
   - resource: {fileID: 11400000, guid: bab50b7dc9922b94188b8f518c719473, type: 2}
     sells: 1

@@ -25,7 +25,7 @@ MonoBehaviour:
   corporationId: federation
   corporation: {fileID: 11400000, guid: a68ddf67dab81904c910fe913fdcb558, type: 2}
   style: 6
-  prefab: {fileID: 6970246682518610491, guid: 598dede1aff36fd4e891d1db7b4ae943, type: 3}
+  prefab: {fileID: 5435119663820219897, guid: 0360ff440d5bd724fac971f8e956c4ae, type: 3}
   hasShipyard: 1
   shipyardModels:
   - {fileID: 11400000, guid: 38bf0cbc2d02ab04e96beb6fec8d6c26, type: 2}

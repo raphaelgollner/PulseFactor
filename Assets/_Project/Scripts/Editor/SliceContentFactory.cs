@@ -332,6 +332,14 @@ namespace PulseFactor.EditorTools
                 .Select(m => AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_{m}.asset")).Where(m => m).ToList();
             def.hasShipyard = def.shipyardModels.Count > 0;
             def.market = market.Select(m => Entry(id, r[m.res], m.sells, m.mult, def.hasShipyard)).ToList();
+            // Estacao montada com o kit por corporacao (2026-11-25), se ja foi gerada: substitui a blocagem.
+            var corpPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CorpStationFactory.PrefabPath(id));
+            if (corpPrefab)
+            {
+                def.style = StationStyle.Prefab;
+                def.prefab = corpPrefab;
+                def.dockSizes = PrefabStationBuilder.PadSizes(corpPrefab).ToArray();
+            }
             EditorUtility.SetDirty(def);
             // Estacoes 20% mais afastadas do corpo que orbitam (playtest 2026-10-31).
             s.stations.Add(new StationPlacement { def = def, at = new Placement { parentId = parent, distance = Scaled(s, parent, dist * StationOrbitFactor), angleDeg = angle } });
@@ -375,7 +383,7 @@ namespace PulseFactor.EditorTools
             var docks = PrefabStationBuilder.PadSizes(prefab).ToArray();
             Station(sector, id, corp, StationStyle.Prefab, docks, parent, dist, angle, r, market);
             var def = sector.stations.Find(p => p.def.id == id).def;
-            def.prefab = prefab;
+            if (!def.prefab || !AssetDatabase.GetAssetPath(def.prefab).StartsWith(CorpStationFactory.OutFolder)) def.prefab = prefab;
             EditorUtility.SetDirty(def);
         }
 
@@ -389,7 +397,7 @@ namespace PulseFactor.EditorTools
                 Sell("rations", 0.95f), Sell("medical", 1f), Sell("energy_cells", 0.95f), Sell("solid_fuel", 1f),
                 Buy("ship_parts", 1.35f), Buy("alloys", 1.3f), Buy("processors", 1.3f), Buy("construction", 1.3f), Buy("iron", 1.25f), Buy("water", 1.25f));
             var def = aster.stations.Find(p => p.def.id == FederalStationId).def;
-            def.prefab = prefab;
+            if (!def.prefab || !AssetDatabase.GetAssetPath(def.prefab).StartsWith(CorpStationFactory.OutFolder)) def.prefab = prefab;
             EditorUtility.SetDirty(def);
             Debug.Log($"[PulseFactor] Estacao federal: {docks.Length} plataformas.");
         }
