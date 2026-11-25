@@ -170,13 +170,13 @@ namespace PulseFactor
 
         void Continue()
         {
-            if (HasSave) SceneManager.LoadScene(GameScene);
+            if (HasSave) LoadingScreen.Load(GameScene);
         }
 
         void StartNewGame()
         {
             SaveSystem.Delete(SaveSystem.DefaultPath);
-            SceneManager.LoadScene(GameScene);
+            LoadingScreen.Load(GameScene);
         }
 
         static void Quit()

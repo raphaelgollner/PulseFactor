@@ -318,6 +318,28 @@ namespace PulseFactor.Tests
             }
         }
 
+        // Tela de carregamento (boot CRT) entre o menu e o jogo; confere que ela some depois que o jogo montou.
+        [UnityTest]
+        public IEnumerator Capture_loading_screen()
+        {
+            if (!File.Exists(MenuPath)) Assert.Ignore("Cena MainMenu ainda nao gerada");
+            GameBootstrap.SkipSave = true;
+            GameBootstrap.SkipIntro = true;
+            typeof(MainMenu).GetField("noticeShown", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.SetValue(null, true);
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(MenuPath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            LoadingScreen.Load(MainMenu.GameScene);
+            float start = Time.realtimeSinceStartup;
+            for (int i = 0; i < 12; i++) yield return null;
+            var doc = GameObject.Find("LoadingScreen").GetComponent<UIDocument>();
+            yield return Shot("60_loading_early", doc);
+            for (int i = 0; i < 40 && LoadingScreen.Busy; i++) yield return null;
+            if (LoadingScreen.Busy) yield return Shot("61_loading_late", doc);
+            while (LoadingScreen.Busy && Time.realtimeSinceStartup - start < 60f) yield return null;
+            Assert.IsFalse(LoadingScreen.Busy, "a tela de carregamento sumiu");
+            Assert.IsNotNull(Object.FindAnyObjectByType<GameBootstrap>(), "o jogo carregou");
+        }
+
         // Identidade cassette futurism: menu principal, pausa, manual de voo, terminal com logo, mapa e HUD.
         [UnityTest]
         public IEnumerator Capture_identity()

@@ -22,6 +22,8 @@ namespace PulseFactor
             ["settings.volume_sfx"] = ("EFEITOS", "EFFECTS"),
             ["settings.volume_ui"] = ("INTERFACE", "INTERFACE"),
             ["settings.volume_music"] = ("MÚSICA", "MUSIC"),
+            ["loading.title"] = ("CARREGANDO", "LOADING"),
+            ["loading.boot"] = ("> MONTANDO SISTEMA ESTELAR...", "> MOUNTING STAR SYSTEM..."),
 
             ["terminal.ship"] = ("NAVE", "SHIP"),
             ["terminal.hangar"] = ("HANGAR", "HANGAR"),

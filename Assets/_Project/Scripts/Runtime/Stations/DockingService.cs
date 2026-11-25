@@ -194,6 +194,16 @@ namespace PulseFactor
                 if (occupant[i] == shipId) { occupant[i] = null; stayUntil[i] = 0; }
         }
 
+        // Diagnostico: ocupantes (D = docado, idade da reserva) e filas.
+        public string Describe(double now)
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < occupant.Length; i++)
+                sb.Append($"[{i}:{sizes[i]} {occupant[i] ?? "-"}{(occupant[i] != null && docked.Contains(occupant[i]) ? " D" : "")}{(occupant[i] != null ? $" {now - reservedAt[i]:0}s" : "")}] ");
+            foreach (var kv in queues) if (kv.Value.Count > 0) sb.Append($"fila {kv.Key}: {string.Join(",", kv.Value)} ");
+            return sb.ToString();
+        }
+
         public int? AssignedDock(string shipId)
         {
             for (int i = 0; i < occupant.Length; i++)

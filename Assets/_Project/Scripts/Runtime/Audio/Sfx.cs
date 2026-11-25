@@ -20,7 +20,7 @@ namespace PulseFactor
         static bool loaded;
         static float master = 0.8f, effects = 0.8f, uiVolume = 0.7f;
 
-        public static float Master { get { Load(); return master; } set { Load(); master = Mathf.Clamp01(value); PlayerPrefs.SetFloat(MasterKey, master); AudioListener.volume = master; } }
+        public static float Master { get { Load(); return master; } set { Load(); master = Mathf.Clamp01(value); PlayerPrefs.SetFloat(MasterKey, master); AudioListener.volume = Audible(master); } }
         public static float Effects { get { Load(); return effects; } set { Load(); effects = Mathf.Clamp01(value); PlayerPrefs.SetFloat(EffectsKey, effects); } }
         public static float Interface { get { Load(); return uiVolume; } set { Load(); uiVolume = Mathf.Clamp01(value); PlayerPrefs.SetFloat(UiKey, uiVolume); } }
 
@@ -31,7 +31,16 @@ namespace PulseFactor
             master = PlayerPrefs.GetFloat(MasterKey, master);
             effects = PlayerPrefs.GetFloat(EffectsKey, effects);
             uiVolume = PlayerPrefs.GetFloat(UiKey, uiVolume);
-            AudioListener.volume = master;
+            AudioListener.volume = Audible(master);
+        }
+
+        // Testes automaticos (Unity em batchmode) rodam sem som: o playtest nao assusta ninguem.
+        static float Audible(float volume) => Application.isBatchMode ? 0f : volume;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void MuteInBatchMode()
+        {
+            if (Application.isBatchMode) AudioListener.volume = 0f;
         }
 
         public static AudioClip Clip(string name)

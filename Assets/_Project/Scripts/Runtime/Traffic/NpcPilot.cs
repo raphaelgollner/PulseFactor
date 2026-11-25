@@ -11,7 +11,7 @@ namespace PulseFactor
     public class NpcPilot : MonoBehaviour
     {
         public enum Role { Patrol, Trader, Escort }
-        enum State { Travel, Warp, Queue, Approach, Landing, Docked, Undocking }
+        enum State { Travel, Warp, Queue, Approach, Glide, Landing, Docked, Undocking }
 
         const double WarpAbove = 25000; // abaixo disso vai em subluz
         const float OrbitRadius = 1500f, LandSeconds = 5f, UndockSeconds = 4f;
@@ -37,6 +37,15 @@ namespace PulseFactor
         Vector3 moveFrom;
         Quaternion rotFrom;
 
+        // Nave presa (2026-11-24): os postos ficam sobre asteroides enormes e o voo em linha reta ate a estacao ou a
+        // doca batia na rocha e parava a 1-5 km; a doca reservada ficava presa e a fila nao andava. Sem progresso por
+        // alguns segundos, a nave plana (cinematica, por cima da estacao) ate o ponto que queria alcancar.
+        const float StallSeconds = 6f, StallProgress = 25f;
+        float stallTimer, stallBest = float.PositiveInfinity;
+        Vector3 glideFrom, glideCtrl, glideTo; // no espaco da estacao (imune a troca de origem)
+        float glideTime, glideSeconds;
+        bool glideToDock;
+
         // Dobra com as mesmas regras do jogador: bloqueio de massa, aquecimento, niveis, freio e saida a 3 km.
         readonly WarpDrive drive = new(new WarpSettings());
         readonly List<MassSource> lockSources = new(), bodies = new(), artificial = new();
@@ -44,7 +53,7 @@ namespace PulseFactor
         bool massLocked;
         double nearestBody = double.PositiveInfinity;
 
-        bool Busy => state is State.Queue or State.Approach or State.Landing or State.Docked or State.Undocking;
+        bool Busy => state is State.Queue or State.Approach or State.Glide or State.Landing or State.Docked or State.Undocking;
         public Station DockingStation => Busy ? station : null;
         public bool Warping => state == State.Warp;
         public bool ChargingWarp => drive.State == WarpState.Charging;
@@ -83,6 +92,7 @@ namespace PulseFactor
             foreach (var g in Sectors.Gates) if (g) gates.Add(g.DisplayId);
             dest = TrafficPlanner.NextDestination(Rng, currentStationId, stations, gates, role == Role.Trader);
             station = dest.isGate ? null : Sectors.Stations.Find(s => s && s.DisplayId == dest.id);
+            ResetStall();
             state = State.Travel;
         }
 
@@ -114,6 +124,7 @@ namespace PulseFactor
                 case State.Warp: Warp(); break;
                 case State.Queue: Orbit(station ? station.transform.position : transform.position); WaitInQueue(); break;
                 case State.Approach: Approach(); break;
+                case State.Glide: Glide(); break;
                 case State.Landing:
                     if (Move(dock.ApproachPoint.position, dock.LandingPoint, LandSeconds)) Docked();
                     break;
@@ -175,7 +186,10 @@ namespace PulseFactor
                 if (dist < 600) Destroy(gameObject); // atravessou o portal para outro setor
                 return;
             }
-            if (station && dist < station.Docking.RequestRange * 0.9f) RequestDock((float)dist);
+            if (station && dist < station.Docking.RequestRange * 0.9f) { ResetStall(); RequestDock((float)dist); return; }
+            // Perto da estacao e sem avancar: plana ate um ponto acima dela, dentro do alcance de pedido de doca.
+            if (station && dist < WarpAbove && Stalled((float)dist))
+                StartGlide(station.transform.position + station.transform.up * station.Docking.RequestRange * 0.5f, false);
         }
 
         void Warp()
@@ -246,6 +260,7 @@ namespace PulseFactor
         void Assign(int index)
         {
             dock = station.Docks[index];
+            ResetStall();
             state = State.Approach;
         }
 
@@ -256,10 +271,74 @@ namespace PulseFactor
             // Desacelera chegando perto (com 300 m/s a nave dava voltas sem nunca entrar no raio de pouso).
             float d = Vector3.Distance(transform.position, dock.ApproachPoint.position);
             Steer(dock.ApproachPoint.position, Mathf.Clamp(d / 900f, 0.12f, 0.7f));
+            if (Stalled(d)) { StartGlide(dock.ApproachPoint.position, true); return; }
             if (d < 150f)
+            {
+                ResetStall();
+                BeginMove();
+                state = State.Landing;
+            }
+        }
+
+        bool Stalled(float distance)
+        {
+            if (distance < stallBest - StallProgress) { stallBest = distance; stallTimer = 0f; return false; }
+            stallTimer += Time.deltaTime;
+            return stallTimer > StallSeconds;
+        }
+
+        void ResetStall()
+        {
+            stallTimer = 0f;
+            stallBest = float.PositiveInfinity;
+        }
+
+        // Curva cinematica do ponto atual ao alvo, subindo por cima da estacao (a rocha fica embaixo).
+        void StartGlide(Vector3 target, bool toDock)
+        {
+            ResetStall();
+            BeginMove();
+            var st = station.transform;
+            glideFrom = st.InverseTransformPoint(transform.position);
+            glideTo = st.InverseTransformPoint(target);
+            float length = Vector3.Distance(glideFrom, glideTo);
+            glideCtrl = (glideFrom + glideTo) * 0.5f + Vector3.up * Mathf.Max(400f, length * 0.6f);
+            glideSeconds = Mathf.Clamp(length / 160f, 4f, 30f);
+            glideTime = 0f;
+            glideToDock = toDock;
+            state = State.Glide;
+        }
+
+        void Glide()
+        {
+            if (!station || (glideToDock && (!dock || station.Docking.AssignedDock(info.Id) != dock.index)))
+            {
+                body.isKinematic = false;
+                ship.ControlsLocked = false;
+                dock = null;
+                PickDestination();
+                return;
+            }
+            glideTime += Time.deltaTime / glideSeconds;
+            float k = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(glideTime));
+            var st = station.transform;
+            var a = Vector3.Lerp(glideFrom, glideCtrl, k);
+            var b = Vector3.Lerp(glideCtrl, glideTo, k);
+            var p = st.TransformPoint(Vector3.Lerp(a, b, k));
+            var dir = st.TransformDirection(b - a);
+            var rot = dir.sqrMagnitude > 0.01f ? Quaternion.LookRotation(dir, st.up) : transform.rotation;
+            transform.SetPositionAndRotation(p, Quaternion.RotateTowards(transform.rotation, rot, 90f * Time.deltaTime));
+            if (glideTime < 1f) return;
+            if (glideToDock)
             {
                 BeginMove();
                 state = State.Landing;
+            }
+            else
+            {
+                body.isKinematic = false;
+                ship.ControlsLocked = false;
+                state = State.Travel;
             }
         }
 

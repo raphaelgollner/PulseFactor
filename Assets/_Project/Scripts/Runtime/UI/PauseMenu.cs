@@ -233,7 +233,7 @@ namespace PulseFactor
         {
             Time.timeScale = 1f;
             BeforeQuit?.Invoke(); // salva o progresso
-            SceneManager.LoadScene(MainMenu.SceneName);
+            LoadingScreen.Load(MainMenu.SceneName);
         }
 
         void Quit()
