@@ -377,6 +377,15 @@
 .cp-screen .cp-speed { font-size: 16px; }
 .cp-screen .cp-fuel { font-size: 16px; }
 
+/* Caixa de alerta critico no painel central (substitui o radar). */
+.cp-alert { flex-grow: 1; margin: 6% 8%; justify-content: center; align-items: center; border-width: 3px; border-color: var(--p); background-color: rgba(0, 0, 0, 0.6); padding: 18px; }
+.cp-alert-title { font-size: 40px; color: var(--hi); letter-spacing: 6px; margin-bottom: 18px; -unity-text-align: middle-center; }
+.cp-alert-body { font-size: 30px; color: var(--p); white-space: normal; -unity-text-align: middle-center; }
+.cp-alert-danger { border-color: var(--warn); }
+.cp-alert-danger .cp-alert-title { color: var(--warn); }
+.cp-screen .cp-alert-title { font-size: 20px; margin-bottom: 8px; }
+.cp-screen .cp-alert-body { font-size: 15px; }
+
 /* Boas-vindas: a caixa acompanha o nome (que pode quebrar linha). */
 .theme-crt .welcome-box { width: auto; min-width: 560px; max-width: 78%; }
 .theme-crt .welcome-text { white-space: normal; }

@@ -58,7 +58,8 @@ namespace PulseFactor
             public UIDocument doc;
             public RenderTexture texture;
             public Transform mount;
-            public VisualElement root, tabs, body, radar, chat, standby, guided, alignFill, chargeFill, cancelFill;
+            public VisualElement root, tabs, body, radar, chat, standby, guided, alignFill, chargeFill, cancelFill, alert;
+            public Label alertTitle, alertBody;
             public Label guidedTitle, alignLabel, chargeLabel, guidedInfo;
             public Label header, footerLeft, footerRight, standbyLabel, title;
             public readonly List<Button> tabButtons = new();
@@ -206,6 +207,12 @@ namespace PulseFactor
                     p.chat = new VisualElement();
                     p.chat.AddToClassList("panel-chat");
                     p.root.Add(p.chat);
+                    // Caixa de alerta critico (fase 5): toma o lugar do radar.
+                    p.alert = new VisualElement { pickingMode = PickingMode.Ignore };
+                    p.alert.AddToClassList("cp-alert");
+                    p.root.Add(p.alert);
+                    p.alertTitle = Lbl(p.alert, "cp-alert-title");
+                    p.alertBody = Lbl(p.alert, "cp-alert-body");
                     // Dobra guiada: ocupa a tela central enquanto alinha, carrega e viaja.
                     p.guided = new VisualElement { pickingMode = PickingMode.Ignore };
                     p.guided.AddToClassList("cp-guided");
@@ -483,7 +490,17 @@ namespace PulseFactor
             p.header.text = Loc.T("cp.header", Loc.T("system.name"), SectorShortName());
             bool guided = UpdateGuided(p);
             bool chat = Comms.Active && !guided;
-            p.radar.style.display = chat || guided ? DisplayStyle.None : DisplayStyle.Flex;
+            var alert = !chat && !guided ? CriticalAlerts.Current : null;
+            p.alert.style.display = alert.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
+            if (alert.HasValue)
+            {
+                var a = alert.Value;
+                p.alertTitle.text = Loc.T(a.danger ? "alert.title_danger" : "alert.title_info");
+                p.alertBody.text = Loc.T(a.key, a.args ?? System.Array.Empty<object>());
+                p.alert.EnableInClassList("cp-alert-danger", a.danger);
+                p.alert.style.opacity = a.danger ? 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * 8f) : 1f;
+            }
+            p.radar.style.display = chat || guided || alert.HasValue ? DisplayStyle.None : DisplayStyle.Flex;
             p.chat.style.display = chat ? DisplayStyle.Flex : DisplayStyle.None;
             if (guided) { p.chat.style.display = DisplayStyle.None; return; }
             UpdateSpeed(p, chat);

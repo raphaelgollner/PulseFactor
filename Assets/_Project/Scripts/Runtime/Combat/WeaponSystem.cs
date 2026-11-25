@@ -22,6 +22,10 @@ namespace PulseFactor
 
         public event Action Fired;
 
+        // Zona de armisticio (fase 5): dentro do bloqueio de estacoes e portais ninguem atira.
+        public bool InArmistice { get; private set; }
+        float armisticeCheck, armisticeWarned = -10f;
+
         // Modelo 3D das armas nos encaixes (jogador; os NPCs ficam sem, por desempenho).
         public bool ShowVisuals;
         readonly List<GameObject> weaponModels = new();
@@ -75,7 +79,15 @@ namespace PulseFactor
             float dt = Time.deltaTime;
             Energy.Tick(dt);
             if (Loadout == null) return;
-            bool blocked = !Armed || Suppressed();
+            armisticeCheck -= dt;
+            if (armisticeCheck <= 0f) { armisticeCheck = 0.25f; InArmistice = Armistice.Contains(transform.position); }
+            bool blocked = !Armed || Suppressed() || InArmistice;
+            if (InArmistice && Armed && !Suppressed() && health && health.IsPlayer && Trigger != null
+                && (Trigger(FireGroup.Primary) || Trigger(FireGroup.Secondary)) && Time.unscaledTime - armisticeWarned > 3f)
+            {
+                armisticeWarned = Time.unscaledTime;
+                GameMessages.Post("msg.armistice_fire");
+            }
             bool fired = false, beaming = false;
             for (int i = 0; i < Loadout.slots.Length; i++)
             {

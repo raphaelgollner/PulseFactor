@@ -30,7 +30,7 @@ namespace PulseFactor
         }
 
         static void OnCrossed(int percent) =>
-            GameMessages.Post(percent == 0 ? "msg.fuel_0" : percent == 10 ? "msg.fuel_10" : "msg.fuel_25");
+            CriticalAlerts.Flash(percent == 0 ? "msg.fuel_0" : percent == 10 ? "msg.fuel_10" : "msg.fuel_25", percent <= 10, 4f);
 
         void Update()
         {

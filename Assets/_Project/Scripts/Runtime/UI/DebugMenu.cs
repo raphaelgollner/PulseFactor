@@ -17,7 +17,7 @@ namespace PulseFactor
         static readonly long[] Amounts = { 1000, 10000, 100000, 1000000 };
 
         VisualElement root;
-        Label title, credits, perf, fuel, ship, warp, debts;
+        Label title, credits, perf, fuel, ship, warp, debts, frameInfo;
         readonly Label[] corpLabels = new Label[Corps.Length];
         float fps, perfTimer;
         int frames;
@@ -99,6 +99,12 @@ namespace PulseFactor
             });
             Btn(d, Loc.T("debug.debt_clear"), () => Player.Debts.Clear());
 
+            // Fisica e quadros (teste de desempenho).
+            frameInfo = Lbl(scroll, "label");
+            var rates = Row(scroll);
+            foreach (var hz in FrameSettings.PhysicsRates) Btn(rates, Loc.T("debug.physics_hz", hz), () => FrameSettings.PhysicsHz = hz);
+            foreach (var cap in FrameSettings.FpsCaps) Btn(rates, cap > 0 ? Loc.T("debug.fps_cap", cap) : Loc.T("debug.fps_free"), () => FrameSettings.FpsCap = cap);
+
             close = Btn(Row(box), "", Close);
             root.style.display = DisplayStyle.None;
         }
@@ -169,6 +175,7 @@ namespace PulseFactor
             long owed = 0;
             foreach (var e in Player.Debts.All) owed += e.amount;
             debts.text = Loc.T("debug.debts", owed.ToString("N0"));
+            frameInfo.text = Loc.T("debug.frames", FrameSettings.PhysicsHz, FrameSettings.FpsCap > 0 ? FrameSettings.FpsCap.ToString() : Loc.T("debug.fps_free"));
         }
 
         static VisualElement Row(VisualElement parent)

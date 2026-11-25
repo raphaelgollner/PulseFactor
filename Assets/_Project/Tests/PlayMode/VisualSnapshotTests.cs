@@ -191,6 +191,11 @@ namespace PulseFactor.Tests
             panels.SetOpen(CockpitPanels.Side.Center);
             yield return new WaitForSeconds(1f);
             yield return Shot("16b_cockpit_center_focus", hud);
+            // Fase 5: caixa de alerta no lugar do radar (armisticio).
+            CriticalAlerts.Flash("alert.armistice", false, 10f);
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("16c_cockpit_alert", hud);
+            CriticalAlerts.Clear();
             panels.Close();
         }
 
