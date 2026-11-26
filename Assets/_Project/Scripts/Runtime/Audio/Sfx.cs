@@ -18,7 +18,8 @@ namespace PulseFactor
         static GameObject host;
         static int next;
         static bool loaded;
-        static float master = 0.8f, effects = 0.8f, uiVolume = 0.7f;
+        // Padrao (ALPHA 1): efeitos e interface em 75%. O volume geral saiu do menu e fica sempre em 100%.
+        static float master = 1f, effects = 0.75f, uiVolume = 0.75f;
 
         public static float Master { get { Load(); return master; } set { Load(); master = Mathf.Clamp01(value); PlayerPrefs.SetFloat(MasterKey, master); AudioListener.volume = Audible(master); } }
         public static float Effects { get { Load(); return effects; } set { Load(); effects = Mathf.Clamp01(value); PlayerPrefs.SetFloat(EffectsKey, effects); } }
@@ -28,7 +29,7 @@ namespace PulseFactor
         {
             if (loaded) return;
             loaded = true;
-            master = PlayerPrefs.GetFloat(MasterKey, master);
+            master = 1f; // sem controle no menu: um valor antigo salvo nao pode prender o volume
             effects = PlayerPrefs.GetFloat(EffectsKey, effects);
             uiVolume = PlayerPrefs.GetFloat(UiKey, uiVolume);
             AudioListener.volume = Audible(master);

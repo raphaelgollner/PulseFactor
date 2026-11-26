@@ -18,7 +18,7 @@ namespace PulseFactor
         Button rescue;
 
         VisualElement root, main, controls, howTo, confirm, settings, page;
-        Label title, controlsList, howToText, confirmText, confirmNote, languageLabel, banner;
+        Label title, controlsList, howToText, confirmText, confirmNote, banner;
         Button resume, controlsButton, howToButton, settingsButton, menuButton, quit, back, howToBack, settingsBack, yes, no, howPrev, howNext;
         Label howHeader;
         int howPage;
@@ -99,13 +99,7 @@ namespace PulseFactor
 
             settings = new VisualElement();
             box.Add(settings);
-            languageLabel = Lbl(settings, "pause-confirm");
-            var langs = new VisualElement();
-            langs.AddToClassList("pause-row");
-            settings.Add(langs);
-            Btn(langs, () => Loc.SetLanguage("pt-BR")).text = "Português";
-            Btn(langs, () => Loc.SetLanguage("en")).text = "English";
-            SettingsTabs.Add(settings, out refreshVolumes);
+            SettingsTabs.Add(settings, out refreshVolumes); // idioma, grafico e audio em abas
             settingsBack = Btn(settings, () => Show(main));
             UiIcon.Add(settingsBack, "back", 1);
 
@@ -220,7 +214,7 @@ namespace PulseFactor
             howNext.SetEnabled(howPage < sections.Length - 1);
             back.text = Loc.T(closeOnBack ? "pause.start" : "pause.back");
             settingsBack.text = Loc.T("pause.back");
-            languageLabel.text = Loc.T("pause.language");
+
             refreshVolumes?.Invoke();
             yes.text = Loc.T("pause.yes");
             no.text = Loc.T("pause.no");

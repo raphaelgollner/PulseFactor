@@ -23,8 +23,8 @@ W, H = 960, 140
 
 # id: (titulo, linha de prompt)
 TITLES = {
-    "prealpha": ("PRÉ-ALPHA 0.1.0", "PRE-ALPHA 0.1.0 // FIRST BUILD"),
-    "alpha1": ("ALPHA 1", "ALPHA 1 // V0.2.0"),
+    "prealpha": ("PRÉ-ALPHA 0.0.1", "PRE-ALPHA 0.0.1 // FIRST BUILD"),
+    "alpha1": ("ALPHA 1", "ALPHA 1 // V0.1.0"),
     "exploracao": ("EXPLORAÇÃO", "EXPLORATION"),
     "tau_ceti": ("O SISTEMA TAU CETI", "THE TAU CETI SYSTEM"),
     "voo": ("VOO E DOBRA", "FLIGHT AND WARP"),

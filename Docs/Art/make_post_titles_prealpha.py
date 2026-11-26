@@ -20,7 +20,7 @@ CYAN_TOP, CYAN_BOT, GLOW = (170, 240, 255), (70, 205, 255), (40, 170, 255)
 ORANGE, ORANGE_GLOW = (255, 140, 30), (255, 110, 10)
 
 TITLES = {
-    "prealpha": "PRÉ-ALPHA 0.1.0",
+    "prealpha": "PRÉ-ALPHA 0.0.1",
     "voo": "VOO E DOBRA",
     "exploracao": "EXPLORAÇÃO",
     "estacoes": "ESTAÇÕES",

@@ -14,7 +14,7 @@ namespace PulseFactor
         public const string GameScene = "Slice";
 
         VisualElement root, main, options, confirm, page;
-        Label languageLabel, confirmText, confirmNote, banner;
+        Label confirmText, confirmNote, banner;
         Button continueButton, newGame, optionsButton, quit, optionsBack, yes, no;
         bool confirmNewGame; // confirmacao de novo jogo (senao, de sair)
         static bool noticeShown; // aviso de pre-alpha: uma vez por execucao do jogo
@@ -86,11 +86,7 @@ namespace PulseFactor
 
             options = new VisualElement();
             box.Add(options);
-            languageLabel = Lbl(options, "pause-confirm");
-            var langs = Row(options);
-            Btn(langs, () => Loc.SetLanguage("pt-BR")).text = "Português";
-            Btn(langs, () => Loc.SetLanguage("en")).text = "English";
-            SettingsTabs.Add(options, out refreshVolumes);
+            SettingsTabs.Add(options, out refreshVolumes); // idioma, grafico e audio em abas
             optionsBack = Btn(options, () => Show(main));
             UiIcon.Add(optionsBack, "back", 1);
 
@@ -141,7 +137,7 @@ namespace PulseFactor
             optionsButton.text = UiTheme.Num(3, Loc.T("menu.options"));
             quit.text = UiTheme.Num(4, Loc.T("pause.quit"));
             optionsBack.text = Loc.T("pause.back");
-            languageLabel.text = Loc.T("pause.language");
+
             refreshVolumes?.Invoke();
             confirmText.text = Loc.T(confirmNewGame ? "menu.new_game_confirm" : "menu.quit_confirm");
             confirmNote.text = Loc.T(confirmNewGame ? "menu.new_game_note" : "");

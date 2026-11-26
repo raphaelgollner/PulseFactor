@@ -1,6 +1,6 @@
-# Post 1 — Pré-Alpha 0.1.0 (primeira build)
+# Post 1 — Pré-Alpha 0.0.1 (primeira build)
 
-Título do post: **Pulse Factor — Pré-Alpha 0.1.0: a primeira build**
+Título do post: **Pulse Factor — Pré-Alpha 0.0.1: a primeira build**
 Imagens: `Docs/Posts/PreAlpha` (na ordem). Títulos de seção: `Docs/Posts/Titulos`.
 
 ---

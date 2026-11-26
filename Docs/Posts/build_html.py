@@ -74,7 +74,7 @@ def feedback():
 def page():
     p = [
         title("pulse_factor"),
-        "<h2>ALPHA 1 — v0.2.0</h2>",
+        "<h2>ALPHA 1 — v0.1.0</h2>",
         "<p>Espere bugs e coisas provisórias: nada aqui é final. Problemas e sugestões são muito bem-vindos!</p>",
         "<p><em>Expect bugs and placeholders: nothing here is final. Feedback is very welcome!</em></p>",
         "<p><strong>Pulse Factor</strong> é um jogo espacial de comércio, mineração e combate no sistema Tau Ceti, "
@@ -140,9 +140,9 @@ def page():
         title("bugs"), BUGS,
         feedback(),
         title("historico"),
-        "<ul><li><strong>ALPHA 1 (v0.2.0)</strong>: o sistema Tau Ceti, a nova identidade visual, combustível, lei e muito mais. "
+        "<ul><li><strong>ALPHA 1 (v0.1.0)</strong>: o sistema Tau Ceti, a nova identidade visual, combustível, lei e muito mais. "
         "<em>The Tau Ceti system, a new look, fuel, law and much more.</em></li>"
-        "<li><strong>Pré-Alpha (v0.1.0)</strong>: a primeira build. <em>The first build.</em></li></ul>",
+        "<li><strong>Pré-Alpha (v0.0.1)</strong>: a primeira build. <em>The first build.</em></li></ul>",
         "<p>Veja os detalhes de cada versão no devlog abaixo. <em>See the devlog below for each version.</em></p>",
     ]
     return "\n".join(x for x in p if x)

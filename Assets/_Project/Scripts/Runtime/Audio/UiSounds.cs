@@ -65,11 +65,11 @@ namespace PulseFactor
         // Os volumes do jogo (menu principal e menu do Esc).
         public static System.Action AddVolumeRows(VisualElement parent)
         {
-            var a = AddVolumeRow(parent, "settings.volume", () => Sfx.Master, v => Sfx.Master = v);
+            // Musica, efeitos e interface (o volume geral saiu: fica em 100%).
+            var a = AddVolumeRow(parent, "settings.volume_music", () => MusicPlayer.Volume, v => MusicPlayer.Volume = v);
             var b = AddVolumeRow(parent, "settings.volume_sfx", () => Sfx.Effects, v => Sfx.Effects = v);
             var c = AddVolumeRow(parent, "settings.volume_ui", () => Sfx.Interface, v => { Sfx.Interface = v; Sfx.Ui("InterfaceClick"); });
-            var d = AddVolumeRow(parent, "settings.volume_music", () => MusicPlayer.Volume, v => MusicPlayer.Volume = v);
-            return () => { a(); b(); c(); d(); };
+            return () => { a(); b(); c(); };
         }
     }
 }

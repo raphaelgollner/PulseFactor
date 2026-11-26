@@ -117,4 +117,4 @@ Conte o que você estava fazendo e o que aconteceu, e mande junto o arquivo **Pl
 [título: historico]
 
 - **ALPHA 1**: o sistema Tau Ceti, a nova identidade visual, combustível, lei e muito mais.
-- **Pré-Alpha 0.1.0**: a primeira build.
+- **Pré-Alpha 0.0.1**: a primeira build.

@@ -45,7 +45,7 @@ namespace PulseFactor
             }
             void Refresh()
             {
-                label.text = Loc.T("settings.screen");
+                label.text = Loc.T("settings.effects");
                 film.text = Loc.T(CrtFilm ? "settings.crt_film_on" : "settings.crt_film_off");
                 curve.text = Loc.T(Curvature ? "settings.curve_on" : "settings.curve_off");
                 film.EnableInClassList("btn-selected", CrtFilm);

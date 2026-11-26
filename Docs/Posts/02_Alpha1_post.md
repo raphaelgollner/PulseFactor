@@ -1,6 +1,6 @@
 # Post 2 — ALPHA 1
 
-Título do post: **Pulse Factor — ALPHA 1 (v0.2.0): Tau Ceti, nova identidade e um universo que se move**
+Título do post: **Pulse Factor — ALPHA 1 (v0.1.0): Tau Ceti, nova identidade e um universo que se move**
 Imagens: `Docs/Posts/Alpha1`. Títulos de seção: `Docs/Posts/Titulos`.
 
 ---

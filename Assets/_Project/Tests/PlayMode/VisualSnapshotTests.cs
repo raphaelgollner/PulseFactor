@@ -463,6 +463,28 @@ namespace PulseFactor.Tests
             yield return Shot("6_main_menu", menu);
         }
 
+        // Configuracoes em abas (ALPHA 1): idioma, grafico e audio.
+        [UnityTest]
+        public IEnumerator Capture_settings()
+        {
+            if (!File.Exists(MenuPath)) Assert.Ignore("Cena MainMenu ainda nao gerada");
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(MenuPath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return null;
+            var menu = Object.FindAnyObjectByType<MainMenu>();
+            var notice = menu.GetComponent<UIDocument>().rootVisualElement.Q(className: "pause-overlay");
+            if (notice != null) notice.style.display = DisplayStyle.None;
+            var options = typeof(MainMenu).GetField("options", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(menu);
+            typeof(MainMenu).GetMethod("Show", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(menu, new[] { options });
+            string[] names = { "80_settings_language", "81_settings_graphics", "82_settings_audio" };
+            for (int i = 0; i < names.Length; i++)
+            {
+                SettingsTabs.Show(i);
+                yield return null;
+                yield return Shot(names[i], menu.GetComponent<UIDocument>());
+            }
+        }
+
         // ALPHA 1 (post e pagina): estacoes de cada corporacao vistas de fora e o terminal em cada aba (estaleiro).
         [UnityTest]
         public IEnumerator Capture_alpha1()

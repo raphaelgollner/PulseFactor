@@ -65,7 +65,7 @@ namespace PulseFactor
         // Volume da musica (0..1), salvo nas preferencias; multiplica o volume geral do jogo.
         public static float Volume
         {
-            get { if (volume < 0f) volume = PlayerPrefs.GetFloat(VolumeKey, 0.55f); return volume; }
+            get { if (volume < 0f) volume = PlayerPrefs.GetFloat(VolumeKey, 0.3f) /* musica em 30% por padrao (ALPHA 1) */; return volume; }
             set { volume = Mathf.Clamp01(value); PlayerPrefs.SetFloat(VolumeKey, volume); }
         }
 
