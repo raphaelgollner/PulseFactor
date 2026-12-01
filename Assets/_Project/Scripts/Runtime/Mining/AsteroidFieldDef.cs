@@ -24,6 +24,14 @@ namespace PulseFactor
         [Range(0, 1)] public float resourceChance = 0.25f; // o resto e rocha sem recurso
 
         // null = asteroide sem recursos mineraveis.
+        // Quanto um asteroide rende: pelo minerio (tabela do autor, +-30%) ou, sem tabela, pela faixa do campo.
+        public int PickAmount(ResourceDef resource, System.Random rng)
+        {
+            if (resource && resource.asteroidYield > 0)
+                return System.Math.Max(1, (int)System.Math.Round(resource.asteroidYield * (0.7 + rng.NextDouble() * 0.6)));
+            return amountRange.x + rng.Next(amountRange.y - amountRange.x + 1);
+        }
+
         public ResourceDef PickResource(System.Random rng)
         {
             if (rng.NextDouble() >= resourceChance) return null;

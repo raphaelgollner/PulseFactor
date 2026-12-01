@@ -76,7 +76,10 @@ namespace PulseFactor.Tests
             var gate = manager.FindGate("g_va");
             var playerWorld = origin.ToWorld(player.position);
             double dist = WorldPosition.Distance(playerWorld, gate.Position);
-            Assert.AreEqual(SectorManager.ArrivalDistance, dist, 5.0);
+            // Na frente do portal (500 m a 1 km) com um desvio dentro da abertura.
+            var local = gate.transform.InverseTransformDirection((Vector3)(Unity.Mathematics.float3)(playerWorld.value - gate.Position.value));
+            Assert.That(local.z, Is.InRange(SectorManager.ArrivalMin - 5, SectorManager.ArrivalMax + 5));
+            Assert.LessOrEqual(new Vector2(local.x, local.y).magnitude, gate.OpeningRadius + 1f);
             Assert.Less(Vector3.Angle(player.forward, gate.transform.forward), 1f);
         }
 

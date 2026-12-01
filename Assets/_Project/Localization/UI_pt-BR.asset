@@ -403,7 +403,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3587919966
-    m_Localized: "OK \u2014 gr\xE1tis no modo de teste"
+    m_Localized: OK
     m_Metadata:
       m_Items: []
   - m_Id: 15463087820800
@@ -508,7 +508,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 137898206384140
-    m_Localized: Nova Technology
+    m_Localized: Nova Biotechnology
     m_Metadata:
       m_Items: []
   - m_Id: 137898206384141
@@ -565,7 +565,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 137898206384154
     m_Localized: "Solicita\xE7\xE3o de pouso recebida e permiss\xE3o concedida. Por
-      favor, dirija-se at\xE9 a doca {0}."
+      favor, dirija-se at\xE9 a plataforma {0}."
     m_Metadata:
       m_Items: []
   - m_Id: 137898206384155
@@ -641,12 +641,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491717
-    m_Localized: "Scroll ou clique num setor para ampliar \u2022 M ou Esc fecha"
+    m_Localized: "Clique ou role sobre um setor para ampliar \u2022 passe o mouse
+      para ver os nomes \u2022 M ou Esc fecha"
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491718
-    m_Localized: "Scroll aproxima \u2022 arraste para mover \u2022 clique num ponto
-      para detalhes \u2022 scroll para tr\xE1s em 1x volta"
+    m_Localized: "Role para aproximar \u2022 arraste para mover \u2022 clique num
+      ponto \u2022 role para tr\xE1s em 1x para voltar ao sistema"
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491719
@@ -668,7 +669,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491723
-    m_Localized: DEFINIR ROTA
+    m_Localized: "TRA\xC7AR ROTA"
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491724
@@ -677,7 +678,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 147046805491725
     m_Localized: "Planeta oce\xE2nico, ber\xE7o da coloniza\xE7\xE3o do sistema.
-      Sede cient\xEDfica da Nova Technology."
+      Sede cient\xEDfica da Nova Biotechnology."
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491726
@@ -686,7 +687,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491727
-    m_Localized: "Esta\xE7\xE3o em anel da Nova Technology. Laborat\xF3rios, log\xEDstica
+    m_Localized: "Esta\xE7\xE3o em anel da Nova Biotechnology. Laborat\xF3rios, log\xEDstica
       e o principal porto do Setor Aster."
     m_Metadata:
       m_Items: []
@@ -718,7 +719,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491734
-    m_Localized: "Gigante gasoso com quatro luas. Sede administrativa da Federa\xE7\xE3o."
+    m_Localized: Gigante gasoso com quatro luas. Base da Atlas Universal, a Alpha
+      Legion.
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491735
@@ -747,8 +749,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491741
-    m_Localized: "Asteroide gigante no cora\xE7\xE3o do Cintur\xE3o Interno. Sustenta
-      a esta\xE7\xE3o central."
+    m_Localized: "Asteroide gigante no cora\xE7\xE3o do Cintur\xE3o Interno. Sem
+      corpora\xE7\xE3o e sem Federa\xE7\xE3o: territ\xF3rio pirata."
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491742
@@ -1158,7 +1160,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696906
-    m_Localized: "W / S \u2014 acelerar / desacelerar (em dobra: n\xEDvel)"
+    m_Localized: "W / S \u2014 acelerar / desacelerar (dobra manual: n\xEDvel)"
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696907
@@ -1166,7 +1168,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696908
-    m_Localized: "Espa\xE7o / C \u2014 subir / descer"
+    m_Localized: "Espa\xE7o / Ctrl esquerdo \u2014 subir / descer"
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696909
@@ -1178,7 +1180,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696911
-    m_Localized: "X \u2014 modo cruzeiro"
+    m_Localized: "C \u2014 modo cruzeiro (W/S ajustam a velocidade)"
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696912
@@ -1186,7 +1188,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696913
-    m_Localized: "J \u2014 velocidade de dobra (precisa de alvo ou rota)"
+    m_Localized: "J \u2014 dobra guiada: mire no alvo, espere as barras; segure J
+      para cancelar"
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696914
@@ -1202,7 +1205,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696917
-    m_Localized: "F \u2014 terminal (docado) / modo mouse nas telas (cockpit)"
+    m_Localized: "F \u2014 terminal (docado)"
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696918
@@ -1218,7 +1221,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 228864451891202
-    m_Localized: "6 / 7 \u2014 aba anterior / seguinte do painel direito"
+    m_Localized: "7 / 8 \u2014 aba anterior / seguinte do painel aberto  \xB7  Docado:
+      Q / E trocam a aba do terminal, TAB minimiza"
     m_Metadata:
       m_Items: []
   - m_Id: 228864451891203
@@ -1334,7 +1338,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682952
-    m_Localized: "F9 \u2014 menu de debug (cr\xE9ditos)"
+    m_Localized: "F9 \u2014 menu de desenvolvimento (cr\xE9ditos, combust\xEDvel,
+      nave, dobra, reputa\xE7\xE3o, multas, d\xEDvidas)"
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682953
@@ -1358,11 +1363,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682958
-    m_Localized: COMPRAR NAVE
+    m_Localized: "DISPON\xCDVEIS PARA COMPRA"
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682959
-    m_Localized: MODIFICAR NAVE ATUAL
+    m_Localized: "CUSTOMIZA\xC7\xC3O"
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682960
@@ -1398,11 +1403,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682968
-    m_Localized: Principal
+    m_Localized: "Cor prim\xE1ria"
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682969
-    m_Localized: "Secund\xE1ria"
+    m_Localized: "Cor secund\xE1ria"
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682970
@@ -1572,7 +1577,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 256519964413962
-    m_Localized: "PR\xC9-ALPHA - VERS\xC3O DE DESENVOLVIMENTO"
+    m_Localized: "ALPHA 2 - VERS\xC3O DE DESENVOLVIMENTO"
     m_Metadata:
       m_Items: []
   - m_Id: 256519964413963
@@ -1648,7 +1653,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 280387349336077
-    m_Localized: Laser de Pulso
+    m_Localized: Laser de Plasma
     m_Metadata:
       m_Items: []
   - m_Id: 280387349336078
@@ -1656,7 +1661,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 280387349336079
-    m_Localized: "Canh\xE3o Autom\xE1tico"
+    m_Localized: Metralhadora
     m_Metadata:
       m_Items: []
   - m_Id: 280387349336080
@@ -1733,7 +1738,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 280387349336098
-    m_Localized: ARMAS
+    m_Localized: ARMAMENTOS
     m_Metadata:
       m_Items: []
   - m_Id: 280387349336099
@@ -1799,22 +1804,34 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 339616835784708
-    m_Localized: "IR AOS LUGARES\nAperte T com a mira num ponto (ou escolha no mapa,
-      M, e DEFINIR ROTA). Com um alvo ou rota, J entra em dobra; W/S trocam o n\xEDvel
-      da dobra. A dobra sai sozinha perto do destino.\n\nBLOQUEIO DE MASSA\nPerto
-      de esta\xE7\xF5es e portais (2 km) e de planetas e luas, a dobra n\xE3o funciona.
-      Afaste-se para entrar em dobra.\n\nDOCAGEM\nA menos de 2 km de uma esta\xE7\xE3o,
-      aperte L. Siga at\xE9 a plataforma indicada (seta azul); em cima dela o pouso
-      \xE9 autom\xE1tico. No terminal, DECOLAR sai da esta\xE7\xE3o.\n\nCOM\xC9RCIO
+    m_Localized: "IR AOS LUGARES\nMarque um alvo com T (mire perto dele) ou trace
+      uma rota no mapa (M). Aperte J: na dobra guiada, mire no alvo at\xE9 encher
+      a barra de ALINHAMENTO (5 s); depois a CARGA enche (13 s) e a nave viaja sozinha,
+      contornando planetas. Durante a viagem voc\xEA s\xF3 move a c\xE2mera. Segure
+      J para cancelar.\n\nOUTROS SETORES\nSe o destino est\xE1 em outro setor, a
+      dobra guiada vai at\xE9 o portal do caminho. Atravesse o portal e acione a
+      dobra de novo. No painel interno (6 > SISTEMAS) d\xE1 para trocar para a dobra
+      manual, com n\xEDveis em W/S.\n\nMAPA (M)\nO sistema Tau Ceti com os setores
+      em volta da estrela. Clique ou role sobre um setor para ampliar. \xC0 esquerda,
+      a busca tra\xE7a rotas; \xE0 direita, seus contratos. Os nomes aparecem passando
+      o mouse.\n\nBLOQUEIO DE MASSA\nPerto de esta\xE7\xF5es (7 km), de portais (2
+      km) e de planetas e luas, a dobra n\xE3o funciona. Afaste-se para entrar em
+      dobra.\n\nDOCAGEM\nA menos de 2,5 km de uma esta\xE7\xE3o, aperte L. Siga at\xE9
+      a plataforma indicada; em cima dela o pouso \xE9 autom\xE1tico. No terminal,
+      DECOLAR sai da esta\xE7\xE3o; Q/E trocam a aba e TAB minimiza o terminal para
+      ver o mapa e as telas da nave.\n\nPAIN\xC9IS DA NAVE\n4 abre o painel externo
+      (feed, contatos, contratos, reputa\xE7\xE3o), 5 foca a tela central e 6 abre
+      o interno (status, armamento, invent\xE1rio, sistemas). A roda do mouse troca
+      a aba; segurar a tecla ou Esc fecha. R muda o alcance do radar.\n\nCOM\xC9RCIO
       E CONTRATOS\nCada esta\xE7\xE3o vende o que produz e paga mais pelo que tem
       pouco (veja Estoque e Demanda no MERCADO). Contratos pagam para levar carga
-      de uma esta\xE7\xE3o para outra.\n\nMINERA\xC7\xC3O\nLibere os encaixes (U)
-      e segure o bot\xE3o do laser num asteroide com recurso.\n\nCOMBATE\nU libera
-      as armas. Piratas rondam campos de asteroides longe das esta\xE7\xF5es. O escudo
-      regenera; o casco se repara na esta\xE7\xE3o.\n\nNAVES\nNo ESTALEIRO (Gollner,
-      Central do Cintur\xE3o, Centaurus II e postos militares) voc\xEA compra naves,
-      troca pe\xE7as, cores e armas. As pe\xE7as definem a classe e quantos encaixes
-      a nave tem. Naves guardadas ficam no ARMAZENAMENTO."
+      de uma esta\xE7\xE3o para outra e d\xE3o reputa\xE7\xE3o com a corpora\xE7\xE3o.\n\nMINERA\xC7\xC3O\nLibere
+      os encaixes (U) e segure o bot\xE3o do laser num asteroide com recurso. Os
+      campos ficam marcados no mapa.\n\nCOMBATE\nU libera as armas; a terceira arma
+      dispara no G. Piratas rondam campos de asteroides longe das esta\xE7\xF5es.
+      O escudo regenera; o casco se repara na esta\xE7\xE3o.\n\nNAVES\nNo ESTALEIRO
+      (Gollner, Federal de Aster, Central do Cintur\xE3o, Anel Ptolemy, Doca Folo
+      e postos militares) voc\xEA compra naves e troca pe\xE7as, cores e armas."
     m_Metadata:
       m_Items: []
   - m_Id: 339616835784709
@@ -1868,9 +1885,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 339616835784720
-    m_Localized: "ESTE \xC9 UM PROJETO EM DESENVOLVIMENTO E EST\xC1 ATUALMENTE EM
-      PR\xC9-ALPHA E ESTA \xC9 A PRIMEIRA BUILD. ESPERE BUGS, FALHAS E TOSQUICES.
-      PODE ME REPORTAR PROBLEMAS E SUGEST\xD5ES VIA DISCORD OU ZAPZAP"
+    m_Localized: "ESTE \xC9 UM PROJETO EM DESENVOLVIMENTO, AGORA NO ALPHA 2. ESPERE
+      BUGS, FALHAS E TOSQUICES. PODE ME REPORTAR PROBLEMAS E SUGEST\xD5ES VIA DISCORD
+      OU ZAPZAP"
     m_Metadata:
       m_Items: []
   - m_Id: 339616835784721
@@ -1968,7 +1985,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3996502529363972
-    m_Localized: "Instituto de pesquisa da Nova Technology em \xF3rbita de Nymora,
+    m_Localized: "Instituto de pesquisa da Nova Biotechnology em \xF3rbita de Nymora,
       com biodomos e laborat\xF3rios. Vende suprimentos m\xE9dicos e processadores."
     m_Metadata:
       m_Items: []
@@ -2042,17 +2059,17 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 8200484734849040
     m_Localized: Planeta violeta de atmosfera densa, com duas luas. Polo de pesquisa
-      da Nova Technology.
+      da Nova Biotechnology.
     m_Metadata:
       m_Items: []
   - m_Id: 8200484734849041
-    m_Localized: "Mundo gelado e sem vida. S\xF3 o Observat\xF3rio Vega mant\xE9m
-      gente por aqui."
+    m_Localized: "Mundo gelado e sem vida. A Magna Hauling Co. extrai gelo e tit\xE2nio
+      a partir da Esta\xE7\xE3o Aksel."
     m_Metadata:
       m_Items: []
   - m_Id: 8200484734849042
-    m_Localized: "O planeta mais distante e o menor do sistema. Fronteira vigiada
-      pela Federa\xE7\xE3o."
+    m_Localized: "O planeta mais distante e o menor do sistema. Fronteira da Federa\xE7\xE3o,
+      com o portal desativado para Epsilon Eridani."
     m_Metadata:
       m_Items: []
   - m_Id: 8200484734849043
@@ -2386,6 +2403,1569 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 8200484734849125
     m_Localized: Portal de salto para o Setor Glacio.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021052966719488
+    m_Localized: MAGNA HAULING CO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021052996079616
+    m_Localized: Cargox T1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021052996079617
+    m_Localized: Cargox T2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10156177729736704
+    m_Localized: Duval Light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780804771840
+    m_Localized: ESCUDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326272
+    m_Localized: CASCO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326273
+    m_Localized: BOOST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326274
+    m_Localized: ENERGIA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326275
+    m_Localized: LMB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326276
+    m_Localized: RMB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326277
+    m_Localized: CARGA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326278
+    m_Localized: '{0} cr'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326279
+    m_Localized: "POUSO AUTOM\xC1TICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326280
+    m_Localized: "C\xC2MERA EXTERNA // POUSO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326281
+    m_Localized: "C\xC2MERA DA CABINE"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326282
+    m_Localized: SINAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326283
+    m_Localized: VENDER TUDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326284
+    m_Localized: "M\xC1X"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326285
+    m_Localized: "TERMINAL DA ESTA\xC7\xC3O  [TAB]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326286
+    m_Localized: 'Vendido tudo: {0} unidades (+{1:N0} cr)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326287
+    m_Localized: FECHAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326288
+    m_Localized: Tabela comercial
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326289
+    m_Localized: SISTEMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326290
+    m_Localized: PRODUTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326291
+    m_Localized: COMPRA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326292
+    m_Localized: VENDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326293
+    m_Localized: DEMANDA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326294
+    m_Localized: LOCAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326295
+    m_Localized: "Tra\xE7ar rota"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326296
+    m_Localized: "M\xF3dulos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326297
+    m_Localized: "M\xD3DULOS \u2014 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326298
+    m_Localized: "F\xC1BRICA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326299
+    m_Localized: INSTALADO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326300
+    m_Localized: "SKILLS \u2014 a nave liga {0} (teclas 1/2/3)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326301
+    m_Localized: TECLA {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326302
+    m_Localized: RESERVA (sem encaixe)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326303
+    m_Localized: "\u25B2 ORDEM"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326304
+    m_Localized: "A carga atual n\xE3o cabe no por\xE3o menor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326305
+    m_Localized: Gerador
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326306
+    m_Localized: Escudo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326307
+    m_Localized: Casco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326308
+    m_Localized: Motor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326309
+    m_Localized: Carga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326310
+    m_Localized: Scanner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326311
+    m_Localized: 'Carga e recarga do anel de energia das armas. Agora: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326312
+    m_Localized: "Capacidade e regenera\xE7\xE3o do escudo. Agora: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326313
+    m_Localized: "Resist\xEAncia do casco. Agora: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326314
+    m_Localized: "Velocidade m\xE1xima, acelera\xE7\xE3o e propulsor (boost). Agora:
+      {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326315
+    m_Localized: "Capacidade do por\xE3o. Agora: {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326316
+    m_Localized: 'Alcance do scanner e do radar. Agora: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326317
+    m_Localized: Recarga de Escudo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326318
+    m_Localized: Sobrecarga de Armas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326319
+    m_Localized: Sobrecarga de Motor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326320
+    m_Localized: Devolve 60% do escudo na hora. Recarga de 60 s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326321
+    m_Localized: 8 s com dano +50% e energia recarregando 2x. Recarga de 45 s.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326322
+    m_Localized: "6 s com velocidade m\xE1xima dobrada (boost 200%). Recarga de 40
+      s."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326323
+    m_Localized: PRONTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326324
+    m_Localized: ATIVA {0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326325
+    m_Localized: '{0} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326326
+    m_Localized: "M\xF3dulo {0} T{1} instalado ({2:N0} cr)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326327
+    m_Localized: "M\xF3dulo {0} de f\xE1brica de volta (+{2:N0} cr)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326328
+    m_Localized: 'Skill comprada: {0} ({1:N0} cr)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326329
+    m_Localized: '{0} ativada'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326330
+    m_Localized: "Nenhuma skill na tecla {0} (compre no estaleiro, aba M\xF3dulos)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326331
+    m_Localized: '{0} recarregando: {1} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326332
+    m_Localized: "Skills n\xE3o funcionam docado ou em dobra"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326333
+    m_Localized: VENDER ({0} cr)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326334
+    m_Localized: CONFIRMAR VENDA ({0} cr)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326335
+    m_Localized: Descarregue a nave antes de vender (use-a e venda a carga)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326336
+    m_Localized: 'Nave vendida: {0} (+{1:N0} cr)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326337
+    m_Localized: "Ped\xE1gio do portal: -{0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326338
+    m_Localized: "Ped\xE1gio do portal n\xE3o pago: multa de {0} cr da Federa\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326339
+    m_Localized: 'VENTO SOLAR perto do sol: radar e marcadores com falha'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326340
+    m_Localized: "ZONA DE PERIGO: VENTO SOLAR \u2014 saia em 60 s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326341
+    m_Localized: "INVAS\xC3O PIRATA em {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326342
+    m_Localized: 'Detritos espalhados em {0}: sucata para recolher'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326343
+    m_Localized: 'Piratas atacando {0}! Contrato de apoio: {1} cr por pirata abatido'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326344
+    m_Localized: "{0} foi danificada: s\xF3 pedidos de ajuda no mural (1 h)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326345
+    m_Localized: "Apoio contra a invas\xE3o: +{0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326346
+    m_Localized: "Invas\xE3o repelida! {0} paga {1:N0} cr numa esta\xE7\xE3o dela"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326347
+    m_Localized: "Recompensa da invas\xE3o: +{0:N0} cr e +{2} de reputa\xE7\xE3o
+      com {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326348
+    m_Localized: Smoosh (ilegal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326349
+    m_Localized: "Ref\xFAgio de Kessel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326350
+    m_Localized: Covil Negro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326351
+    m_Localized: Piratas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326352
+    m_Localized: Rogue$
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326353
+    m_Localized: Marauders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326354
+    m_Localized: TechnoKrak3n
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326355
+    m_Localized: Patrulha escaneando sua carga...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326356
+    m_Localized: Contrabando! {0} unidades de carga ilegal confiscadas e multa de
+      {1:N0} cr ({2})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326357
+    m_Localized: Escolta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326358
+    m_Localized: Escoltar {0} cargueiros perto de {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326359
+    m_Localized: Comboio de {0} cargueiros
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326360
+    m_Localized: Encontro a 6 km de {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326361
+    m_Localized: Encontro do comboio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326362
+    m_Localized: Cargueiro do comboio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326363
+    m_Localized: 'Comboio no ponto de encontro: proteja-o por {0} s enquanto transfere
+      a carga'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326364
+    m_Localized: Piratas chegando no comboio! (onda {0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326365
+    m_Localized: 'Sinal: nave abandonada'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326366
+    m_Localized: 'Sinal: pedido de socorro'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326367
+    m_Localized: "Sinal: destro\xE7os"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326368
+    m_Localized: 'Sinal detectado: nave abandonada com carga (veja o radar)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326369
+    m_Localized: Pedido de socorro recebido! (veja o radar)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326370
+    m_Localized: "Sinal detectado: destro\xE7os com sucata (veja o radar)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326371
+    m_Localized: "Carga da nave abandonada liberada: recolha os cont\xEAineres"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326372
+    m_Localized: "Sucata separada: recolha os cont\xEAineres"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326373
+    m_Localized: "Socorro prestado. A tripula\xE7\xE3o pagou {0:N0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326374
+    m_Localized: Era uma emboscada! Piratas chegando
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326375
+    m_Localized: "Cargueiro destru\xEDdo a caminho de {0}: falta {1} l\xE1 (pre\xE7o
+      em alta)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326376
+    m_Localized: VOLUME GERAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326377
+    m_Localized: EFEITOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326378
+    m_Localized: INTERFACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326379
+    m_Localized: "M\xDASICA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326380
+    m_Localized: CARREGANDO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326381
+    m_Localized: "Sem muni\xE7\xE3o: recarregue em qualquer esta\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326382
+    m_Localized: "Tanque {0}% \u2014 {1} cr para encher"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326383
+    m_Localized: REABASTECER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326384
+    m_Localized: "Tanque cheio (\u2212{0} cr)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326385
+    m_Localized: "Combust\xEDvel em 25%."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326386
+    m_Localized: "Combust\xEDvel em 10%: procure uma esta\xE7\xE3o."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326387
+    m_Localized: "Sem combust\xEDvel: propulsores desligados."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326388
+    m_Localized: COMB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326389
+    m_Localized: "GR\xC1FICOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326390
+    m_Localized: "\xC1UDIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326391
+    m_Localized: IDIOMA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326392
+    m_Localized: "GR\xC1FICO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326393
+    m_Localized: "\xC1UDIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326394
+    m_Localized: EFEITOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326395
+    m_Localized: TRAVA DE FPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326396
+    m_Localized: SEM LIMITE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326397
+    m_Localized: 'VSYNC: LIGADO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326398
+    m_Localized: 'VSYNC: DESLIGADO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326399
+    m_Localized: Pioneer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326400
+    m_Localized: "TRAZER \xB7 {0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326401
+    m_Localized: '{0} foi transportada para {1} ({2} cr)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326402
+    m_Localized: TELA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326403
+    m_Localized: 'EFEITO DE FILME CRT: LIGADO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326404
+    m_Localized: 'EFEITO DE FILME CRT: DESLIGADO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326405
+    m_Localized: 'CURVATURA DA TELA: LIGADA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326406
+    m_Localized: 'CURVATURA DA TELA: DESLIGADA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326407
+    m_Localized: "OCLUS\xC3O DE AMBIENTE: LIGADA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326408
+    m_Localized: "OCLUS\xC3O DE AMBIENTE: DESLIGADA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326409
+    m_Localized: Doca Magna (hangares)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326410
+    m_Localized: "Posto Cient\xEDfico Bravo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326411
+    m_Localized: Heavy Duty Daddy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326412
+    m_Localized: ATLAS UNIVERSAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326413
+    m_Localized: Vazio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326414
+    m_Localized: Segure e arraste para girar a nave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326415
+    m_Localized: "NAVES DISPON\xCDVEIS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326416
+    m_Localized: "Nenhuma nave \xE0 venda aqui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326417
+    m_Localized: "DESCRI\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326418
+    m_Localized: "Fabricada pela {0}, a {1} \xE9 uma nave de combate {2}: \xE1gil,
+      bem armada para o tamanho e feita para ca\xE7ar e escoltar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326419
+    m_Localized: "Fabricada pela {0}, a {1} \xE9 uma cargueira {2}: por\xE3o grande
+      e casco resistente para as rotas de com\xE9rcio."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326420
+    m_Localized: "Fabricada pela {0}, a {1} \xE9 uma nave de explora\xE7\xE3o {2}:
+      r\xE1pida, com scanner de longo alcance e pouca carga."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326421
+    m_Localized: "Velocidade m\xE1xima"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326422
+    m_Localized: Carga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326423
+    m_Localized: Escudo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326424
+    m_Localized: Casco
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326425
+    m_Localized: Encaixes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326426
+    m_Localized: Valor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326427
+    m_Localized: DPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326428
+    m_Localized: Alcance
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326429
+    m_Localized: "Muni\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326430
+    m_Localized: Energia por tiro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326431
+    m_Localized: "Minera\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326432
+    m_Localized: '{0} un/s (soma com outro laser)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326433
+    m_Localized: '{0} un'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326434
+    m_Localized: "Esta nave n\xE3o tem encaixes de arma."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326435
+    m_Localized: "ENCAIXES DISPON\xCDVEIS NA NAVE \u2014 clique para escolher"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326436
+    m_Localized: ARMAMENTOS PARA O ENCAIXE {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326437
+    m_Localized: "Escolha um armamento na lista para ver a descri\xE7\xE3o e o valor.
+      Encaixe P aceita armas P; encaixe M aceita P e M."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326438
+    m_Localized: Comprar {0} por {1} cr?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326439
+    m_Localized: "Comprar {0} por {1} cr? A arma atual ({2}) ser\xE1 vendida por
+      {3} cr. Voc\xEA paga {4} cr."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326440
+    m_Localized: CONFIRMAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326441
+    m_Localized: Plasma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326442
+    m_Localized: Metralhadora
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326443
+    m_Localized: "Minera\xE7\xE3o MK-{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326444
+    m_Localized: "CORES DISPON\xCDVEIS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326445
+    m_Localized: Propulsores
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326446
+    m_Localized: 'Valor: {0} cr'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326447
+    m_Localized: "Laser de energia: tiros r\xE1pidos e precisos que gastam a carga
+      do anel. Sem muni\xE7\xE3o para comprar."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326448
+    m_Localized: "Arma bal\xEDstica: tiros pesados de longo alcance, com muni\xE7\xE3o
+      (1000 un, recarga na esta\xE7\xE3o)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326449
+    m_Localized: "Laser de minera\xE7\xE3o: extrai min\xE9rio dos asteroides. Dois
+      lasers juntos mineram mais r\xE1pido (as velocidades somam)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326450
+    m_Localized: "Instalado: {0} (\u2212{1} cr; a arma antiga foi vendida por {2}
+      cr)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326451
+    m_Localized: "CA\xC7A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326452
+    m_Localized: "Ca\xE7ar {0} piratas \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326453
+    m_Localized: "Piratas {0}/{1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326454
+    m_Localized: '{0} piratas'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326455
+    m_Localized: "Permiss\xE3o de abate: +{0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326456
+    m_Localized: "Reputa\xE7\xE3o com {0}: +{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326457
+    m_Localized: "Permiss\xE3o de abate: ATIVA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326458
+    m_Localized: "Permiss\xE3o de abate: com reputa\xE7\xE3o {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326459
+    m_Localized: "Permiss\xE3o de abate: {0} (Federa\xE7\xE3o {1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326460
+    m_Localized: SIM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326461
+    m_Localized: 'Teleportar para o setor (perto do portal):'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326462
+    m_Localized: Decole e saia da dobra antes de teleportar.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326463
+    m_Localized: "N\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326464
+    m_Localized: "DAR PERMISS\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326465
+    m_Localized: "TIRAR PERMISS\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326466
+    m_Localized: "+CONTRATO DE CA\xC7A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326467
+    m_Localized: "CONCLUIR CA\xC7A"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326468
+    m_Localized: Sem campo de piratas neste setor.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326469
+    m_Localized: ALERTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326470
+    m_Localized: AVISO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326471
+    m_Localized: Escudos em {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326472
+    m_Localized: Sem escudos
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326473
+    m_Localized: Casco em {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326474
+    m_Localized: "ZONA DE ARMIST\xCDCIO\nEncaixes travados"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326475
+    m_Localized: "Zona de armist\xEDcio: armas desativadas."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326476
+    m_Localized: "Fora da zona de armist\xEDcio: armas dispon\xEDveis."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326477
+    m_Localized: "SEM COMBUST\xCDVEL \u2014 chame o socorro (Esc ou aba Contratos)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326478
+    m_Localized: "Zona de armist\xEDcio: as armas n\xE3o disparam aqui."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326479
+    m_Localized: "Combust\xEDvel: {0}% ({1} un)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326480
+    m_Localized: "Escudo {0}% \xB7 Casco {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326481
+    m_Localized: ESCUDO 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326482
+    m_Localized: "CASCO \u221225%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326483
+    m_Localized: RESTAURAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326484
+    m_Localized: "MUNI\xC7\xC3O 0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326485
+    m_Localized: "MUNI\xC7\xC3O CHEIA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520576
+    m_Localized: 'Recarga da dobra: {0} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520577
+    m_Localized: ZERAR RECARGA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520578
+    m_Localized: "{0}: reputa\xE7\xE3o {1} \xB7 multa {2} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520579
+    m_Localized: +MULTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520580
+    m_Localized: LIMPAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520581
+    m_Localized: "D\xEDvidas: {0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520582
+    m_Localized: "+500 D\xCDVIDA (esta\xE7\xE3o mais pr\xF3xima)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520583
+    m_Localized: "LIMPAR D\xCDVIDAS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520584
+    m_Localized: "F\xEDsica: {0} Hz \xB7 Limite de quadros: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520585
+    m_Localized: "F\xCDSICA {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520586
+    m_Localized: '{0} FPS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520587
+    m_Localized: LIVRE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520588
+    m_Localized: "Multa aplicada: {0} cr \xB7 Pagar em: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520589
+    m_Localized: "Reputa\xE7\xE3o com {0}: \u2212{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520590
+    m_Localized: "Nave destru\xEDda: multas zeradas (a reputa\xE7\xE3o perdida continua)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520591
+    m_Localized: "Multa paga (\u2212{0} cr)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520592
+    m_Localized: "Reputa\xE7\xE3o negativa: esta corpora\xE7\xE3o n\xE3o vende para
+      voc\xEA."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520593
+    m_Localized: 'Multa: {0} cr ({1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520594
+    m_Localized: "Com a multa em aberto, esta esta\xE7\xE3o s\xF3 libera contratos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520595
+    m_Localized: "Reputa\xE7\xE3o negativa: sem compras e s\xF3 contratos pequenos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520596
+    m_Localized: 'Multa: {0} cr'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520597
+    m_Localized: pagar em {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520598
+    m_Localized: DOBRA EM RECARGA {0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520599
+    m_Localized: 'Dobra em recarga: {0} s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520600
+    m_Localized: "SEM COMBUST\xCDVEL \u2014 chame o socorro no menu (Esc) ou na aba
+      Contratos"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520601
+    m_Localized: CHAMAR SOCORRO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520602
+    m_Localized: "Sem combust\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520603
+    m_Localized: SOCORRO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520604
+    m_Localized: "D\xEDvida: {0} cr \u2014 pagar em"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520605
+    m_Localized: "Socorro: \u2212{0} cr, rebocado at\xE9 {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520606
+    m_Localized: "Socorro: \u2212{0} cr e d\xEDvida de {1} cr, a pagar em {2}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520607
+    m_Localized: "D\xEDvida do socorro: {0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520608
+    m_Localized: PAGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520609
+    m_Localized: "Com a d\xEDvida em aberto, esta esta\xE7\xE3o s\xF3 libera contratos."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520610
+    m_Localized: "D\xEDvida paga (\u2212{0} cr)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520611
+    m_Localized: '> MONTANDO SISTEMA ESTELAR...'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520612
+    m_Localized: NAVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520613
+    m_Localized: HANGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520614
+    m_Localized: "{0} \u2014 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520615
+    m_Localized: FEED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520616
+    m_Localized: CONTATOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520617
+    m_Localized: CONTRATOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520618
+    m_Localized: "REPUTA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520619
+    m_Localized: STATUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520620
+    m_Localized: ARMAMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520621
+    m_Localized: "INVENT\xC1RIO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520622
+    m_Localized: SISTEMAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520623
+    m_Localized: '[4] PAINEL EXTERNO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520624
+    m_Localized: '[5] PAINEL INTERNO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520625
+    m_Localized: "Alvo: {0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520626
+    m_Localized: Sem alvo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520627
+    m_Localized: 'Alcance {0}  [R]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520628
+    m_Localized: 'Alcance: setor'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520629
+    m_Localized: Nenhuma mensagem ainda
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520630
+    m_Localized: Nada no alcance do scanner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520631
+    m_Localized: MARCAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520632
+    m_Localized: ALVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520633
+    m_Localized: PEDIR POUSO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520634
+    m_Localized: ROTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520635
+    m_Localized: NA ROTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520636
+    m_Localized: '{0}  ({1}% desc.)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520637
+    m_Localized: Carga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520638
+    m_Localized: '{0}/{1} t'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520639
+    m_Localized: '{0} t ({1} em contrato)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520640
+    m_Localized: Dobra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520641
+    m_Localized: '[{0}]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520642
+    m_Localized: Dobra guiada
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520643
+    m_Localized: Marcadores no HUD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520644
+    m_Localized: Armas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520645
+    m_Localized: LIGADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520646
+    m_Localized: DESLIGADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520647
+    m_Localized: LIBERADAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520648
+    m_Localized: TRAVADAS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520649
+    m_Localized: 'Alcance do radar: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520650
+    m_Localized: 'DOBRA GUIADA PRONTA [J]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520651
+    m_Localized: ALINHANDO {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520652
+    m_Localized: CARREGANDO DOBRA {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520653
+    m_Localized: DOBRA GUIADA   [segure J] cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520654
+    m_Localized: "DOBRA GUIADA \u2192 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520655
+    m_Localized: ALINHAMENTO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520656
+    m_Localized: MIRE NO ALVO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520657
+    m_Localized: CARGA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520658
+    m_Localized: Segure J para cancelar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520659
+    m_Localized: "Faltam {0} \xB7 {1}   [segure J] cancelar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520660
+    m_Localized: DOBRA CANCELADA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520661
+    m_Localized: 'Dobra guiada: mire em {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520662
+    m_Localized: "Alinhado. Carregando a dobra\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520663
+    m_Localized: Dobra guiada para {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520664
+    m_Localized: Chegou ao {0}. Atravesse e acione a dobra de novo.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520665
+    m_Localized: SISTEMA {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520666
+    m_Localized: "{0} \u2014 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520667
+    m_Localized: "LOCALIZA\xC7\xC3O"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520668
+    m_Localized: NAVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520669
+    m_Localized: "CR\xC9DITOS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520670
+    m_Localized: HORA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520671
+    m_Localized: BUSCAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520672
+    m_Localized: "Digite o nome de um planeta, lua, esta\xE7\xE3o ou campo."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520673
+    m_Localized: Nada encontrado.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520674
+    m_Localized: CONTRATOS ATIVOS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520675
+    m_Localized: ROTA ATIVA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520676
+    m_Localized: ROTA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520677
+    m_Localized: VER NO MAPA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520678
+    m_Localized: VER
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520679
+    m_Localized: "Portal \u2192 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520680
+    m_Localized: Planeta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520681
+    m_Localized: Lua
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520682
+    m_Localized: "Esta\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520683
+    m_Localized: Campo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520684
+    m_Localized: No plano do planeta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520685
+    m_Localized: "\u25B2 {0}\xB0 acima do plano"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520686
+    m_Localized: "\u25BC {0}\xB0 abaixo do plano"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520687
+    m_Localized: INTERFACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520688
+    m_Localized: "Cl\xE1ssica"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520689
+    m_Localized: Terminal CRT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520690
+    m_Localized: "COR DO F\xD3SFORO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520691
+    m_Localized: Verde
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520692
+    m_Localized: "\xC2mbar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520693
+    m_Localized: '> CONECTANDO A {0}...'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520694
+    m_Localized: "> {0} \xB7 LINK SEGURO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520695
+    m_Localized: '> ACESSO AUTORIZADO'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520696
+    m_Localized: "BEM-VINDO \xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520697
+    m_Localized: Posto Federal K-7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520698
+    m_Localized: "> ALERTA: INTRUS\xC3O NO N\xDACLEO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520699
+    m_Localized: '> FEDNET: SEM RESPOSTA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520700
+    m_Localized: '> CONTROLE TRANSFERIDO. QUEM MANDA AGORA?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520701
+    m_Localized: "B3M-V1ND0 \xC0"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520702
+    m_Localized: '> SISTEMA QUEBRADO POR TECHNOKRAK3N'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520703
+    m_Localized: "SE\xC7\xC3O {0:00}/{1:00} \u2014 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520704
+    m_Localized: "\u25C4 ANTERIOR"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520705
+    m_Localized: "PR\xD3XIMA \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520706
+    m_Localized: "4 / 5 / 6 \u2014 painel externo / tela central / painel interno
+      (de novo, X ou clique fora: fecha; abas: clique ou roda do mouse)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520707
+    m_Localized: "X \u2014 parada total"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520708
+    m_Localized: PARADA TOTAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520709
+    m_Localized: "R \u2014 alcance do radar (2 / 10 / 50 km)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10352056512237568
+    m_Localized: Entreposto Federal de Carga
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271460601856
+    m_Localized: "Central da Federa\xE7\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156288
+    m_Localized: "Esta\xE7\xE3o Gollner"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156289
+    m_Localized: "Esta\xE7\xE3o Stellan"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156290
+    m_Localized: Helix Research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156291
+    m_Localized: "Central do Cintur\xE3o"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156292
+    m_Localized: Anel Ptolemy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156293
+    m_Localized: "Esta\xE7\xE3o Atlas Glacio"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156294
+    m_Localized: "Esta\xE7\xE3o Frontier"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10437313638912000
+    m_Localized: "BLOQUEIO DE MASSA \u2014 dobra indispon\xEDvel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10508537282908160
+    m_Localized: 'Asteroide: {0}, {1} t'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10508537316462592
+    m_Localized: 'Coletado: +{0} t de {1} (restam {2} t)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10508537316462593
+    m_Localized: G
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10840244854935552
+    m_Localized: Duval Heavy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11200022399635456
+    m_Localized: Killmonger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11200022433189888
+    m_Localized: Venon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11200022433189889
+    m_Localized: Cargox Mule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941268312064
+    m_Localized: Alpha Legion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941297672192
+    m_Localized: "Esta\xE7\xE3o Aksel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941297672193
+    m_Localized: Bravo Legion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941297672194
+    m_Localized: "Portal \u2192 Epsilon Eridani (desativado)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941297672195
+    m_Localized: "Portal para o sistema Epsilon Eridani, controlado pela Federa\xE7\xE3o.
+      Desativado."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11434341013606400
+    m_Localized: Mush Water (ilegal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11434341051355136
+    m_Localized: Gregs (ilegal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11474054932025344
+    m_Localized: 'ANTISSERRILHADO: TEMPORAL (TAA)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11474054961385472
+    m_Localized: 'ANTISSERRILHADO: SMAA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11475948068884480
+    m_Localized: 'RAIOS DE LUZ: LIGADOS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11475948102438912
+    m_Localized: 'RAIOS DE LUZ: DESLIGADOS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11477159723618304
+    m_Localized: 'POEIRA NOS CAMPOS: LIGADA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11477159765561344
+    m_Localized: 'POEIRA NOS CAMPOS: DESLIGADA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11512798628237312
+    m_Localized: Platina
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11512798665986048
+    m_Localized: Ouro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11512798665986049
+    m_Localized: Liborium
     m_Metadata:
       m_Items: []
   references:

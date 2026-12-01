@@ -45,6 +45,8 @@ namespace PulseFactor
             var version = new Label("v" + Application.version);
             version.AddToClassList("menu-version");
             root.Add(version);
+            // Boot do computador subindo a direita (efeito de terminal, como a tela de carregamento).
+            root.Add(new MenuBootFeed());
 
             var screen = new VisualElement();
             screen.AddToClassList("menu-screen");

@@ -34,7 +34,7 @@ namespace PulseFactor.Tests
             yield return null;
             yield return null;
             var player = Object.FindAnyObjectByType<GameBootstrap>().Player;
-            var apollo = player.Sectors.Stations.Find(s => s.DisplayId == "apollo");
+            var apollo = player.Sectors.Stations.Find(s => s.DisplayId == "luna_nova_station"); // a estacao de Luna (2026-11-28)
             Assert.IsNotNull(apollo);
             player.Targets.Select(apollo);
             Time.timeScale = 4f;
@@ -44,7 +44,15 @@ namespace PulseFactor.Tests
             while (Time.time - t0 < 400f)
             {
                 var ship = player.Ship.transform;
-                ship.rotation = Quaternion.LookRotation(apollo.transform.position - ship.position);
+                // Mira no Apollo como o jogador faria: gira o corpo fisico (so o transform a fisica desfaz no
+                // proximo passo, com a nave interpolada) enquanto a dobra alinha; depois a dobra conduz a nave.
+                if (!started || player.Warp.Drive.State == WarpState.Aligning)
+                {
+                    var look = Quaternion.LookRotation(apollo.transform.position - ship.position);
+                    ship.rotation = look;
+                    var body = player.Ship.GetComponent<Rigidbody>();
+                    if (body) body.rotation = look;
+                }
                 if (!started && player.Warp.Drive.State == WarpState.Idle) { player.Warp.StartGuided(); started = true; }
                 double d = WorldPosition.Distance(FloatingOrigin.Instance.ToWorld(ship.position), apollo.Position);
                 if (d < best) best = d;

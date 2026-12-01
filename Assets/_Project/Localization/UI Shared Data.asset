@@ -2335,6 +2335,1550 @@ MonoBehaviour:
     m_Key: desc.gate_nulus_glacio
     m_Metadata:
       m_Items: []
+  - m_Id: 10021052966719488
+    m_Key: maker.magna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021052996079616
+    m_Key: model.cargox_t1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021052996079617
+    m_Key: model.cargox_t2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10156177729736704
+    m_Key: model.duval_light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780804771840
+    m_Key: hud.g_shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326272
+    m_Key: hud.g_hull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326273
+    m_Key: hud.g_boost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326274
+    m_Key: hud.g_energy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326275
+    m_Key: hud.group_primary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326276
+    m_Key: hud.group_secondary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326277
+    m_Key: hud.cargo_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326278
+    m_Key: hud.credits_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326279
+    m_Key: hud.landing
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326280
+    m_Key: hud.cam_external
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326281
+    m_Key: hud.cam_cockpit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326282
+    m_Key: hud.cam_signal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326283
+    m_Key: terminal.sell_all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326284
+    m_Key: terminal.qty_max
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326285
+    m_Key: terminal.restore
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326286
+    m_Key: msg.sold_all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326287
+    m_Key: window.close
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326288
+    m_Key: terminal.trade_table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326289
+    m_Key: trade.system
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326290
+    m_Key: trade.col_product
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326291
+    m_Key: trade.col_buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326292
+    m_Key: trade.col_sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326293
+    m_Key: trade.col_demand
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326294
+    m_Key: trade.col_place
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326295
+    m_Key: trade.plot_route
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326296
+    m_Key: terminal.modules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326297
+    m_Key: modules.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326298
+    m_Key: modules.stock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326299
+    m_Key: modules.installed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326300
+    m_Key: modules.skills_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326301
+    m_Key: modules.skill_key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326302
+    m_Key: modules.skill_spare
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326303
+    m_Key: modules.skill_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326304
+    m_Key: modules.cargo_too_big
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326305
+    m_Key: module.generator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326306
+    m_Key: module.shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326307
+    m_Key: module.hull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326308
+    m_Key: module.engine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326309
+    m_Key: module.cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326310
+    m_Key: module.scanner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326311
+    m_Key: module.desc_generator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326312
+    m_Key: module.desc_shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326313
+    m_Key: module.desc_hull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326314
+    m_Key: module.desc_engine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326315
+    m_Key: module.desc_cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326316
+    m_Key: module.desc_scanner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326317
+    m_Key: skill.ShieldRecharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326318
+    m_Key: skill.WeaponOvercharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326319
+    m_Key: skill.EngineOvercharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326320
+    m_Key: skill.desc_ShieldRecharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326321
+    m_Key: skill.desc_WeaponOvercharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326322
+    m_Key: skill.desc_EngineOvercharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326323
+    m_Key: hud.skill_ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326324
+    m_Key: hud.skill_active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326325
+    m_Key: hud.skill_wait
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326326
+    m_Key: msg.module_installed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326327
+    m_Key: msg.module_removed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326328
+    m_Key: msg.skill_bought
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326329
+    m_Key: msg.skill_used
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326330
+    m_Key: msg.skill_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326331
+    m_Key: msg.skill_cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326332
+    m_Key: msg.skill_blocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326333
+    m_Key: storage.sell
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326334
+    m_Key: storage.sell_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326335
+    m_Key: storage.sell_cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326336
+    m_Key: msg.ship_sold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326337
+    m_Key: msg.gate_toll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326338
+    m_Key: msg.gate_toll_fine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326339
+    m_Key: notice.solar_wind_start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326340
+    m_Key: notice.solar_wind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326341
+    m_Key: notice.invasion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326342
+    m_Key: msg.event_debris
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326343
+    m_Key: msg.event_invasion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326344
+    m_Key: msg.event_humanitarian
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326345
+    m_Key: msg.invasion_bounty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326346
+    m_Key: msg.invasion_reward_ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326347
+    m_Key: msg.invasion_reward_paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326348
+    m_Key: target.smoosh
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326349
+    m_Key: target.kessel_den
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326350
+    m_Key: target.covil_negro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326351
+    m_Key: corp.pirates
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326352
+    m_Key: corp.rogues
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326353
+    m_Key: corp.marauders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326354
+    m_Key: corp.technokraken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326355
+    m_Key: msg.contraband_scan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326356
+    m_Key: msg.contraband_fined
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326357
+    m_Key: contract.type_escort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326358
+    m_Key: contract.escort_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326359
+    m_Key: contract.escort_ships
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326360
+    m_Key: contract.escort_where
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326361
+    m_Key: target.escort_point
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326362
+    m_Key: target.npc_convoy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326363
+    m_Key: msg.escort_started
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326364
+    m_Key: msg.escort_wave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326365
+    m_Key: target.signal_derelict
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326366
+    m_Key: target.signal_distress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326367
+    m_Key: target.signal_debris
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326368
+    m_Key: msg.signal_derelict
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326369
+    m_Key: msg.signal_distress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326370
+    m_Key: msg.signal_debris
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326371
+    m_Key: msg.signal_cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326372
+    m_Key: msg.signal_scrap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326373
+    m_Key: msg.signal_rescued
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326374
+    m_Key: msg.signal_ambush
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326375
+    m_Key: msg.convoy_lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326376
+    m_Key: settings.volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326377
+    m_Key: settings.volume_sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326378
+    m_Key: settings.volume_ui
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326379
+    m_Key: settings.volume_music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326380
+    m_Key: loading.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326381
+    m_Key: msg.out_of_ammo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326382
+    m_Key: terminal.fuel_cost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326383
+    m_Key: terminal.do_refuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326384
+    m_Key: msg.refueled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326385
+    m_Key: msg.fuel_25
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326386
+    m_Key: msg.fuel_10
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326387
+    m_Key: msg.fuel_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326388
+    m_Key: hud.g_fuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326389
+    m_Key: settings.graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326390
+    m_Key: settings.audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326391
+    m_Key: settings.tab_language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326392
+    m_Key: settings.tab_graphics
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326393
+    m_Key: settings.tab_audio
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326394
+    m_Key: settings.effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326395
+    m_Key: settings.fps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326396
+    m_Key: settings.fps_unlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326397
+    m_Key: settings.vsync_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326398
+    m_Key: settings.vsync_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326399
+    m_Key: model.pioneer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326400
+    m_Key: storage.transport
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326401
+    m_Key: msg.ship_transported
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326402
+    m_Key: settings.screen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326403
+    m_Key: settings.crt_film_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326404
+    m_Key: settings.crt_film_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326405
+    m_Key: settings.curve_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326406
+    m_Key: settings.curve_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326407
+    m_Key: settings.ssao_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326408
+    m_Key: settings.ssao_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326409
+    m_Key: target.hangar_test
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326410
+    m_Key: target.atlas_science_bravo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326411
+    m_Key: model.heavy_duty_daddy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326412
+    m_Key: maker.atlas
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326413
+    m_Key: shipyard.slot_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326414
+    m_Key: shipyard.drag_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326415
+    m_Key: shipyard.available
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326416
+    m_Key: shipyard.none_for_sale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326417
+    m_Key: shipyard.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326418
+    m_Key: shipyard.desc_Assault
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326419
+    m_Key: shipyard.desc_Cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326420
+    m_Key: shipyard.desc_Scout
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326421
+    m_Key: shipyard.stat_speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326422
+    m_Key: shipyard.stat_cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326423
+    m_Key: shipyard.stat_shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326424
+    m_Key: shipyard.stat_hull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326425
+    m_Key: shipyard.stat_slots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326426
+    m_Key: shipyard.stat_price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326427
+    m_Key: shipyard.stat_dps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326428
+    m_Key: shipyard.stat_range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326429
+    m_Key: shipyard.stat_ammo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326430
+    m_Key: shipyard.stat_energy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326431
+    m_Key: shipyard.stat_mining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326432
+    m_Key: shipyard.mining_rate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326433
+    m_Key: shipyard.ammo_units
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326434
+    m_Key: shipyard.no_slots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326435
+    m_Key: shipyard.slots_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326436
+    m_Key: shipyard.armaments_for
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326437
+    m_Key: shipyard.pick_weapon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326438
+    m_Key: shipyard.confirm_buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326439
+    m_Key: shipyard.confirm_swap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326440
+    m_Key: shipyard.confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326441
+    m_Key: shipyard.short_PulseLaser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326442
+    m_Key: shipyard.short_Autocannon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326443
+    m_Key: shipyard.short_mining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326444
+    m_Key: shipyard.colors
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326445
+    m_Key: shipyard.color_thrusters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326446
+    m_Key: shipyard.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326447
+    m_Key: weapon_desc.PulseLaser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326448
+    m_Key: weapon_desc.Autocannon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326449
+    m_Key: weapon_desc.MiningLaser
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326450
+    m_Key: msg.weapon_swapped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326451
+    m_Key: contract.type_hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326452
+    m_Key: contract.hunt_desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326453
+    m_Key: contract.hunt_progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326454
+    m_Key: contract.hunt_count
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326455
+    m_Key: msg.bounty_paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326456
+    m_Key: msg.rep_gained_hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326457
+    m_Key: cp.permit_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326458
+    m_Key: cp.permit_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326459
+    m_Key: debug.hunt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326460
+    m_Key: debug.yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326461
+    m_Key: debug.teleport
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326462
+    m_Key: debug.teleport_blocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326463
+    m_Key: debug.no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326464
+    m_Key: debug.permit_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326465
+    m_Key: debug.permit_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326466
+    m_Key: debug.hunt_new
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326467
+    m_Key: debug.hunt_finish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326468
+    m_Key: debug.hunt_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326469
+    m_Key: alert.title_danger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326470
+    m_Key: alert.title_info
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326471
+    m_Key: alert.shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326472
+    m_Key: alert.shield_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326473
+    m_Key: alert.hull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326474
+    m_Key: alert.armistice
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326475
+    m_Key: alert.armistice_in
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326476
+    m_Key: alert.armistice_out
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326477
+    m_Key: alert.rescue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326478
+    m_Key: msg.armistice_fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326479
+    m_Key: debug.fuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326480
+    m_Key: debug.ship
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326481
+    m_Key: debug.shield_zero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326482
+    m_Key: debug.hull_down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326483
+    m_Key: debug.repair_all
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326484
+    m_Key: debug.ammo_zero
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326485
+    m_Key: debug.ammo_full
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520576
+    m_Key: debug.warp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520577
+    m_Key: debug.warp_ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520578
+    m_Key: debug.corp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520579
+    m_Key: debug.fine_add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520580
+    m_Key: debug.fine_clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520581
+    m_Key: debug.debts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520582
+    m_Key: debug.debt_add
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520583
+    m_Key: debug.debt_clear
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520584
+    m_Key: debug.frames
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520585
+    m_Key: debug.physics_hz
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520586
+    m_Key: debug.fps_cap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520587
+    m_Key: debug.fps_free
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520588
+    m_Key: msg.fine_applied
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520589
+    m_Key: msg.rep_lost_law
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520590
+    m_Key: msg.fines_cleared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520591
+    m_Key: msg.fine_paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520592
+    m_Key: msg.low_rep_buy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520593
+    m_Key: terminal.fine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520594
+    m_Key: terminal.locked_fine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520595
+    m_Key: terminal.low_rep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520596
+    m_Key: cp.fine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520597
+    m_Key: cp.pay_at
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520598
+    m_Key: hud.warp_cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520599
+    m_Key: msg.warp_cooldown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520600
+    m_Key: notice.fuel_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520601
+    m_Key: pause.rescue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520602
+    m_Key: cp.rescue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520603
+    m_Key: cp.rescue_call
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520604
+    m_Key: cp.debt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520605
+    m_Key: msg.rescue_paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520606
+    m_Key: msg.rescue_debt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520607
+    m_Key: terminal.debt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520608
+    m_Key: terminal.pay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520609
+    m_Key: terminal.locked_debt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520610
+    m_Key: msg.debt_paid
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520611
+    m_Key: loading.boot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520612
+    m_Key: terminal.ship
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520613
+    m_Key: terminal.hangar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520614
+    m_Key: cp.header
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520615
+    m_Key: cp.tab_feed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520616
+    m_Key: cp.tab_contacts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520617
+    m_Key: cp.tab_contracts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520618
+    m_Key: cp.tab_reputation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520619
+    m_Key: cp.tab_status
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520620
+    m_Key: cp.tab_weapons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520621
+    m_Key: cp.tab_inventory
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520622
+    m_Key: cp.tab_systems
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520623
+    m_Key: cp.standby_left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520624
+    m_Key: cp.standby_right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520625
+    m_Key: cp.footer_target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520626
+    m_Key: cp.footer_no_target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520627
+    m_Key: cp.range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520628
+    m_Key: cp.range_sector
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520629
+    m_Key: cp.feed_empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520630
+    m_Key: cp.no_contacts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520631
+    m_Key: cp.mark
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520632
+    m_Key: cp.marked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520633
+    m_Key: cp.request_dock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520634
+    m_Key: cp.route
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520635
+    m_Key: cp.routed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520636
+    m_Key: cp.rep_value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520637
+    m_Key: cp.cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520638
+    m_Key: cp.cargo_value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520639
+    m_Key: cp.cargo_reserved
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520640
+    m_Key: cp.warp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520641
+    m_Key: cp.toggle_key
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520642
+    m_Key: cp.sys_guided
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520643
+    m_Key: cp.sys_markers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520644
+    m_Key: cp.sys_weapons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520645
+    m_Key: cp.on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520646
+    m_Key: cp.off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520647
+    m_Key: cp.armed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520648
+    m_Key: cp.locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520649
+    m_Key: msg.radar_range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520650
+    m_Key: hud.guided_ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520651
+    m_Key: hud.guided_aligning
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520652
+    m_Key: hud.guided_charging
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520653
+    m_Key: hud.guided_travel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520654
+    m_Key: hud.guided_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520655
+    m_Key: hud.guided_align
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520656
+    m_Key: hud.guided_align_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520657
+    m_Key: hud.guided_charge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520658
+    m_Key: hud.guided_info_hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520659
+    m_Key: hud.guided_info_travel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520660
+    m_Key: hud.guided_cancelled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520661
+    m_Key: msg.guided_align
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520662
+    m_Key: msg.guided_charge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520663
+    m_Key: msg.guided_travel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520664
+    m_Key: msg.guided_gate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520665
+    m_Key: map.title_system
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520666
+    m_Key: map.title_sector
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520667
+    m_Key: map.top_location
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520668
+    m_Key: map.top_ship
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520669
+    m_Key: map.top_credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520670
+    m_Key: map.top_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520671
+    m_Key: map.search_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520672
+    m_Key: map.search_hint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520673
+    m_Key: map.search_none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520674
+    m_Key: map.contracts_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520675
+    m_Key: map.route_active
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520676
+    m_Key: map.route_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520677
+    m_Key: map.view
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520678
+    m_Key: map.view_short
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520679
+    m_Key: map.gate_to
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520680
+    m_Key: map.kind_planet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520681
+    m_Key: map.kind_moon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520682
+    m_Key: map.kind_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520683
+    m_Key: map.kind_field
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520684
+    m_Key: map.height_plane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520685
+    m_Key: map.height_above
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520686
+    m_Key: map.height_below
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520687
+    m_Key: settings.theme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520688
+    m_Key: theme.classic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520689
+    m_Key: theme.crt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520690
+    m_Key: settings.phosphor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520691
+    m_Key: phosphor.green
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520692
+    m_Key: phosphor.amber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520693
+    m_Key: welcome.line1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520694
+    m_Key: welcome.line2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520695
+    m_Key: welcome.line3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520696
+    m_Key: welcome.hello
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520697
+    m_Key: welcome.fake_name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520698
+    m_Key: welcome.hack1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520699
+    m_Key: welcome.hack2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520700
+    m_Key: welcome.hack3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520701
+    m_Key: welcome.hello_hacked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520702
+    m_Key: welcome.hack_sig
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520703
+    m_Key: manual.section
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520704
+    m_Key: manual.prev
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520705
+    m_Key: manual.next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520706
+    m_Key: controls.panels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520707
+    m_Key: controls.fullstop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520708
+    m_Key: cp.full_stop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520709
+    m_Key: controls.radar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10352056512237568
+    m_Key: target.federacao_cargo_outpost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271460601856
+    m_Key: target.aster_federal_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156288
+    m_Key: target.luna_nova_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156289
+    m_Key: target.venera_magna_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156290
+    m_Key: target.nymora_nova_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156291
+    m_Key: target.cinturao_atlas_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156292
+    m_Key: target.centaurus_federal_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156293
+    m_Key: target.glacio_atlas_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156294
+    m_Key: target.nulus_federal_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10437313638912000
+    m_Key: alert.masslock
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10508537282908160
+    m_Key: msg.asteroid_scan
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10508537316462592
+    m_Key: msg.mining_collected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10508537316462593
+    m_Key: hud.group_tertiary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10840244854935552
+    m_Key: model.duval_heavy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11200022399635456
+    m_Key: model.killmonger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11200022433189888
+    m_Key: model.venon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11200022433189889
+    m_Key: model.cargox_mule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941268312064
+    m_Key: target.centaurus_atlas_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941297672192
+    m_Key: target.glacio_magna_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941297672193
+    m_Key: target.nulus_atlas_station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941297672194
+    m_Key: target.gate_nulus_epsilon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941297672195
+    m_Key: desc.gate_nulus_epsilon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11434341013606400
+    m_Key: target.mush_water
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11434341051355136
+    m_Key: target.gregs
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11474054932025344
+    m_Key: settings.taa_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11474054961385472
+    m_Key: settings.taa_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11475948068884480
+    m_Key: settings.rays_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11475948102438912
+    m_Key: settings.rays_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11477159723618304
+    m_Key: settings.dust_on
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11477159765561344
+    m_Key: settings.dust_off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11512798628237312
+    m_Key: target.platinum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11512798665986048
+    m_Key: target.gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11512798665986049
+    m_Key: target.liborium
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

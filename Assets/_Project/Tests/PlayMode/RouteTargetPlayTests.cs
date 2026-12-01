@@ -35,8 +35,8 @@ namespace PulseFactor.Tests
             yield return null;
             var player = Object.FindAnyObjectByType<GameBootstrap>().Player;
             var stations = player.Sectors.Stations;
-            var gollner = stations.Find(s => s.DisplayId == "gollner");
-            var other = stations.Find(s => s.DisplayId != "gollner");
+            var gollner = stations[0];
+            var other = stations.Find(s => s != gollner);
             player.Targets.Select(gollner);
             player.Route.SetDestination(player.Sectors.Current.id, other.DisplayId);
             yield return null;

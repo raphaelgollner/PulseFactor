@@ -6,18 +6,19 @@ using UnityEngine.UIElements;
 namespace PulseFactor
 {
     // F9: menu de desenvolvimento para testes: creditos, combustivel, nave (escudo, casco, municao), dobra,
-    // reputacao, multas e dividas.
+    // teleporte para qualquer setor (perto do portal de chegada), reputacao, multas e dividas.
     [RequireComponent(typeof(UIDocument))]
     public class DebugMenu : MonoBehaviour
     {
         public PlayerContext Player;
+        public GalaxyDef Galaxy; // setores do teleporte (posto antes de ativar o menu)
         public Func<bool> ShouldLockCursorOnClose = () => true;
 
         static readonly string[] Corps = { "nova", "magna", "atlas", "federation" };
         static readonly long[] Amounts = { 1000, 10000, 100000, 1000000 };
 
         VisualElement root;
-        Label title, credits, perf, fuel, ship, warp, debts, frameInfo, huntInfo;
+        Label title, credits, perf, fuel, ship, warp, debts, frameInfo, huntInfo, teleport;
         readonly Label[] corpLabels = new Label[Corps.Length];
         float fps, perfTimer;
         int frames;
@@ -38,6 +39,7 @@ namespace PulseFactor
             box.style.width = 720;
             box.style.backgroundColor = UiTheme.Bg;
             root.Add(box);
+            UiTheme.CloseX(box, Close);
             title = Lbl(box, "pause-title");
             perf = Lbl(box, "label");
             var scroll = new ScrollView();
@@ -74,6 +76,18 @@ namespace PulseFactor
             // Dobra.
             warp = Lbl(scroll, "label");
             Btn(Row(scroll), Loc.T("debug.warp_ready"), () => Player.Warp?.Drive.ClearCooldown());
+
+            // Teleporte (pedido do autor, 2026-11-26): um botao por setor; a nave aparece perto do portal.
+            teleport = Lbl(scroll, "label");
+            var tp = Row(scroll);
+            tp.style.flexWrap = Wrap.Wrap;
+            if (Galaxy != null)
+                foreach (var s in Galaxy.sectors)
+                {
+                    var sector = s;
+                    if (sector && sector.bodies.Count > 0 && sector.gates.Count > 0)
+                        Btn(tp, Loc.T("body." + sector.bodies[0].id), () => Teleport(sector));
+                }
 
             // Reputacao e multas por corporacao.
             for (int i = 0; i < Corps.Length; i++)
@@ -129,6 +143,20 @@ namespace PulseFactor
         }
 
         FuelTank Tank() => Player?.Fuel ? Player.Fuel.Tank : null;
+
+        // Leva a nave ao setor, saindo do primeiro portal dele (como quem acabou de saltar). Docado ou em dobra,
+        // nao vai: pede para decolar / sair da dobra antes.
+        void Teleport(SectorDef sector)
+        {
+            if (!Player.Sectors || !Player.Ship) return;
+            bool docked = Player.Docking && Player.Docking.Current != DockingAutopilot.Phase.Free && Player.Docking.Current != DockingAutopilot.Phase.Authorized;
+            bool warping = Player.Warp && Player.Warp.Drive.State != WarpState.Idle;
+            if (docked || warping) { GameMessages.Post("debug.teleport_blocked"); return; }
+            Player.Ship.Stop();
+            Player.Sectors.Jump(sector, sector.gates[0].id);
+            Player.Ship.Stop();
+            Close();
+        }
 
         string NearestStationId()
         {
@@ -189,6 +217,7 @@ namespace PulseFactor
             var s = Player.Health ? Player.Health.State : null;
             ship.text = Loc.T("debug.ship", s != null ? Mathf.RoundToInt(s.ShieldFraction * 100f) : 0, s != null ? Mathf.RoundToInt(s.HullFraction * 100f) : 0);
             warp.text = Loc.T("debug.warp", Player.Warp ? Mathf.CeilToInt(Player.Warp.Drive.Cooldown) : 0);
+            teleport.text = Loc.T("debug.teleport");
             for (int i = 0; i < Corps.Length; i++)
                 corpLabels[i].text = Loc.T("debug.corp", Loc.T("corp." + Corps[i]), Player.ReputationWith(Corps[i]), Player.Fines.Owed(Corps[i]).ToString("N0"));
             long owed = 0;

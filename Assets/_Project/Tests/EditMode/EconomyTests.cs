@@ -28,6 +28,32 @@ namespace PulseFactor.Tests
 
         Market M() => new Market(station, config, null, economy);
 
+        // ALPHA 2: comerciantes NPC levam o produto de quem tem sobrando para quem precisa.
+        [Test]
+        public void Npc_trade_moves_goods_from_seller_to_buyer()
+        {
+            var buyer = ScriptableObject.CreateInstance<StationDef>();
+            buyer.id = "apollo";
+            buyer.market.Add(new MarketEntry { resource = iron, buys = true, priceMultiplier = 1f, capacity = 200, startStock = 10, ratePerHour = 0 });
+            economy.Register(buyer);
+            float priceBefore = new Market(buyer, config, null, economy).PriceOf(iron);
+            var runs = economy.TradeTick(Economy.TradeInterval * 2, new System.Random(1));
+            Assert.IsNotNull(runs);
+            Assert.AreEqual("gollner", runs[0].from);
+            Assert.AreEqual("apollo", runs[0].to);
+            Assert.Greater(economy.Stock("apollo", iron), 10);
+            Assert.Less(economy.Stock("gollner", iron), 100);
+            Assert.Less(new Market(buyer, config, null, economy).PriceOf(iron), priceBefore, "abastecida, paga menos");
+        }
+
+        [Test]
+        public void Lost_convoy_makes_the_destination_short()
+        {
+            int before = economy.Stock("gollner", parts);
+            Assert.AreEqual("ship_parts", economy.ConvoyLost("gollner", new System.Random(1)));
+            Assert.Less(economy.Stock("gollner", parts), before);
+        }
+
         [Test]
         public void Stock_starts_at_configured_value()
         {

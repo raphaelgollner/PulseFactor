@@ -26,7 +26,7 @@ namespace PulseFactor.Tests
         {
             var d = new WarpDrive(new WarpSettings());
             d.TryStartCharge(false, true, out _);
-            d.Tick(3f, 1e12, double.PositiveInfinity, false);
+            d.Tick(4.8f, 1e12, double.PositiveInfinity, false);
             var w = WarpHud.From(d, massLocked: false, hasTarget: true);
             Assert.AreEqual(WarpHudState.Charging, w.state);
             Assert.AreEqual(0.6f, w.progress, 0.001f);
@@ -46,7 +46,7 @@ namespace PulseFactor.Tests
         {
             var d = new WarpDrive(new WarpSettings());
             d.TryStartCharge(false, true, out _);
-            d.Tick(5.1f, 1e12, double.PositiveInfinity, false);
+            d.Tick(8.1f, 1e12, double.PositiveInfinity, false);
             var w = WarpHud.From(d, false, true);
             Assert.AreEqual(WarpHudState.Active, w.state);
             Assert.AreEqual(1, w.level);

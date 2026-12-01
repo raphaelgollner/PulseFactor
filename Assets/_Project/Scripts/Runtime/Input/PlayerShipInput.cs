@@ -22,7 +22,8 @@ namespace PulseFactor
         public Vector2 ReticleOffset { get; private set; }
 
         public event Action OnToggleCamera, OnWarp, OnRequestDock, OnInteract, OnSelectTarget, OnPause, OnMap, OnClearTarget, OnPanelNext, OnPanelPrev, OnToggleMarkers, OnToggleWeapons, OnPanelLeft, OnPanelRight, OnPanelCenter, OnRadarRange;
-        public event Action<bool> OnFirePrimary, OnFireSecondary;
+        public event Action<bool> OnFirePrimary, OnFireSecondary, OnFireTertiary;
+        public event Action OnTerminalPrevTab, OnTerminalNextTab, OnTerminalMinimize;
         public event Action<int> OnSkill;
 
         public bool FirePrimaryHeld => !PanelBlocked && Controls.FirePrimary.IsPressed() && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
@@ -31,6 +32,8 @@ namespace PulseFactor
 
         public bool BoostHeld => Controls.Flight.enabled && Controls.Boost.IsPressed();
         public bool FireSecondaryHeld => !PanelBlocked && Controls.FireSecondary.IsPressed() && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
+        public bool FireTertiaryHeld => !PanelBlocked && Controls.FireTertiary.IsPressed() && UnityEngine.Cursor.lockState == CursorLockMode.Locked;
+        public bool FireHeld(FireGroup g) => g switch { FireGroup.Primary => FirePrimaryHeld, FireGroup.Secondary => FireSecondaryHeld, _ => FireTertiaryHeld };
 
         // Dobra guiada (carregando/viajando): o mouse so gira a camera; a nave ignora os controles de voo.
         public bool CameraOnly;
@@ -65,10 +68,19 @@ namespace PulseFactor
             Controls.PanelCenter.performed += _ => OnPanelCenter?.Invoke();
             Controls.Pause.performed += _ => OnPause?.Invoke();
             Controls.DockedBack.performed += _ => OnPause?.Invoke();
+            Controls.DockedPrevTab.performed += _ => OnTerminalPrevTab?.Invoke();
+            Controls.DockedNextTab.performed += _ => OnTerminalNextTab?.Invoke();
+            Controls.DockedMinimize.performed += _ => OnTerminalMinimize?.Invoke();
+            Controls.DockedMap.performed += _ => OnMap?.Invoke();
+            Controls.DockedPanelLeft.performed += _ => OnPanelLeft?.Invoke();
+            Controls.DockedPanelCenter.performed += _ => OnPanelCenter?.Invoke();
+            Controls.DockedPanelRight.performed += _ => OnPanelRight?.Invoke();
             Controls.FirePrimary.started += _ => OnFirePrimary?.Invoke(true);
             Controls.FirePrimary.canceled += _ => OnFirePrimary?.Invoke(false);
             Controls.FireSecondary.started += _ => OnFireSecondary?.Invoke(true);
             Controls.FireSecondary.canceled += _ => OnFireSecondary?.Invoke(false);
+            Controls.FireTertiary.started += _ => OnFireTertiary?.Invoke(true);
+            Controls.FireTertiary.canceled += _ => OnFireTertiary?.Invoke(false);
             Controls.Skill1.performed += _ => OnSkill?.Invoke(0);
             Controls.Skill2.performed += _ => OnSkill?.Invoke(1);
             Controls.Skill3.performed += _ => OnSkill?.Invoke(2);

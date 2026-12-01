@@ -27,7 +27,8 @@ namespace PulseFactor
         void Update()
         {
             if (Tank == null || ship.Flight == null) return;
-            bool allowed = (!Warp || Warp.Drive.State == WarpState.Idle)
+            // Alinhando a dobra guiada a nave voa normal: acelera e usa boost (2026-11-28).
+            bool allowed = (!Warp || Warp.Drive.State is WarpState.Idle or WarpState.Aligning)
                            && (!Docking || Docking.Current == DockingAutopilot.Phase.Free || Docking.Current == DockingAutopilot.Phase.Authorized)
                            && !(Input && Input.NoFuel);
             Active = Tank.Tick(Time.deltaTime, Input && Input.BoostHeld, allowed);

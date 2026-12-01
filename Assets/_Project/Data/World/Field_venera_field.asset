@@ -22,11 +22,15 @@ MonoBehaviour:
   - resource: {fileID: 11400000, guid: 4340199683d5d194ab4c71a7c49450af, type: 2}
     weight: 35
   - resource: {fileID: 11400000, guid: 3c2cb886cbdc5354eb381b3df6bc66e4, type: 2}
-    weight: 30
+    weight: 25
   - resource: {fileID: 11400000, guid: 833c601c3d1f36940858a3bf16771b24, type: 2}
     weight: 20
   - resource: {fileID: 11400000, guid: 2f2469a33ecbada4fa1cfc29dcef03bb, type: 2}
-    weight: 10
+    weight: 12
+  - resource: {fileID: 11400000, guid: ca71ccfc8f2d2b64fb7e260926b1af40, type: 2}
+    weight: 4
   - resource: {fileID: 11400000, guid: 60d2eafa6ad073641b806a01e889d515, type: 2}
-    weight: 5
+    weight: 3
+  - resource: {fileID: 11400000, guid: 4ab4e8bee7f50e24c8a1ddd28e58d445, type: 2}
+    weight: 2
   resourceChance: 0.25

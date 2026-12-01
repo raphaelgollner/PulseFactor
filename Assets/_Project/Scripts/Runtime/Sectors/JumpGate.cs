@@ -21,6 +21,9 @@ namespace PulseFactor
     [RequireComponent(typeof(WorldAnchor))]
     public class JumpGate : MonoBehaviour, ITargetable
     {
+        // Pedagio do portal (ALPHA 2): o jogador atravessou (o GameBootstrap cobra).
+        public static event System.Action<JumpGate> PlayerCrossed;
+
         public const float OuterRadius = 2000f;
         public const float FrameRadius = 1850f;   // centro da estrutura do anel
         public const float InnerRadius = 1700f;   // abertura (atravessar aqui faz o salto)
@@ -32,6 +35,7 @@ namespace PulseFactor
         public const float ModelScale = 4f;
 
         float opening = InnerRadius; // raio de abertura real (o modelo novo mede o proprio centro)
+        public float OpeningRadius => opening;
         WorldAnchor anchor;
         Vector3 prevLocal;
         bool hasPrev;
@@ -120,6 +124,13 @@ namespace PulseFactor
         {
             var model = Instantiate(prefab, transform, false);
             model.name = "Model";
+            // Portal POLYGON (2026-11-27): ja vem montado, girando e na escala; a abertura vem pronta (em metros).
+            var ready = model.GetComponent<GateModel>();
+            if (ready)
+            {
+                opening = ready.openingRadius;
+                return;
+            }
             model.transform.localScale = Vector3.one * ModelScale;
             foreach (var audio in model.GetComponentsInChildren<AudioSource>(true)) audio.mute = true;
 
@@ -150,6 +161,27 @@ namespace PulseFactor
             if (radius > 1f) opening = radius;
             else opening = 200f * ModelScale;
             PadBuilder.AddLight(transform, Vector3.zero, new Color(0.6f, 0.85f, 1f), opening * 3f, 3f);
+        }
+
+        // Portal desativado: sem o brilho do centro, sem giro, sem luz e sem anuncios; atravessar nao faz nada
+        // (o Update ja ignora portal sem destino).
+        public bool Dormant { get; private set; }
+
+        public void PowerDown()
+        {
+            Dormant = true;
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+                if (t != transform && t.name is "Glow" or "Core" or "GlowLight" or "AdBoards" or "Vortex" or "InnerGlow"
+                    || t.name.StartsWith("P_Stargate_Warp"))
+                    t.gameObject.SetActive(false);
+            foreach (var s in GetComponentsInChildren<Spin>(true)) s.enabled = false;
+            foreach (var p in GetComponentsInChildren<GatePulse>(true)) p.enabled = false;
+            foreach (var l in GetComponentsInChildren<Light>(true)) l.enabled = false;
+            // Faixas ciano do anel (emissivo dos materiais da Synty): apagadas.
+            var off = new MaterialPropertyBlock();
+            off.SetColor("_EmissiveColor", Color.black);
+            off.SetColor("_EmissionColor", Color.black);
+            foreach (var r in GetComponentsInChildren<Renderer>(true)) r.SetPropertyBlock(off);
         }
 
         static Transform Part(Transform parent, PrimitiveType type, string name, Vector3 pos, Vector3 scale, Quaternion rot, Material m)
@@ -209,6 +241,7 @@ namespace PulseFactor
             if (hasPrev && GateTransit.Crossed(prevLocal, local, opening))
             {
                 hasPrev = false;
+                PlayerCrossed?.Invoke(this);
                 Manager.Jump(Placement.target, Placement.targetGateId);
                 return;
             }

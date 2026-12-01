@@ -9,8 +9,8 @@ namespace PulseFactor.Tests
         public void Inside_station_lock_is_armistice()
         {
             var anchors = new[] { new double3(0, 0, 0) };
-            Assert.IsTrue(Armistice.Contains(new double3(0, 0, 1999), anchors));
-            Assert.IsFalse(Armistice.Contains(new double3(0, 0, 2001), anchors));
+            Assert.IsTrue(Armistice.Contains(new double3(0, 0, 2999), anchors));
+            Assert.IsFalse(Armistice.Contains(new double3(0, 0, 3001), anchors));
         }
 
         [Test]

@@ -27,7 +27,7 @@ namespace PulseFactor
     // sem vaga, entra numa fila por tamanho. NPCs informam ate quando ficam (previsao da fila).
     public class DockingService
     {
-        public const float DefaultRange = 2000f;
+        public const float DefaultRange = 2500f; // pedido de docagem a ate 2,5 km (2026-11-28)
 
         public static float MaxNpcStay(DockSize size) => size switch { DockSize.P => 20f, DockSize.M => 45f, _ => 60f };
 

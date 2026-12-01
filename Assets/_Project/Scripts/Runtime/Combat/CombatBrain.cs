@@ -13,6 +13,11 @@ namespace PulseFactor
         public float DisengageRange = 6000f;
         public float PreferredDistance = 450f;
         public bool FleesWhenDamaged;           // piratas
+        public float Inaccuracy = 1f;           // erro de mira (piratas 3x, playtest 2026-11-28)
+        // Padroes de grupo (piratas, 2026-11-28): atacam perto do lider, se espalham por alguns segundos e voltam.
+        public bool Patterns;
+        public Transform Leader;
+        public Vector3 FormationOffset;
         public Func<bool> CanEngage = () => true; // ex.: patrulha em dobra ou pousando nao entra em combate
         public Func<ShipHealth, bool> ShouldRetaliate = _ => true; // NpcLaw: ignora raspao do jogador
         public Func<ShipHealth, bool> ExtraHostile = _ => false;    // NpcLaw: jogador que passou do limite
@@ -24,7 +29,9 @@ namespace PulseFactor
         ShipController ship;
         WeaponSystem weapons;
         ShipHealth self;
-        float scanTimer, errorTimer;
+        float scanTimer, errorTimer, phaseTimer;
+        bool scattering;
+        Vector3 scatterDir;
         bool fire;
         Vector3 aim, aimError;
 
@@ -93,7 +100,7 @@ namespace PulseFactor
             if (errorTimer <= 0f)
             {
                 errorTimer = 0.7f;
-                aimError = UnityEngine.Random.insideUnitSphere * Mathf.Clamp(dist * 0.005f, 0.5f, 6f);
+                aimError = UnityEngine.Random.insideUnitSphere * Mathf.Clamp(dist * 0.005f * Inaccuracy, 0.5f * Inaccuracy, 6f * Inaccuracy);
             }
             aim = leadPoint + aimError;
             var toAim = aim - pos;
@@ -103,11 +110,47 @@ namespace PulseFactor
             if (dist < PreferredDistance * 0.4f) facing = Vector3.Cross(toTarget.normalized, transform.up).normalized;
             input.aimDirection = facing;
             input.throttle = dist > PreferredDistance ? 1f : 0.35f;
+            if (Patterns && UpdatePattern(toTarget, dist, ref input)) { ship.Input = input; fire = false; return; }
             ship.Input = input;
 
             float range = def ? def.range : 1200f;
             // Os tiros saem dos encaixes direto para o ponto de mira; basta estar razoavelmente de frente.
             fire = dist < range && Vector3.Angle(transform.forward, toAim) < 20f;
+        }
+
+        // Ciclo do grupo: ataque (8 a 12 s, perto do lider) -> espalha (3 a 5 s, cada um para um lado, sem atirar)
+        // -> volta. Devolve true enquanto espalha (o ataque normal fica parado).
+        bool UpdatePattern(Vector3 toTarget, float dist, ref FlightInput input)
+        {
+            phaseTimer -= Time.deltaTime;
+            if (phaseTimer <= 0f)
+            {
+                scattering = !scattering;
+                phaseTimer = scattering ? UnityEngine.Random.Range(3f, 5f) : UnityEngine.Random.Range(8f, 12f);
+                if (scattering)
+                {
+                    var side = Vector3.Cross(toTarget.normalized, UnityEngine.Random.onUnitSphere).normalized;
+                    scatterDir = (side + transform.forward * 0.3f).normalized;
+                }
+            }
+            if (scattering)
+            {
+                input.aimDirection = scatterDir;
+                input.throttle = 1f;
+                return true;
+            }
+            // Atacando: ala longe do lider puxa de volta para a formacao (sem deixar de mirar).
+            if (Leader && Leader != transform)
+            {
+                var spot = Leader.TransformPoint(FormationOffset);
+                var toSpot = spot - transform.position;
+                if (toSpot.magnitude > 180f)
+                {
+                    input.aimDirection = Vector3.Slerp(input.aimDirection, toSpot.normalized, 0.5f).normalized;
+                    input.throttle = 1f;
+                }
+            }
+            return false;
         }
 
         public void Attack(ShipHealth target)
@@ -152,7 +195,7 @@ namespace PulseFactor
             Died?.Invoke(this, killer);
             var health = GetComponent<ShipHealth>();
             var pos = transform.position;
-            Impact.Spawn(pos, Vector3.up, 40f, 0.9f, new Color(1f, 0.55f, 0.2f));
+            ShipExplosion.Spawn(gameObject, health.Velocity, new Color(1f, 0.55f, 0.2f)); // em camadas (pacote visual 6)
             Sfx.PlayAt("explosion", pos, 1f, UnityEngine.Random.Range(0.9f, 1.1f), 6000f);
             if (health.Faction == ShipHealth.PirateFaction)
             {

@@ -49,6 +49,47 @@ namespace PulseFactor.EditorTools
             public Vector2 panelSize;
             // Encaixes de arma extras (referencial do pacote), alem dos que saem das armas do pacote.
             public Vector3[] hardpoints;
+            // Luzes de ambiente da cabine (referencial do pacote): pulsam devagar, so na visao do cockpit.
+            public CabinLamp[] cabinLights;
+            // Peca das asas: uma luz de navegacao (vermelho/amarelo piscando) no vertice mais afastado do eixo.
+            public string navLightPart;
+            // Telas de enfeite da cabine (terminal ambar, so visual): referencial da nave, normal para o piloto.
+            public Terminal[] terminals;
+            // Luz de navegacao so nas asas com o centro a mais que isto do eixo (a deriva no meio fica sem).
+            public float navLightMinX;
+        }
+
+        public struct Terminal
+        {
+            public string id;          // "log", "graph", "sys": o conteudo (TerminalScreens)
+            public Vector3 center, normal;
+            public Vector2 size;       // largura (horizontal no plano) x altura (subindo no plano)
+            public float roll;         // giro no proprio plano (moldura torta), graus
+            public float lift;         // distancia a frente da superficie (frisos em relevo do pacote)
+            public Terminal(string id, Vector3 center, Vector3 normal, float width, float height, float roll = 0f, float lift = 0.006f)
+            {
+                this.lift = lift;
+                this.id = id;
+                this.center = center;
+                this.normal = normal.normalized;
+                size = new Vector2(width, height);
+                this.roll = roll;
+            }
+        }
+
+        public struct CabinLamp
+        {
+            public Vector3 pos;
+            public Color color;
+            public float range, intensity, period;
+            public CabinLamp(float x, float y, float z, Color color, float range = 0.45f, float intensity = 0.025f, float period = 3f)
+            {
+                pos = new Vector3(x, y, z);
+                this.color = color;
+                this.range = range;
+                this.intensity = intensity;
+                this.period = period;
+            }
         }
 
 
@@ -73,60 +114,236 @@ namespace PulseFactor.EditorTools
             ["P_Reactor_04_Left"] = "P_Reactor_04_Right", ["P_Reactor_04_Right"] = "P_Reactor_04_Left",
         };
 
-        public static readonly Design[] Designs =
-        {
-            new() { name = "Kestrel", example = "Examples/Example1_Grey" },
-            new() { name = "Harrier", example = "Examples/Example2_Grey" },
-            new() { name = "Shrike", example = "Examples/Example3_Red" },
-            new() { name = "Osprey", example = "Examples/Example4_Grey" },
-            // O exemplo 5 virou a testcockpit do autor (2026-11-25): a Condor usa o mesmo casco, com o cockpit enxuto.
-            new() { name = "Condor", example = "Examples/testcockpit" },
-            // Nave inicial (pedido do autor, 2026-11-25): o exemplo "testcockpit" que ele editou, com o cockpit
-            // enxuto (sem telas, molduras, hologramas, mostradores e manche) para os paineis do jogo ficarem a vista.
-            new() { name = "Pioneer", example = "Examples/testcockpit" },
+        // Naves do jogo montadas por codigo: so a Pioneer (POLYGON). As do pacote HiRez sairam em 2026-12-01.
+        public static readonly Design[] Designs = { PolyPioneer };
 
-            // Desenhos proprios. Pecas do lado esquerdo do pacote (x negativo) com mirror = true.
-            new()
+        // Teste do pacote POLYGON Sci-Fi Space (pedido do autor, 2026-11-26): uma P e uma M so com pecas do pacote,
+        // para ver se ele serve de padrao para o jogo todo. Ficam em _PolyTest e nao entram no jogo.
+        // A cabine de fora do pacote e opaca; a P leva por dentro a cabine em primeira pessoa (POV), que aparece
+        // quando a camera vai para o cockpit e a cupula de fora some.
+        const string PolyFolder = "Assets/_Project/Prefabs/Ships/_PolyTest";
+        // Pioneer (2026-11-26): caca P so com pecas do pacote POLYGON Sci-Fi Space.
+        // A cabine de fora do pacote e opaca; dentro vai a cabine em primeira pessoa (POV) com o painel limpo pelo autor.
+        // A cupula de fora fica na camada ShipExteriorCockpit, que a camera do cockpit nao desenha.
+        // Cabine da Pioneer como bloco do Ship Builder (2026-11-27): cupula, cabine POV editada e moldura, com o
+        // olho, as telas, as luzes e os terminais. Tudo relativo a cupula (Anchor = posicao dela na Pioneer).
+        internal static readonly Vector3 PioneerCabinAnchor = new(0f, 0.4f, 5f);
+        internal static Design PioneerCabin
+        {
+            get
             {
-                name = "Lancer", // interceptador: fuselagem, asas grandes, dois motores
-                parts = new[]
-                {
-                    new Part(Trimmed, 0f, 0.479f, 1.958f),
-                    new Part("MainBody2", 0f, 0.475f, -3.98f),
-                    new Part("Wing6", -3.0f, -0.3f, -3.2f, rz: 8f, mirror: true),
-                    new Part("Engine1", -1.45f, 0.6f, -5.0f, mirror: true),
-                    new Part("Blaster", -1.3f, -0.45f, 2.3f, rz: -90f, mirror: true),
-                },
+                var d = PolyPioneer;
+                d.name = "PioneerCabin";
+                d.parts = d.parts.Where(p => p.module.Contains("Cockpit")).ToArray();
+                d.hardpoints = null;
+                d.navLightPart = null;
+                return d;
+            }
+        }
+
+        static Design PolyPioneer => new()
+        {
+            name = "Pioneer", // caca P: corpo octogonal, cabine curta, dois motores e asas caidas
+            parts = new[]
+            {
+                new Part("poly:SM_Veh_Part_Body_03", 0f, 0f, 0f),
+                new Part("poly:SM_Veh_Part_Cockpit_03", 0f, 0.4f, 5.0f),
+                // Cabine POV com o painel limpo pelo autor no ProBuilder (2026-11-26): as 3 telas do jogo vao no lugar.
+                new Part("pov:" + PovMesh, 0f, 0.05f, 5.0f),
+                new Part("poly:SM_Veh_POV_Cockpit_Frame_03", 0f, 0.05f, 5.0f), // so os pilares (2026-11-28: a 02 tapava o centro)
+                new Part("poly:SM_Veh_Part_Engine_02", -2.6f, 0f, -3.2f, mirror: true),
+                new Part("poly:SM_Veh_Part_Wing_03", -2.1f, 0.3f, -0.8f, mirror: true),
+                new Part("poly:SM_Veh_Part_Wing_06", 0f, 2.35f, -2.4f, scale: 0.45f),
             },
-            new()
+            // Olho bem perto do painel (pedido do autor, 2026-11-26: as telas ficavam ilegiveis a 1,3 m).
+            eye = new Vector3(0f, 0.67f, 5.2f),
+            // Faixa que o autor limpou e alargou no painel (cabine de 2026-11-27, medida pelos triangulos do plano):
+            // 0,70 x 0,163 m, centro (0,009; 0,425; 0,839) na cabine (que esta em y 0,05 e z 5), inclinada 18 graus.
+            // As telas ficam 1,5 cm a frente dela, com uma margem de 1 cm de cada lado.
+            panelCenter = new Vector3(0.009f, 0.480f, 5.825f),
+            panelSize = new Vector2(0.68f, 0.155f),
+            // Tres paineis da cabine com tela de terminal ambar (pedido do autor, 2026-11-27): os dois consoles
+            // laterais com graficos do pacote e a moldura vazia a esquerda (onde ficava o leitor de mao, um pouco
+            // torta no proprio plano).
+            terminals = new[]
             {
-                name = "Bulwark", // pesada: casulos laterais, tres motores, quatro encaixes
-                parts = new[]
-                {
-                    new Part(Trimmed, 0f, 0.479f, 1.958f),
-                    new Part("MainBody2", 0f, 0.475f, -3.98f),
-                    new Part("MainBody13", -2.3f, -0.416f, -0.311f, mirror: true),
-                    new Part("MainBody13", -2.3f, -0.416f, -5.4f, mirror: true),
-                    new Part("Wing2", -1.6f, 0.713f, -2.85f, mirror: true),
-                    new Part("Engine1", 0f, 1.5f, -6.2f),
-                    new Part("Engine1", -2.3f, 0.55f, -8.2f, mirror: true),
-                    new Part("Big_Launcher", -3.7f, -0.9f, -1.2f, mirror: true),
-                    new Part("Blaster", -2.3f, -1.2f, 2.6f, rz: -90f, mirror: true),
-                },
+                new Terminal("graph", new Vector3(-0.554f, 0.472f, 4.943f), new Vector3(0.843f, 0.538f, 0.005f), 0.205f, 0.143f),
+                new Terminal("log", new Vector3(0.559f, 0.484f, 4.942f), new Vector3(-0.848f, 0.530f, -0.002f), 0.212f, 0.196f, lift: 0.016f),
+                new Terminal("sys", new Vector3(-0.5935f, 0.2442f, 5.3746f), new Vector3(0.697f, 0.398f, -0.597f), 0.158f, 0.212f),
             },
-            new()
+            // Luzes dos pontos marcados pelo autor no print (achados com PovProbe) e uma branca difusa acima do olho.
+            cabinLights = new[]
             {
-                name = "Dart", // corredora pequena: cabine, um motor e aletas
-                parts = new[]
-                {
-                    new Part(Trimmed, 0f, 0.479f, 1.958f),
-                    new Part("Engine1", 0f, 0.55f, -2.4f, scale: 1.25f),
-                    new Part("Wing2", -1.0f, 0.3f, -1.4f, mirror: true),
-                    new Part("Wing6", -2.2f, -0.4f, -2.0f, rz: 20f, scale: 0.6f, mirror: true),
-                    new Part("Blaster", -0.95f, -0.5f, 1.2f, rz: -90f, mirror: true),
-                },
+                new CabinLamp(-0.62f, 0.46f, 5.37f, new Color(1f, 0.6f, 0.15f), period: 3.4f),        // laranja, console esquerdo
+                new CabinLamp(-0.415f, 0.433f, 5.643f, new Color(0.2f, 0.9f, 1f), period: 2.6f),      // ciano, ao lado das telas
+                new CabinLamp(0.354f, 0.425f, 5.72f, new Color(0.2f, 0.9f, 1f), period: 2.9f),
+                new CabinLamp(0.614f, 0.46f, 5.386f, new Color(1f, 0.15f, 0.1f), period: 4.2f),       // vermelho, console direito
+                new CabinLamp(-0.553f, 0.562f, 5.005f, new Color(0.2f, 0.9f, 1f), period: 3.1f),      // ciano, teclados laterais
+                new CabinLamp(0.547f, 0.558f, 5.017f, new Color(0.2f, 0.9f, 1f), period: 3.7f),
+                new CabinLamp(0f, 1.05f, 5.15f, new Color(0.92f, 0.95f, 1f), range: 2.2f, intensity: 0.12f, period: 6f),
+            },
+            navLightPart = "SM_Veh_Part_Wing_03",
+            // 4 encaixes, como a Pioneer antiga: dois sob as asas e dois nas laterais do nariz.
+            hardpoints = new[]
+            {
+                new Vector3(-4.6f, -0.6f, 0.4f), new Vector3(4.6f, -0.6f, 0.4f),
+                new Vector3(-1.5f, -0.7f, 3.2f), new Vector3(1.5f, -0.7f, 3.2f),
             },
         };
+
+        public static readonly Design[] PolyDesigns =
+        {
+            new()
+            {
+                name = "PolyM", // cargueiro M: casco cilindrico, cabine larga, 12 conteineres (3 x 2 de cada lado) e dois motores grandes
+                parts = new[]
+                {
+                    new Part("poly:SM_Veh_Part_Misc_014", 0f, 0f, 0f),
+                    new Part("poly:SM_Veh_Part_Cockpit_04", 0f, 0.6f, 12.7f),
+                    new Part("poly:SM_Veh_Part_Misc_020", -5.6f, 1.95f, 5.6f, mirror: true),
+                    new Part("poly:SM_Veh_Part_Misc_020", -5.6f, -1.95f, 5.6f, mirror: true),
+                    new Part("poly:SM_Veh_Part_Misc_020", -5.6f, 1.95f, 0.4f, mirror: true),
+                    new Part("poly:SM_Veh_Part_Misc_020", -5.6f, -1.95f, 0.4f, mirror: true),
+                    new Part("poly:SM_Veh_Part_Misc_020", -5.6f, 1.95f, -4.8f, mirror: true),
+                    new Part("poly:SM_Veh_Part_Misc_020", -5.6f, -1.95f, -4.8f, mirror: true),
+                    new Part("poly:SM_Veh_Part_Engine_04", -4.6f, 0f, -14.5f, mirror: true),
+                    new Part("poly:SM_Veh_Part_Wing_06", 0f, 7.2f, -5.5f, scale: 0.8f),
+                },
+                hardpoints = new[] { new Vector3(-2.2f, 4.2f, 9.0f), new Vector3(2.2f, 4.2f, 9.0f) },
+            },
+        };
+
+        const string PovMesh = "Assets/_Project/Prefabs/Cockpit/SM_Veh_POV_Cockpit_02.asset";
+        // Cabine editada pelo autor no ProBuilder e exportada em OBJ (2026-11-27). O OBJ sai deslocado; vira o
+        // PovMesh com o centro da caixa no mesmo lugar da cabine anterior (a casca de fora e a mesma).
+        const string PovObj = "Assets/PolygonSciFiSpace/Prefabs/Vehicles/SM_Veh_POV_Cockpit_01_TESTE.obj";
+        static readonly Vector3 PovCenter = new(0f, 0.30139542f, 0.042425573f);
+
+        static void ImportPovObj()
+        {
+            var src = AssetDatabase.LoadAllAssetsAtPath(PovObj).OfType<Mesh>().FirstOrDefault();
+            if (!src) return;
+            var mesh = Object.Instantiate(src);
+            var off = PovCenter - src.bounds.center;
+            mesh.vertices = mesh.vertices.Select(v => v + off).ToArray();
+            mesh.RecalculateBounds();
+            mesh.name = Path.GetFileNameWithoutExtension(PovMesh);
+            AssetDatabase.DeleteAsset(PovMesh);
+            AssetDatabase.CreateAsset(mesh, PovMesh);
+            AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("PulseFactor/Generate Pioneer (POLYGON)")]
+        public static void GeneratePoly()
+        {
+            Directory.CreateDirectory(PolyFolder);
+            AssetDatabase.Refresh();
+            ImportPovObj();
+            var (cam, rt, light) = KitStationFactory.Studio(800, 500);
+            var builds = new List<(Design d, string folder)> { (Designs.First(x => x.name == "Pioneer"), OutFolder) };
+            builds.AddRange(PolyDesigns.Select(x => (x, PolyFolder)));
+            foreach (var (d, folder) in builds)
+            {
+                Build(d, folder);
+                var go = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>($"{folder}/{d.name}.prefab"));
+                var b = BoundsOf(go.transform);
+                Debug.Log($"[Design] {d.name}: size {b.size.ToString("F1")}, hardpoints {ShipModelSetup.CountHardpoints(go)}, " +
+                          $"thrusters {go.transform.Cast<Transform>().Count(t => t.name.StartsWith("Thruster"))}");
+                KitStationFactory.SaveSheet(new List<Texture2D>
+                {
+                    KitStationFactory.Render(cam, rt, b, 35f, 22f, 1.5f),
+                    KitStationFactory.Render(cam, rt, b, 90f, 4f, 1.7f),
+                    KitStationFactory.Render(cam, rt, b, 0f, 89f, 1.7f),
+                    KitStationFactory.Render(cam, rt, b, 150f, 18f, 1.5f),
+                }, 2, $"design_{d.name}.png");
+                if (d.name == "Pioneer")
+                {
+                    // Pintura: a mesma nave em quatro cores (o casco gelo leva a cor; a cabine POV nao).
+                    var paints = new List<Texture2D>();
+                    foreach (var c in new[] { new Color(0.85f, 0.15f, 0.12f), new Color(0.95f, 0.75f, 0.1f), new Color(0.2f, 0.65f, 0.3f), new Color(0.55f, 0.3f, 0.75f) })
+                    {
+                        ShipModelSetup.Tint(go.transform, c);
+                        paints.Add(KitStationFactory.Render(cam, rt, b, 35f, 22f, 1.5f));
+                    }
+                    KitStationFactory.SaveSheet(paints, 2, "design_Pioneer_paint.png");
+                }
+                var eye = go.transform.Find("EyePoint");
+                if (eye)
+                {
+                    // Do assento: com a cupula de fora (opaca) e sem ela (so a cabine de dentro, com a nave em volta).
+                    cam.fieldOfView = 70f;
+                    cam.nearClipPlane = 0.03f;
+                    var bg = cam.backgroundColor;
+                    var phosphor = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                    phosphor.SetColor("_BaseColor", new Color(0.2f, 0.9f, 0.45f)); // so na foto: o jogo poe o painel de verdade
+                    foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "Screen")) r.sharedMaterial = phosphor;
+                    cam.backgroundColor = new Color(0.32f, 0.42f, 0.55f); // ceu claro so para o vidro e o casco aparecerem
+                    cam.transform.SetPositionAndRotation(eye.position, Quaternion.LookRotation(Quaternion.Euler(-8f, 0f, 0f) * Vector3.back));
+                    var shots = new List<Texture2D> { Grab(cam, rt) };
+                    int exterior = LayerMask.NameToLayer(PrimitiveBlockFactory.ExteriorCockpitLayer);
+                    foreach (var r in go.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.gameObject.layer == exterior)) r.enabled = false;
+                    shots.Add(Grab(cam, rt));
+                    cam.transform.rotation = Quaternion.LookRotation(Quaternion.Euler(-5f, 55f, 0f) * Vector3.back);
+                    shots.Add(Grab(cam, rt));
+                    cam.transform.rotation = Quaternion.LookRotation(Quaternion.Euler(-5f, -150f, 0f) * Vector3.back);
+                    shots.Add(Grab(cam, rt));
+                    // Telas de terminal dos consoles e da parede (olhando para os lados e para baixo).
+                    foreach (var (pitch, yaw) in new[] { (-30f, -55f), (-30f, 55f), (-35f, -100f), (-35f, 100f) })
+                    {
+                        cam.transform.rotation = Quaternion.LookRotation(Quaternion.Euler(pitch, yaw, 0f) * Vector3.back);
+                        shots.Add(Grab(cam, rt));
+                    }
+                    cam.backgroundColor = bg;
+                    cam.fieldOfView = 35f;
+                    cam.nearClipPlane = 0.3f;
+                    KitStationFactory.SaveSheet(shots, 2, $"design_{d.name}_cockpit.png");
+                }
+                Object.DestroyImmediate(go);
+            }
+            KitStationFactory.CloseStudio(cam, rt, light);
+        }
+
+        // Diagnostico: raios do olho (referencial da cabine POV, nariz +Z) contra a malha editada; loga onde batem.
+        public static void PovProbe()
+        {
+            var go = new GameObject("probe");
+            go.AddComponent<MeshCollider>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(PovMesh);
+            Physics.SyncTransforms();
+            var eye = new Vector3(0f, 0.75f, -0.5f);
+            // Pontos marcados pelo autor no print do jogo (1920 x 880, campo de visao vertical 60), como direcoes.
+            var marks = new (string name, float x, float y)[]
+            {
+                ("laranja", -0.734f, -0.396f), ("ciano_esq", -0.354f, -0.312f), ("ciano_dir", 0.324f, -0.304f),
+                ("vermelho", 0.714f, -0.376f), ("ciano_baixo_esq", -1.177f, -0.525f), ("ciano_baixo_dir", 1.140f, -0.518f),
+            };
+            foreach (var m in marks)
+            {
+                if (Physics.Raycast(eye, new Vector3(m.x, m.y, 1f).normalized, out var h, 5f))
+                    Debug.Log($"[PovMark] {m.name}: {h.point.ToString("F3")} n {h.normal.ToString("F2")}");
+                else Debug.Log($"[PovMark] {m.name}: -");
+            }
+            for (float pitch = 8f; pitch <= 8f; pitch += 1f)
+            for (float yaw = 0f; yaw <= 0f; yaw += 2.5f)
+            {
+                var dir = Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward;
+                if (Physics.Raycast(eye, dir, out var hit, 5f))
+                    Debug.Log($"[Pov] pitch {pitch} yaw {yaw}: {hit.point.ToString("F3")} n {hit.normal.ToString("F2")}");
+                else Debug.Log($"[Pov] pitch {pitch} yaw {yaw}: -");
+            }
+            Object.DestroyImmediate(go);
+        }
+
+        static Texture2D Grab(Camera cam, RenderTexture rt)
+        {
+            cam.Render();
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            return tex;
+        }
 
         public static bool PackInstalled => AssetDatabase.IsValidFolder(Pack);
 
@@ -135,21 +352,6 @@ namespace PulseFactor.EditorTools
 
         public static IEnumerable<string> GeneratedIds() =>
             Designs.Where(d => File.Exists($"{OutFolder}/{d.name}.prefab")).Select(d => d.name.ToLowerInvariant());
-
-        [MenuItem("PulseFactor/Generate Modular Ships")]
-        public static void Generate()
-        {
-            if (!PackInstalled)
-            {
-                Debug.LogWarning("[PulseFactor] Pacote HiRezSpaceshipsCreatorFree nao esta no projeto; naves modulares nao geradas.");
-                return;
-            }
-            Directory.CreateDirectory(OutFolder);
-            AssetDatabase.Refresh();
-            foreach (var d in All) Build(d);
-            AssetDatabase.SaveAssets();
-            Debug.Log($"[PulseFactor] {All.Count()} naves modulares geradas em {OutFolder}.");
-        }
 
         internal static GameObject Module(string name) => AssetDatabase.LoadAssetAtPath<GameObject>($"{Pack}/Modules/{name}.prefab");
 
@@ -252,7 +454,7 @@ namespace PulseFactor.EditorTools
             return loose;
         }
 
-        static void Build(Design d)
+        static void Build(Design d, string folder = OutFolder)
         {
             var root = new GameObject(d.name);
             // "Hull" guarda as pecas no referencial do pacote e gira 180 graus: o nariz passa a apontar para -Z.
@@ -276,53 +478,161 @@ namespace PulseFactor.EditorTools
                 Place(hull, p, false);
                 if (p.mirror) Place(hull, p, true);
             }
+            Finish(root, hull, d, $"{folder}/{d.name}.prefab");
+        }
+
+        // Do casco montado (pecas no referencial do pacote, nariz +Z) ao prefab do jogo: materiais (gelo, motor e
+        // detalhe de casco), cupula na camada de fora, marcadores (encaixes, propulsores, olho, telas), luzes da
+        // cabine e das asas, telas de terminal. Usado pelo gerador e pelo Ship Builder.
+        internal static void Finish(GameObject root, Transform hull, Design d, string path,
+            System.Func<Transform, bool> isWeapon = null, System.Func<Transform, bool> isEngine = null)
+        {
             // Trem de pouso das pecas do kit (a cabine vem com a roda baixada).
             foreach (var t in hull.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Gear_") || t.name.StartsWith("Wheel_")).ToList())
                 if (t) Object.DestroyImmediate(t.gameObject);
+            // Pecas de fora do pacote POLYGON: o azul da textura vira branco gelo, para a cor da nave pegar bem.
+            // Nos motores, o brilho ciano do bocal vira a cor quente da chama (EngineTrails.Flame).
+            // Casco com detalhe Cassette Futurism projetado (placas de ~1,8 m: o normal repete a cada 7,2 m).
+            var ice = HullDetailFactory.Detailed(IceMaterial(), "PF_Hull_Ice", 1f / 7.2f);
+            var engineMat = HullDetailFactory.Detailed(EngineMaterial(IceMaterial()), "PF_Hull_Engine", 1f / 7.2f);
+            if (ice)
+                foreach (var t in hull.Cast<Transform>().Where(t => t.name.StartsWith("SM_Veh_Part_")))
+                {
+                    var mat = engineMat && t.name.StartsWith("SM_Veh_Part_Engine") ? engineMat : ice;
+                    foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true))
+                        r.sharedMaterials = r.sharedMaterials.Select(m => m && m.name == "PolygonScifiSpace_Material_01_A" ? mat : m).ToArray();
+                }
+            // Cabine POV dentro de uma cupula opaca do pacote POLYGON: a cupula some na visao do cockpit.
+            if (hull.Cast<Transform>().Any(t => t.name.StartsWith("SM_Veh_POV_Cockpit")))
+            {
+                int exterior = LayerMask.NameToLayer(PrimitiveBlockFactory.ExteriorCockpitLayer);
+                foreach (var t in hull.Cast<Transform>().Where(t => t.name.StartsWith("SM_Veh_Part_Cockpit")))
+                    foreach (var c in t.GetComponentsInChildren<Transform>(true)) c.gameObject.layer = exterior;
+            }
             foreach (var (part, gap) in LoosePartsOf(hull)) Debug.LogWarning($"[Loose] {d.name}: {part} solta ({gap:0.00} m da vizinha)");
             hull.localRotation = Quaternion.Euler(0f, 180f, 0f);
 
-            AddMarkers(root.transform, hull);
+            AddMarkers(root.transform, hull, isWeapon, isEngine);
             if (d.eye.HasValue && !root.transform.Find("EyePoint")) KitCabin(root.transform, hull, d);
+            if (d.cabinLights != null)
+            {
+                int n = 0;
+                foreach (var lamp in d.cabinLights)
+                {
+                    var t = Marker(root.transform, $"CabinLight_{++n:00}", hull.TransformPoint(lamp.pos));
+                    var light = t.gameObject.AddComponent<Light>();
+                    light.type = LightType.Point;
+                    light.color = lamp.color;
+                    light.range = lamp.range;
+                    light.intensity = lamp.intensity;
+                    light.shadows = LightShadows.None;
+                    var pulse = t.gameObject.AddComponent<CabinLight>();
+                    pulse.intensity = lamp.intensity;
+                    pulse.period = lamp.period;
+                    pulse.phase = n * 0.37f % 1f;
+                }
+            }
+            if (d.terminals != null)
+                foreach (var term in d.terminals)
+                {
+                    // Plano: "para cima" e o alto do painel; o quad olha para o piloto (a face dele e -Z).
+                    var n = hull.TransformDirection(term.normal);
+                    var up = Vector3.ProjectOnPlane(hull.up, n).normalized;
+                    // Um pouco a frente: os consoles do pacote tem frisos em relevo sobre a tela.
+                    var t = Marker(root.transform, "Terminal_" + term.id, hull.TransformPoint(term.center) + n * term.lift);
+                    t.rotation = Quaternion.AngleAxis(term.roll, n) * Quaternion.LookRotation(-n, up);
+                    var screen = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                    Object.DestroyImmediate(screen.GetComponent<Collider>());
+                    screen.name = "Screen";
+                    screen.transform.SetParent(t, false);
+                    screen.transform.localScale = new Vector3(term.size.x, term.size.y, 1f);
+                }
+            if (!string.IsNullOrEmpty(d.navLightPart))
+            {
+                int n = 0;
+                foreach (var wing in hull.Cast<Transform>().Where(t => t.name.StartsWith(d.navLightPart)
+                             && Mathf.Abs(root.transform.InverseTransformPoint(BoundsOf(t).center).x) > d.navLightMinX))
+                    Marker(root.transform, $"NavLight_{++n:00}", WingTip(wing, root.transform));
+            }
             if (d.hardpoints != null)
             {
                 int hp = root.transform.Cast<Transform>().Count(t => t.name.StartsWith("Hardpoint"));
                 foreach (var p in d.hardpoints) Marker(root.transform, $"Hardpoint_{++hp:00}", hull.TransformPoint(p));
             }
-            PrefabUtility.SaveAsPrefabAsset(root, $"{OutFolder}/{d.name}.prefab");
+            PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);
+        }
+
+        // Material do pacote POLYGON com a textura "gelo" (o azul do casco trocado por branco gelo, gerada fora da
+        // Unity a partir da textura do pacote). Fica dentro da pasta do pacote, fora do Git.
+        const string IceFolder = "Assets/PolygonSciFiSpace/PulseFactor";
+        internal static Material IceMaterial()
+        {
+            string path = $"{IceFolder}/PolygonScifiSpace_Material_01_Ice.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat) return mat;
+            var src = AssetDatabase.LoadAssetAtPath<Material>("Assets/PolygonSciFiSpace/Materials/PolygonScifiSpace_Material_01_A.mat");
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{IceFolder}/PolygonSciFiSpace_Texture_01_Ice.png");
+            if (!src || !tex) return null;
+            mat = new Material(src) { name = "PolygonScifiSpace_Material_01_Ice" };
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetTexture("_MainTex", tex);
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
+        }
+
+        // Gelo com o brilho dos bocais laranja (textura de emissao do pacote com o ciano trocado, gerada fora da Unity).
+        static Material EngineMaterial(Material ice)
+        {
+            string path = $"{IceFolder}/PolygonScifiSpace_Material_01_Engine.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat) return mat;
+            var emission = AssetDatabase.LoadAssetAtPath<Texture2D>($"{IceFolder}/PolygonSciFiSpace_Emissive_Engine.png");
+            if (!ice || !emission) return null;
+            mat = new Material(ice) { name = "PolygonScifiSpace_Material_01_Engine" };
+            mat.SetTexture("_EmissionMap", emission);
+            mat.SetColor("_EmissionColor", Color.white * 0.6f);
+            mat.EnableKeyword("_EMISSION");
+            AssetDatabase.CreateAsset(mat, path);
+            return mat;
         }
 
         internal static Transform Place(Transform hull, Part p, bool mirrored)
         {
             string name = p.module;
-            bool kit = name.StartsWith("kit:");
-            bool trim = name == Trimmed;
-            bool flipX = false;
-            GameObject prefab;
-            if (kit)
+            // "pov:caminho" = cabine POV do pacote com outra malha (a editada pelo autor). O manche e uma peca a parte no
+            // prefab do pacote: sai tambem (o autor tirou no ProBuilder; so a malha foi exportada).
+            if (name.StartsWith("pov:"))
             {
-                name = name.Substring(4);
-                if (mirrored) { if (KitMirror.TryGetValue(name, out var pair)) name = pair; else flipX = true; }
-                prefab = KitStationFactory.Piece(name);
+                var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(name.Substring(4));
+                if (!mesh) { Debug.LogError("[PulseFactor] Malha da cabine nao encontrada: " + name); return null; }
+                var cab = Place(hull, new Part("poly:SM_Veh_POV_Cockpit_01", p.pos.x, p.pos.y, p.pos.z, p.euler.x, p.euler.y, p.euler.z, p.scale), mirrored);
+                if (cab)
+                {
+                    cab.GetComponent<MeshFilter>().sharedMesh = mesh;
+                    PrefabUtility.UnpackPrefabInstance(cab.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                    foreach (var j in cab.Cast<Transform>().Where(t => t.name.Contains("Joystick")).ToList()) Object.DestroyImmediate(j.gameObject);
+                }
+                return cab;
             }
-            else
+            // "poly:Nome" = prefab do pacote POLYGON Sci-Fi Space (Synty; nariz em +Z, como aqui).
+            if (name.StartsWith("poly:"))
             {
-                if (trim) name = Cockpit;
-                if (mirrored && Module(name + "_Mirrored")) name += "_Mirrored";
-                prefab = Module(name);
+                var guid = AssetDatabase.FindAssets(name.Substring(5) + " t:Prefab", new[] { "Assets/PolygonSciFiSpace/Prefabs" })
+                    .FirstOrDefault(g => System.IO.Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(g)) == name.Substring(5));
+                var poly = guid != null ? AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid)) : null;
+                if (!poly) { Debug.LogError("[PulseFactor] Peca POLYGON nao encontrada: " + name); return null; }
+                var pt = ((GameObject)PrefabUtility.InstantiatePrefab(poly, hull)).transform;
+                var pp = p.pos; var pe = p.euler;
+                if (mirrored) { pp.x = -pp.x; pe.y = -pe.y; pe.z = -pe.z; }
+                pt.localPosition = pp;
+                pt.localRotation = Quaternion.Euler(pe);
+                pt.localScale = new Vector3(mirrored ? -p.scale : p.scale, p.scale, p.scale);
+                return pt;
             }
-            if (!prefab) { Debug.LogError("[PulseFactor] Modulo nao encontrado: " + name); return null; }
-            var t = ((GameObject)PrefabUtility.InstantiatePrefab(prefab, hull)).transform;
-            var pos = p.pos;
-            var euler = p.euler;
-            if (mirrored) { pos.x = -pos.x; euler.y = -euler.y; euler.z = -euler.z; }
-            t.localPosition = pos;
-            // O kit modela o nariz em -Z; aqui (referencial do pacote) o nariz e +Z.
-            t.localRotation = Quaternion.Euler(euler) * (kit ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity);
-            t.localScale = new Vector3(flipX ? -p.scale : p.scale, p.scale, p.scale);
-            if (trim) Trim(t);
-            return t;
+            // Modulos do pacote HiRez e pecas do kit Creepy Cat sairam em 2026-12-01: so pecas do POLYGON.
+            Debug.LogError("[PulseFactor] Modulo fora do POLYGON (pacote removido): " + name);
+            return null;
         }
 
         internal static void Trim(Transform cockpit)
@@ -352,8 +662,17 @@ namespace PulseFactor.EditorTools
             n = 0;
             foreach (var engine in hull.Cast<Transform>().Where(isEngine))
             {
+                // Motores do POLYGON: a boca lida da malha (2026-11-27; a caixa inteira deixava o brilho grande demais).
+                if (engine.name.StartsWith("SM_Veh_Part_Engine"))
+                {
+                    var found = Nozzles.Of(engine, root);
+                    foreach (var nz in found)
+                        Marker(root, $"Thruster_{++n:00}", root.TransformPoint(nz.center + Vector3.forward * 0.02f)).localScale = Vector3.one * Nozzles.MarkerScale(nz.diameter);
+                    if (found.Count > 0) continue;
+                }
                 var b = BoundsOf(engine);
-                Marker(root, $"Thruster_{++n:00}", new Vector3(b.center.x, b.center.y, b.max.z));
+                // A escala do marcador guarda o tamanho do bocal (brilho e rastro do propulsor no jogo).
+                Marker(root, $"Thruster_{++n:00}", new Vector3(b.center.x, b.center.y, b.max.z)).localScale = Vector3.one * Mathf.Min(b.size.x, b.size.y);
             }
 
             var cockpit = hull.Cast<Transform>().FirstOrDefault(t => t.name.StartsWith("Cockpit"));
@@ -431,7 +750,7 @@ namespace PulseFactor.EditorTools
         }
 
         // Motores: o do pacote e os reatores do kit (os suportes nao).
-        internal static bool IsEngine(Transform t) => t.name.StartsWith("Engine") || t.name == "P_Space_X_Engine"
+        internal static bool IsEngine(Transform t) => t.name.StartsWith("Engine") || t.name.StartsWith("SM_Veh_Part_Engine") || t.name == "P_Space_X_Engine"
             || (t.name.StartsWith("P_Reactor") && !t.name.Contains("Support"));
 
         const float EyeBelowSeatTop = 0.12f, EyeAheadOfSeat = 0.18f;
@@ -480,6 +799,26 @@ namespace PulseFactor.EditorTools
             Add("Painel_Inferior_Esquerdo", -(third + PanelGap), mid, third, height, rotation);
             Add("Painel_Inferior_Direito", third + PanelGap, mid, third, height, rotation);
 
+        }
+
+        // Ponta da asa: o vertice mais longe do eixo da nave (x no referencial da raiz), um pouco para fora.
+        static Vector3 WingTip(Transform wing, Transform root)
+        {
+            Vector3 best = wing.position;
+            float far = -1f;
+            foreach (var f in wing.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!f.sharedMesh) continue;
+                foreach (var v in f.sharedMesh.vertices)
+                {
+                    var w = f.transform.TransformPoint(v);
+                    float x = Mathf.Abs(root.InverseTransformPoint(w).x);
+                    if (x > far) { far = x; best = w; }
+                }
+            }
+            var local = root.InverseTransformPoint(best);
+            local.x += Mathf.Sign(local.x) * 0.15f;
+            return root.TransformPoint(local);
         }
 
         static Transform Marker(Transform root, string name, Vector3 position)
@@ -583,8 +922,7 @@ namespace PulseFactor.EditorTools
         // Naves modulares + dados do jogo de uma vez (para rodar em batch).
         public static void GenerateEverything()
         {
-            Generate();
-            KitStationFactory.Generate();
+            GeneratePoly();
             PrimitiveBlockFactory.Generate();
             SliceContentFactory.Generate();
         }
@@ -592,7 +930,7 @@ namespace PulseFactor.EditorTools
         // Gera e fotografa (para rodar em batch: -executeMethod PulseFactor.EditorTools.ModularShipFactory.GenerateAndPreview).
         public static void GenerateAndPreview()
         {
-            Generate();
+            GeneratePoly();
             Preview();
         }
 

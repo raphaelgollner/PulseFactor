@@ -14,8 +14,8 @@ namespace PulseFactor
         [SerializeField] float showcaseSpeed = 12f; // graus/s
 
         [Header("Terceira pessoa")]
-        [SerializeField] float distanceFactor = 1.55f; // distancia = tamanho da nave x isto
-        [SerializeField] float minDistance = 10f;
+        [SerializeField] float distanceFactor = 1.6f; // distancia = tamanho visto de tras x isto (2026-11-28: mais perto, era 2,0)
+        [SerializeField] float minDistance = 8f;
         [SerializeField] float heightFactor = 0.34f;   // altura sobre a nave, em fracao da distancia
         [SerializeField] float offsetFollow = 4.5f;    // rapidez do recuo / deslize da camera
         [SerializeField] float baseFov = 60f;
@@ -39,12 +39,14 @@ namespace PulseFactor
         Quaternion Look => LookSource ? Quaternion.Euler(LookSource.LookAngles.y, LookSource.LookAngles.x, 0f) : Quaternion.identity;
 
         Camera cam;
+        CockpitCamera cockpit;
         AssembledShip ship;
         ShipController controller;
         BoostController boost;
         WarpController warp;
         Quaternion followRotation = Quaternion.identity;
         float shipSize = 10f;
+        float followSize = 8f; // tamanho visto de tras: largura, altura e so um pouco do comprimento
         Vector3 shipCenter; // centro da nave, no referencial dela
         float showcaseAngle;
         int fullMask = ~0;
@@ -67,7 +69,13 @@ namespace PulseFactor
             cam = GetComponent<Camera>();
             cam.farClipPlane = 100000f;
             fullMask = cam.cullingMask & ~(1 << ShipPreview.Layer); // palco do estaleiro
+            cockpit = CockpitCamera.Create(cam);
+            if (cockpit.Available) fullMask &= ~(1 << cockpit.Layer);
         }
+
+        // Efeitos da cabine (2026-11-28): tranco curto e ronco por alguns segundos (so a cabine treme).
+        public void CockpitKick(float amount) { Init(); if (cockpit) cockpit.Kick(amount); }
+        public void CockpitRumble(float amount, float seconds) { Init(); if (cockpit) cockpit.Rumble(amount, seconds); }
 
         public void Attach(GameObject shipObject)
         {
@@ -79,6 +87,9 @@ namespace PulseFactor
             warp = shipObject.GetComponent<WarpController>();
             var bounds = ship.LocalBounds();
             shipSize = bounds.size.magnitude;
+            // Terceira pessoa (playtest 2026-11-28): pela diagonal, a Cargox T2 (42 m de comprido) ficava a 70 m e
+            // parecia minuscula. A camera vem de tras, entao o comprimento pesa pouco. Pioneer e Duval ficam iguais.
+            followSize = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y * 1.5f, bounds.size.z * 0.45f));
             shipCenter = bounds.center;
             SetMode(CurrentMode);
         }
@@ -106,7 +117,11 @@ namespace PulseFactor
             CurrentMode = mode;
             int layer = LayerMask.NameToLayer(ExteriorCockpitLayer);
             cam.cullingMask = mode == Mode.Cockpit && layer >= 0 ? fullMask & ~(1 << layer) : fullMask;
-            cam.nearClipPlane = mode == Mode.Cockpit ? 0.05f : 0.3f;
+            // Com a camera da cabine, a do mundo nao desenha a nave e fica com o corte de longe (precisao dos planetas).
+            bool split = mode == Mode.Cockpit && cockpit && cockpit.Available;
+            cam.nearClipPlane = split ? 0.5f : mode == Mode.Cockpit ? 0.05f : 0.3f;
+            if (cockpit) cockpit.SetActive(split, ship);
+            PostFx.SetCockpit(mode == Mode.Cockpit);
             drift = Vector3.zero;
             if (ship)
             {
@@ -125,6 +140,14 @@ namespace PulseFactor
             {
                 case Mode.Cockpit:
                     PlaceCockpit(dt, false);
+                    if (cockpit)
+                    {
+                        // Tremor continuo da cabine: boost leve, dobra carregando e ativa mais forte.
+                        var ws = warp && warp.Drive != null ? warp.Drive.State : WarpState.Idle;
+                        cockpit.Continuous = ws switch { WarpState.Charging => 0.35f, WarpState.Active => 0.45f, WarpState.Exiting => 0.7f, _ => 0f }
+                                             + (boost && boost.Active ? 0.25f : 0f);
+                        cockpit.Sync(dt);
+                    }
                     break;
                 case Mode.ThirdPerson:
                     // Rotacao com leve atraso (peso); posicao presa a nave para nao tremer em alta velocidade.
@@ -170,7 +193,7 @@ namespace PulseFactor
 
         // ---------- Terceira pessoa ----------
 
-        float Distance => Mathf.Max(minDistance, shipSize * distanceFactor);
+        float Distance => Mathf.Max(minDistance, followSize * distanceFactor);
 
         Vector3 ThirdPersonPosition(Quaternion rotation)
         {

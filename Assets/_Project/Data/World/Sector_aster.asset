@@ -39,6 +39,7 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 4196f60bb2a66514b8ff380eca3b3a3e, type: 3}
     material: {fileID: 2100000, guid: 06dc7ea713414b9448cd8fd7ef3d2f6c, type: 2}
     ring: {fileID: 2800000, guid: 501adf93651eaed43809867a12cb6460, type: 3}
+    rock: 0
   - id: luna
     parentId: aster
     radius: 3500000
@@ -49,34 +50,21 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: 9ee91664c3afb994d83b108a9fce3ecf, type: 2}
     ring: {fileID: 0}
+    rock: 0
   stations:
-  - def: {fileID: 11400000, guid: 3564da4e5c8a4bf41930779a57044e8f, type: 2}
-    at:
-      parentId: aster
-      distance: 20000000
-      angleDeg: 0
-      elevationDeg: 0
-    faceTowardStationId: 
-  - def: {fileID: 11400000, guid: df11addb3f06f324bae7a293403ae00e, type: 2}
+  - def: {fileID: 11400000, guid: 078b5bb5144af544bab0534e82308565, type: 2}
     at:
       parentId: luna
-      distance: 4600000
-      angleDeg: -144.43748
-      elevationDeg: 0
-    faceTowardStationId: gollner
-  - def: {fileID: 11400000, guid: 1ac9924d89b59eb4bb1863d61b954e01, type: 2}
+      distance: 5000000
+      angleDeg: 0
+      elevationDeg: 8
+    faceTowardStationId: 
+  - def: {fileID: 11400000, guid: e3a50f0c0b892074997daadf578d4bde, type: 2}
     at:
       parentId: aster
       distance: 23000000
       angleDeg: 300
       elevationDeg: 10
-    faceTowardStationId: 
-  - def: {fileID: 11400000, guid: ceed37d0a25b53e42aca3bf02a3b9bb5, type: 2}
-    at:
-      parentId: luna
-      distance: 5000000
-      angleDeg: 180
-      elevationDeg: -8
     faceTowardStationId: 
   fields:
   - def: {fileID: 11400000, guid: 89d3ee08d2184f54e8ae959b88d2b7b5, type: 2}
@@ -111,6 +99,8 @@ MonoBehaviour:
       elevationDeg: 0
     target: {fileID: 11400000, guid: 2c0bb9ce2227d924aa0459c8d0ce16e9, type: 2}
     targetGateId: gate_nulus_aster
+  dormantGates: []
+  pirateSpawnScale: 1
   references:
     version: 2
     RefIds: []

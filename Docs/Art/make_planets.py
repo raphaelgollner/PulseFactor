@@ -120,8 +120,13 @@ def norm01(a):
 
 # ---------- saida ----------
 
-def save(name, color, height, w, h, strength):
+def save(name, color, height, w, h, strength, rough=None):
+    """rough: rugosidade 0..1 por pixel (0 = liso, brilha o sol; 1 = fosco). Sem ela, rocha fosca (2026-11-28)."""
     os.makedirs(OUT, exist_ok=True)
+    if rough is None:
+        rough = 0.9 + (norm01(height) - 0.5) * 0.1
+    rmap = (np.clip(np.asarray(rough, np.float32).reshape(h, w), 0, 1) * 255).astype(np.uint8)
+    Image.fromarray(rmap, "L").save(os.path.join(OUT, f"{name}_rough.png"), optimize=True)
     img = np.clip(color, 0, 255).reshape(h, w, 3).astype(np.uint8)
     Image.fromarray(img, "RGB").save(os.path.join(OUT, f"{name}_color.png"), optimize=True)
     hm = height.reshape(h, w).astype(np.float32)
@@ -163,7 +168,8 @@ def nymora(w=2048, h=1024):
     clouds = norm01(fbm(warp(p, 1.2, 70) * np.array([1, 1.6, 1], np.float32), 6, 2.5, 80))
     a = np.clip((clouds - 0.55) / 0.3, 0, 1)[:, None] * 0.85
     col = col * (1 - a) + np.array([246, 240, 255]) * a
-    save("nymora", col, hgt + a[:, 0] * 0.05, w, h, 4.0)
+    rough = np.where(sea, 0.22, 0.85) * (1 - a[:, 0]) + 0.65 * a[:, 0]
+    save("nymora", col, hgt + a[:, 0] * 0.05, w, h, 4.0, rough)
 
 
 def centaurus(w=2048, h=1024):
@@ -182,7 +188,7 @@ def centaurus(w=2048, h=1024):
     swirl = fbm(p * 8 + storm[:, None] * 3, 4, 1.0, 93)
     s = (smooth(storm, 0.0, 0.5))[:, None]
     col = col * (1 - s) + palette(swirl, [(0, (150, 62, 36)), (1, (232, 150, 96))]) * s
-    save("centaurus", col, t * 0.3 + storm * 0.2, w, h, 1.5)
+    save("centaurus", col, t * 0.3 + storm * 0.2, w, h, 1.5, 0.55 + fine * 0.15)
 
 
 def glacio(w=2048, h=1024):
@@ -198,7 +204,8 @@ def glacio(w=2048, h=1024):
     col = col * (1 - crack_mask[:, None] * 0.55) + np.array([70, 120, 170]) * crack_mask[:, None] * 0.55
     col = col * (1 - rock) + np.array([110, 116, 126]) * rock
     col = shade(col, crt)
-    save("glacio", col, hgt, w, h, 5.0)
+    rough = 0.3 + crack_mask * 0.4 + rock[:, 0] * 1.6
+    save("glacio", col, hgt, w, h, 5.0, rough)
 
 
 def nulus(w=2048, h=1024):
@@ -237,7 +244,9 @@ def aster(w=4096, h=2048):
     a = np.clip((clouds - 0.58) / 0.3, 0, 1)[:, None] * 0.8
     col = col * (1 - a) + np.array([250, 252, 255]) * a
     hgt = np.where(sea, 0.0, elev * 0.8) + a[:, 0] * 0.04
-    save("aster", col, hgt, w, h, 5.0)
+    rough = np.where(sea, 0.15, 0.85) * (1 - polar[:, 0]) + 0.35 * polar[:, 0]
+    rough = rough * (1 - a[:, 0]) + 0.65 * a[:, 0]                        # oceano liso, gelo meio, nuvem fosca
+    save("aster", col, hgt, w, h, 5.0, rough)
 
 
 # Luas: rocha com crateras, cada uma com a sua paleta (escuro, meio, claro) e quantidade de crateras.

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c55aa804a3f07a04a97952b63c0eb5f6, type: 3}
+  m_Name: Block_heavy_duty_daddy_body
+  m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.BlockDef
+  id: heavy_duty_daddy_body
+  type: 1
+  manufacturer: {fileID: 11400000, guid: 8341058e4b5f1ce48a9419f61138cca1, type: 2}
+  originClass: 2
+  multiclass: 0
+  size: 0
+  price: 24000
+  wholeShip: 1
+  hardpoints: 3
+  hardpointSizes: 000000000000000000000000
+  prefab: {fileID: 1421609400158560, guid: f4915c75958506e43a867b07b28b1525, type: 3}
+  classDef: {fileID: 11400000, guid: 883f00c4ed3e3224daad4c123a34350c, type: 2}

@@ -21,6 +21,7 @@ namespace PulseFactor
             public Mesh mesh;              // modelo proprio (senao, esfera com a cor)
             public Material material;
             public Texture2D ring;         // faixa radial do anel (opcional)
+            public bool rock;              // asteroide gigante (Grande Asteroide do Cinturao): malha de rocha, sem atmosfera
         }
 
         public List<Body> bodies = new();

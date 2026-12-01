@@ -139,6 +139,17 @@ namespace PulseFactor
             return e;
         }
 
+        // Botao X de fechar no canto superior direito de uma janela (ALPHA 2: todas as janelas, menos o terminal
+        // da estacao, que minimiza). O "voltar" das janelas continua.
+        public static Button CloseX(VisualElement box, Action onClose)
+        {
+            var b = new Button(onClose) { text = "X", tooltip = "Esc" };
+            b.AddToClassList("btn");
+            b.AddToClassList("window-close");
+            box.Add(b);
+            return b;
+        }
+
         // "01  CONTINUAR" no tema CRT; o texto puro no classico.
         public static string Num(int n, string text) => Crt ? $"{n:00}  {text}" : text;
 

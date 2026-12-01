@@ -83,11 +83,108 @@ namespace PulseFactor.Tests
             debug.Close();
         }
 
-        // Uma nave modular (pacote HiRez) em terceira pessoa e no cockpit.
+        // Troca de visao (2026-11-28): terceira pessoa, cabine e de volta, para conferir a camera da cabine.
+        [UnityTest]
+        public IEnumerator Capture_view_toggle()
+        {
+            GameBootstrap.OverrideShip = UnityEditor.AssetDatabase.LoadAssetAtPath<ShipModelDef>("Assets/_Project/Data/Ships/Model_heavy_duty_daddy.asset");
+            yield return LoadSlice();
+            GameBootstrap.OverrideShip = null;
+            var player = Object.FindAnyObjectByType<GameBootstrap>().Player;
+            var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
+            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+            yield return Shot("vt_1_third", hud);
+            player.CameraRig.SetMode(CameraRig.Mode.Cockpit);
+            yield return new WaitForSeconds(1f);
+            yield return Shot("vt_2_cockpit", hud);
+            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+            yield return new WaitForSeconds(1f);
+            yield return Shot("vt_3_third_again", hud);
+            // Docada (camera externa), como no print do autor.
+            var station = player.Sectors.Stations[0];
+            player.CameraRig.SetMode(CameraRig.Mode.Cockpit);
+            yield return null;
+            Assert.IsTrue(player.Docking.RestoreDocked(station, -1));
+            yield return new WaitForSeconds(9f);
+            var term = Object.FindAnyObjectByType<StationTerminal>();
+            if (term && term.IsOpen && !term.Minimized) term.ToggleMinimized();
+            yield return new WaitForSeconds(0.5f);
+            yield return Shot("vt_4_docked", hud);
+            var extra = new System.Text.StringBuilder();
+            foreach (var r in player.Ship.GetComponentsInChildren<Renderer>())
+                if (r.enabled && r.gameObject.layer == 0 && r.name != "Magna_Heavy_Duty_Daddy_Model") { extra.Append(r.name).Append(" | "); r.enabled = false; }
+            Debug.Log("[ViewToggle] desenhados alem do casco: " + extra);
+            yield return Shot("vt_5_docked_hull_only", hud);
+            int stuck = 0;
+            int layer = LayerMask.NameToLayer(CockpitCamera.LayerName);
+            foreach (var t in player.Ship.GetComponentsInChildren<Transform>(true)) if (t.gameObject.layer == layer) stuck++;
+            Debug.Log($"[ViewToggle] pecas presas na camada da cabine: {stuck}");
+        }
+
+        // Cabine olhando Aster de varios angulos (2026-11-28: o planeta sumia atras do ceu conforme a direcao; agora a
+        // cabine tem camera propria).
+        [UnityTest]
+        public IEnumerator Capture_cockpit_planet()
+        {
+            if (!File.Exists(SlicePath)) Assert.Ignore("Cena Slice ainda nao gerada");
+            GameBootstrap.SkipSave = true;
+            GameBootstrap.SkipIntro = true;
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(SlicePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return null;
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            var ship = player.Ship.transform;
+            var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
+            var planet = GameObject.Find("aster").GetComponent<ScaledProxy>();
+            player.CameraRig.SetMode(CameraRig.Mode.Cockpit);
+            foreach (var yaw in new[] { 0f, 12f, 24f, -18f })
+            {
+                var body = ship.GetComponent<Rigidbody>();
+                if (body) { body.isKinematic = true; body.angularVelocity = Vector3.zero; }
+                var rot = Quaternion.LookRotation(planet.Visual.position - ship.position) * Quaternion.Euler(-6f, yaw, 0f);
+                ship.rotation = rot;
+                if (body) body.rotation = rot;
+                yield return Shot($"cockpit_planet_{yaw:0}", hud);
+            }
+        }
+
+        // Fumaca volumetrica do Refugio de Kessel (2026-11-28): de fora e de dentro (cabine).
+        [UnityTest]
+        public IEnumerator Capture_pirate_smoke()
+        {
+            yield return LoadSlice();
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
+            var glacio = boot.galaxy.sectors.First(s => s.id == "cinturao"); // o Refugio mudou para o Cinturao (2026-11-30)
+            player.Sectors.Jump(glacio, glacio.gates[0].id);
+            yield return null;
+            var den = player.Sectors.Stations.First(st => st && st.DisplayId == "kessel_den");
+            var anchor = player.Ship.GetComponent<WorldAnchor>();
+            var body = player.Ship.GetComponent<Rigidbody>();
+            if (body) body.isKinematic = true;
+            int n = 0;
+            foreach (var (offset, mode) in new[] { (new Vector3(0f, 250f, -1400f), CameraRig.Mode.ThirdPerson), (new Vector3(300f, 40f, -700f), CameraRig.Mode.ThirdPerson),
+                         (new Vector3(-150f, 10f, -380f), CameraRig.Mode.Cockpit) })
+            {
+                var at = den.transform.TransformPoint(offset);
+                anchor.SetWorld(FloatingOrigin.Instance.ToWorld(at));
+                yield return null;
+                var rot = Quaternion.LookRotation(den.transform.position - player.Ship.transform.position);
+                player.Ship.transform.rotation = rot;
+                if (body) body.rotation = rot;
+                player.CameraRig.SetMode(mode);
+                yield return new WaitForSeconds(0.3f);
+                yield return Shot($"pirate_smoke_{n++}", hud);
+            }
+        }
+
+        // Uma nave do POLYGON (2026-12-01: a Duval Light; as do pacote HiRez sairam) em terceira pessoa e no cockpit.
         [UnityTest]
         public IEnumerator Capture_modular_ship()
         {
-            var model = UnityEditor.AssetDatabase.LoadAssetAtPath<ShipModelDef>("Assets/_Project/Data/Ships/Model_lancer.asset");
+            var model = UnityEditor.AssetDatabase.LoadAssetAtPath<ShipModelDef>("Assets/_Project/Data/Ships/Model_duval_light.asset");
             if (!File.Exists(SlicePath) || !model) Assert.Ignore("Cena ou naves modulares ainda nao geradas");
             GameBootstrap.SkipSave = true;
             GameBootstrap.SkipIntro = true;
@@ -103,45 +200,6 @@ namespace PulseFactor.Tests
             player.CameraRig.SetMode(CameraRig.Mode.Cockpit);
             yield return new WaitForSeconds(0.5f);
             yield return Shot("8_modular_cockpit", hud);
-        }
-
-        // Estacoes montadas com o kit: chegando em terceira pessoa e docado.
-        [UnityTest]
-        public IEnumerator Capture_kit_stations()
-        {
-            if (!File.Exists(SlicePath)) Assert.Ignore("Cena Slice ainda nao gerada");
-            GameBootstrap.SkipSave = true;
-            GameBootstrap.SkipIntro = true;
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(SlicePath, new LoadSceneParameters(LoadSceneMode.Single));
-            yield return null;
-            yield return null;
-            var boot = Object.FindAnyObjectByType<GameBootstrap>();
-            var player = boot.Player;
-            var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
-            var visits = new[] { ("venera", "helix_institute", 420.0), ("cinturao", "meridian_depot", 480.0), ("centaurus", "ptolemy_ring", 1500.0) };
-            foreach (var (sectorId, stationId, distance) in visits)
-            {
-                var sector = boot.galaxy.sectors.Find(s => s.id == sectorId);
-                player.Sectors.Load(sector, null);
-                yield return null;
-                var station = player.Sectors.Stations.Find(s => s.DisplayId == stationId);
-                if (!station) continue;
-                var pos = station.Position + new Unity.Mathematics.double3(distance * 0.5, distance * 0.45, -distance);
-                player.Ship.GetComponent<WorldAnchor>().SetWorld(pos);
-                FloatingOrigin.Instance.Rebase(pos);
-                yield return null;
-                player.Ship.transform.rotation = Quaternion.LookRotation(station.transform.position - player.Ship.transform.position);
-                player.Targets.Select(station);
-                player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
-                yield return Shot("9_station_" + stationId, hud);
-            }
-            // Docado na ultima (o anel).
-            var ring = player.Sectors.Stations.Find(s => s.DisplayId == "ptolemy_ring");
-            if (ring && player.Docking.RestoreDocked(ring, -1))
-            {
-                yield return new WaitForSeconds(3f);
-                yield return Shot("9_station_ring_docked", Object.FindAnyObjectByType<StationTerminal>().GetComponent<UIDocument>());
-            }
         }
 
         // Mapa de Tau Ceti: sistema, com rota, e o zoom num setor com estacoes elevadas.
@@ -199,6 +257,312 @@ namespace PulseFactor.Tests
             panels.Close();
         }
 
+        // Apollo nova (pecas POLYGON, 2026-11-26): chegando, docada na plataforma P e na M.
+        // Portais (2026-11-30): ativo de frente, um anuncio do GateAds e o portal desativado de Nulus (Epsilon Eridani).
+        [UnityTest]
+        public IEnumerator Capture_gates()
+        {
+            yield return LoadSlice();
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
+            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+            var gate = player.Sectors.Gates.First(g => g);
+            var eye = new GameObject("GateEye").transform;
+            eye.SetParent(gate.transform, false);
+            eye.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            yield return LookAtScreen(player, eye, 3500f);
+            yield return Shot("95a_gate_active", hud);
+            var ad = gate.GetComponentsInChildren<AdScreen>().First(a => a.GetComponentInParent<AdBoard>());
+            yield return LookAtScreen(player, ad.transform, 260f);
+            yield return Shot("95b_gate_ad", hud);
+            Object.Destroy(eye.gameObject);
+            var nulus = boot.galaxy.sectors.First(s => s.id == "nulus");
+            player.Sectors.Jump(nulus, nulus.gates[0].id);
+            yield return null;
+            var dormant = Object.FindObjectsByType<JumpGate>(FindObjectsSortMode.None).First(g => g.Dormant);
+            eye = new GameObject("GateEye").transform;
+            eye.SetParent(dormant.transform, false);
+            eye.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            yield return LookAtScreen(player, eye, 3500f);
+            yield return Shot("95c_gate_dormant", hud);
+            Object.Destroy(eye.gameObject);
+        }
+
+        // Pacotes visuais (2026-12-01): a estacao principal de cada setor com a nave na frente, o sol de lado, e o
+        // planeta. PF_SHOT_TAG prefixa os arquivos para comparar antes e depois.
+        [UnityTest]
+        public IEnumerator Capture_visual_pass()
+        {
+            yield return LoadSlice();
+            string tag = System.Environment.GetEnvironmentVariable("PF_SHOT_TAG") ?? "vis";
+            if (System.Environment.GetEnvironmentVariable("PF_NO_TAA") == "1") GraphicsOptions.TemporalAA = false;
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            var ship = player.Ship.transform;
+            var only = System.Environment.GetEnvironmentVariable("PF_SECTORS");
+            foreach (var id in (only ?? "aster,venera,glacio,cinturao,nulus").Split(','))
+            {
+                var sector = boot.galaxy.sectors.Find(s => s.id == id);
+                player.Sectors.Jump(sector, sector.gates[0].id);
+                yield return null;
+                yield return null;
+                var station = player.Sectors.Stations.FirstOrDefault(s => s && s.DisplayId == id + "_federal_station") ?? player.Sectors.Stations.FirstOrDefault(s => s);
+                if (!station) continue;
+                var bounds = new Bounds(station.transform.position, Vector3.zero);
+                foreach (var r in station.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+                var sun = ((Vector3)sector.sunDirection).normalized;
+                var side = Vector3.Cross(sun, Vector3.up).normalized;
+                var dir = (sun + side * 0.6f + Vector3.up * 0.3f).normalized;
+                // Pela posicao de mundo da estacao (o transform da nave ainda nao acompanha o salto neste quadro).
+                var off = bounds.center - station.transform.position + dir * Mathf.Max(400f, bounds.extents.magnitude * 1.5f);
+                var world = station.GetComponent<WorldAnchor>().World + new Unity.Mathematics.double3(off.x, off.y, off.z);
+                player.Ship.GetComponent<WorldAnchor>().SetWorld(world);
+                FloatingOrigin.Instance.Rebase(world);
+                yield return null;
+                bounds = new Bounds(station.transform.position, Vector3.zero);
+                foreach (var r in station.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+                for (int f = 0; f < 30; f++)
+                {
+                    ship.rotation = Quaternion.LookRotation(bounds.center - ship.position) * Quaternion.Euler(4f, 14f, 0f);
+                    player.Ship.GetComponent<Rigidbody>().rotation = ship.rotation;
+                    player.Ship.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+                    player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+                    yield return null;
+                }
+                var sunLight = RenderSettings.sun;
+                Debug.Log($"[VisPass] {id}: estacao {station.DisplayId} raio {bounds.extents.magnitude:0} dist {(bounds.center - ship.position).magnitude:0} sol {(sunLight ? sunLight.intensity : -1):0.00} {(sunLight ? sunLight.color : Color.clear)}");
+                yield return Shot($"{tag}_{id}_station", null);
+                // Contra o sol, com a estacao na frente dele: raios de luz recortados pela estrutura.
+                if (System.Environment.GetEnvironmentVariable("PF_RAYS") == "1")
+                {
+                    var back = -sun * Mathf.Max(500f, bounds.extents.magnitude * 2.2f) + Vector3.up * bounds.extents.magnitude * 0.15f;
+                    var rw = station.GetComponent<WorldAnchor>().World + new Unity.Mathematics.double3(back.x, back.y, back.z);
+                    player.Ship.GetComponent<WorldAnchor>().SetWorld(rw);
+                    FloatingOrigin.Instance.Rebase(rw);
+                    yield return null;
+                    for (int f = 0; f < 30; f++)
+                    {
+                        ship.rotation = Quaternion.LookRotation(sun);
+                        player.Ship.GetComponent<Rigidbody>().rotation = ship.rotation;
+                        player.Ship.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+                        player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+                        yield return null;
+                    }
+                    yield return Shot($"{tag}_{id}_rays", null);
+                    GraphicsOptions.SunRays = false;
+                    yield return Shot($"{tag}_{id}_rays_off", null);
+                    GraphicsOptions.SunRays = true;
+                }
+                // Contra o sol: o casco pega a cor do ceu nos reflexos.
+                ship.rotation = Quaternion.LookRotation((-sun + Vector3.Cross(sun, Vector3.up).normalized * 0.9f).normalized);
+                player.Ship.GetComponent<Rigidbody>().rotation = ship.rotation;
+                for (int f = 0; f < 20; f++) { player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson); yield return null; }
+                yield return Shot($"{tag}_{id}_ship", null);
+            }
+            // Planetas vistos de lado (metade dia, metade noite): terminador, por do sol e luzes de cidade.
+            foreach (var id in (System.Environment.GetEnvironmentVariable("PF_PLANETS") ?? "aster,centaurus").Split(','))
+            {
+                var sector = boot.galaxy.sectors.Find(s => s.id == id);
+                player.Sectors.Jump(sector, sector.gates[0].id);
+                yield return null;
+                var body = Object.FindObjectsByType<CelestialBody>(FindObjectsSortMode.None).First(b => b.Id == id);
+                var sun = ((Vector3)sector.sunDirection).normalized;
+                var dir = (Vector3.Cross(sun, Vector3.up).normalized + sun * 0.15f).normalized;
+                var pos = body.Position + (Unity.Mathematics.double3)(Unity.Mathematics.float3)(dir * (float)(body.Radius * 2.6));
+                player.Ship.GetComponent<WorldAnchor>().SetWorld(pos);
+                FloatingOrigin.Instance.Rebase(pos);
+                yield return null;
+                for (int f = 0; f < 40; f++)
+                {
+                    ship.rotation = Quaternion.LookRotation(body.Position.ToLocal(FloatingOrigin.Instance.Origin) - ship.position);
+                    player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+                    yield return null;
+                }
+                yield return Shot($"{tag}_{id}_terminator", null);
+                if (body.Rock)
+                {
+                    // Dentro do halo, perto de uma rocha: quantas viraram asteroides e quantas tem minerio.
+                    var halo = Object.FindObjectsByType<Asteroid>(FindObjectsSortMode.None).Where(x => x.name == "HaloAsteroid").ToList();
+                    Debug.Log($"[Halo] {id}: {halo.Count} asteroides do halo por perto, {halo.Count(x => x.HasResource)} com minerio"); var fog = GameObject.Find("RockFog"); var sc = Object.FindAnyObjectByType<AsteroidScatter>(); Debug.Log($"[Halo] nevoa {(fog ? fog.transform.position + " escala " + fog.transform.lossyScale.x + " ativa " + fog.GetComponent<Renderer>().enabled + " dust " + GraphicsOptions.FieldDust : "nenhuma")} cam {Camera.main.transform.position} far {Camera.main.farClipPlane} rochas {(sc ? sc.RockCount : -1)} halo0 {(halo.Count > 0 ? halo[0].transform.position.ToString() : "-")}");
+                    var inner = body.Position + (Unity.Mathematics.double3)(Unity.Mathematics.float3)(dir * (float)(body.Radius * 1.5));
+                    player.Ship.GetComponent<WorldAnchor>().SetWorld(inner);
+                    FloatingOrigin.Instance.Rebase(inner);
+                    for (int f = 0; f < 40; f++)
+                    {
+                        ship.rotation = Quaternion.LookRotation(body.Position.ToLocal(FloatingOrigin.Instance.Origin) - ship.position);
+                        player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+                        yield return null;
+                    }
+                    halo = Object.FindObjectsByType<Asteroid>(FindObjectsSortMode.None).Where(x => x.name == "HaloAsteroid").ToList();
+                    Debug.Log($"[Halo] {id} a 1,5 raio: {halo.Count} asteroides do halo por perto, {halo.Count(x => x.HasResource)} com minerio");
+                    yield return Shot($"{tag}_{id}_halo", null);
+                    var fogR = GameObject.Find("RockFog").GetComponent<Renderer>(); fogR.enabled = false;
+                    yield return Shot($"{tag}_{id}_halo_nofog", null);
+                    fogR.enabled = true;
+                }
+            }
+        }
+
+        // Nave a uma distancia da tela, de frente para ela (a tela olha para -Z local).
+        static IEnumerator LookAtScreen(PlayerContext player, Transform screen, float dist)
+        {
+            var ship = player.Ship.transform;
+            var at = screen.position - screen.forward * dist + Vector3.down * 10f;
+            var delta = at - ship.position;
+            var world = player.Ship.GetComponent<WorldAnchor>().World + new Unity.Mathematics.double3(delta.x, delta.y, delta.z);
+            player.Ship.GetComponent<WorldAnchor>().SetWorld(world);
+            FloatingOrigin.Instance.Rebase(world);
+            yield return null;
+            ship.rotation = Quaternion.LookRotation(screen.position - ship.position);
+            player.Ship.GetComponent<Rigidbody>().rotation = ship.rotation;
+            player.Ship.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+            yield return new WaitForSeconds(1.5f);
+        }
+
+        // Covil pirata com as telas vandalizadas (2026-11-27).
+        [UnityTest]
+        public IEnumerator Capture_pirate_ads()
+        {
+            yield return LoadSlice();
+            var player = Object.FindAnyObjectByType<GameBootstrap>().Player;
+            var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
+            var glacio = Object.FindAnyObjectByType<GameBootstrap>().galaxy.sectors.First(s => s.id == "cinturao"); // Refugio no Cinturao (2026-11-30)
+            player.Sectors.Jump(glacio, glacio.gates[0].id);
+            yield return null;
+            var den = player.Sectors.Stations.First(st => st && st.DisplayId == "kessel_den");
+            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+            var screens = den.GetComponentsInChildren<AdScreen>();
+            yield return LookAtScreen(player, screens[0].transform, 140f);
+            yield return Shot("98_pirate_ad", hud);
+            yield return LookAtScreen(player, screens[^1].transform, 90f);
+            yield return Shot("98b_pirate_ad_vertical", hud);
+
+            // Boas-vindas do covil (playtest ALPHA 2): comeca federal, e invadida e abre o terminal vermelho.
+            Assert.IsTrue(player.Docking.RestoreDocked(den, 0), "doca livre no covil");
+            var terminalDoc = Object.FindAnyObjectByType<StationTerminal>().GetComponent<UIDocument>();
+            var term = Object.FindAnyObjectByType<StationTerminal>();
+            if (!term.IsOpen) term.OpenWithWelcome();
+            yield return new WaitForSecondsRealtime(1.9f);
+            yield return Shot("99a_pirate_welcome_federal", terminalDoc);
+            yield return new WaitForSecondsRealtime(1.4f);
+            yield return Shot("99b_pirate_welcome_hacked", terminalDoc);
+            yield return new WaitForSecondsRealtime(2.2f);
+            yield return Shot("99c_pirate_welcome_name", terminalDoc);
+            yield return new WaitForSecondsRealtime(3.5f);
+            yield return Shot("99d_pirate_terminal_red", terminalDoc);
+            player.Docking.Undock();
+            // O Covil Negro saiu do jogo (2026-11-30): o entreposto pirata "Restroom" vira depois.
+        }
+
+        // Telas de terminal ambar da cabine (2026-11-27): olhando para os consoles laterais e a moldura da esquerda.
+        [UnityTest]
+        public IEnumerator Capture_cockpit_terminals()
+        {
+            yield return LoadSlice();
+            var player = Object.FindAnyObjectByType<GameBootstrap>().Player;
+            var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
+            player.CameraRig.SetMode(CameraRig.Mode.Cockpit);
+            yield return new WaitForSeconds(1.5f);
+            yield return Shot("99a_cockpit_front", hud);
+            var cam = player.CameraRig.transform;
+            player.CameraRig.enabled = false;
+            var ship = player.Ship.transform;
+            foreach (var (name, pitch, yaw) in new[] { ("99b_cockpit_left", 35f, -70f), ("99c_cockpit_right", 35f, 70f), ("99d_cockpit_frame", 30f, -38f) })
+            {
+                cam.rotation = ship.rotation * Quaternion.Euler(pitch, yaw, 0f);
+                yield return new WaitForSeconds(0.6f);
+                yield return Shot(name, hud);
+            }
+            player.CameraRig.enabled = true;
+        }
+
+        // Pouso em primeira pessoa (2026-11-27): a camera nao atravessa a cabine; corta por tras do efeito de monitor
+        // (linha, tela ambar com o nome da camera, abre ja de fora). Na decolagem volta para a cabine do mesmo jeito.
+        [UnityTest]
+        public IEnumerator Capture_view_switch()
+        {
+            yield return LoadSlice();
+            var player = Object.FindAnyObjectByType<GameBootstrap>().Player;
+            var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
+            var apollo = player.Sectors.Stations.Find(s => s.DisplayId == "apollo");
+            var near = apollo.Position + new Unity.Mathematics.double3(0, 300, -900);
+            player.Ship.GetComponent<WorldAnchor>().SetWorld(near);
+            FloatingOrigin.Instance.Rebase(near);
+            yield return null;
+            player.CameraRig.SetMode(CameraRig.Mode.Cockpit);
+            player.Docking.RequestDock();
+            yield return null;
+            Assert.IsNotNull(player.Docking.Dock, "doca concedida");
+            var pad = player.Docking.Dock.transform;
+            var above = pad.position + pad.up * 40f;
+            player.Ship.GetComponent<WorldAnchor>().SetWorld(FloatingOrigin.Instance.ToWorld(above));
+            player.Ship.transform.rotation = Quaternion.LookRotation(pad.forward, pad.up);
+            player.Ship.GetComponent<Rigidbody>().rotation = player.Ship.transform.rotation;
+            float t0 = Time.unscaledTime;
+            while (player.Docking.Current != DockingAutopilot.Phase.Landing && Time.unscaledTime - t0 < 5f) yield return null;
+            Assert.AreEqual(DockingAutopilot.Phase.Landing, player.Docking.Current, "pouso comecou");
+            yield return new WaitForSecondsRealtime(0.12f);
+            yield return Shot("98a_switch_line", hud);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Assert.AreEqual(CameraRig.Mode.Dock, player.CameraRig.CurrentMode, "cortou para a camera de fora");
+            yield return Shot("98b_switch_screen", hud);
+            yield return new WaitForSecondsRealtime(0.32f);
+            yield return Shot("98c_switch_open", hud);
+            yield return new WaitForSecondsRealtime(1.2f);
+            yield return Shot("98d_switch_landing", hud);
+        }
+
+        // Propulsores (2026-11-26): chama, brilho e esteira com a nave acelerando; lampejo das luzes das asas.
+        [UnityTest]
+        public IEnumerator Capture_thrusters()
+        {
+            yield return LoadSlice();
+            var player = Object.FindAnyObjectByType<GameBootstrap>().Player;
+            var hud = Object.FindAnyObjectByType<ScreenHud>().GetComponent<UIDocument>();
+            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+            yield return new WaitForSeconds(0.5f);
+            yield return Shot("89_thrusters_cold", hud); // parado: boca do motor escura
+            player.Ship.ThrottleOverride = 1f;
+            yield return new WaitForSeconds(0.6f);
+            yield return Shot("89b_thrusters_heating", hud); // esquentando: chama abaixo de 50%, sem rastro
+            yield return new WaitForSeconds(2.4f);
+            yield return Shot("90_thrusters_behind", hud);
+            // Curva para a direita: o jato e a esteira devem fazer curva (ficam no espaco), a chama segue o bocal.
+            player.Ship.AimOverride = (player.Ship.transform.forward + player.Ship.transform.right * 1.2f).normalized;
+            yield return new WaitForSeconds(1.2f);
+            yield return Shot("90b_thrusters_turning", hud);
+            player.Ship.AimOverride = null;
+            player.CameraRig.SetMode(CameraRig.Mode.Showcase);
+            yield return new WaitForSeconds(9f); // a vitrine gira ate ficar de lado/atras
+            yield return Shot("91_thrusters_side", hud);
+            yield return new WaitForSeconds(2.5f);
+            yield return Shot("92_thrusters_rear_side", hud);
+            // Espera um lampejo das luzes das asas.
+            for (float t = 0f; t < 4f; t += Time.deltaTime)
+            {
+                bool flash = false;
+                foreach (var r in player.Ship.GetComponentsInChildren<MeshRenderer>())
+                    if (r.name == "NavGlow" && r.enabled) flash = true;
+                if (flash) break;
+                yield return null;
+            }
+            yield return Shot("93_nav_lights", hud);
+            player.Ship.ThrottleOverride = null;
+            // Riscos da dobra (poeira esticada com cores), ligados a forca so para a foto.
+            var streaks = Object.FindAnyObjectByType<SpaceDust>();
+            if (streaks)
+            {
+                streaks.PreviewWarp = true;
+                player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+                yield return new WaitForSeconds(1.5f);
+                yield return Shot("94_warp_streaks", hud);
+                player.CameraRig.SetMode(CameraRig.Mode.Cockpit);
+                yield return new WaitForSeconds(0.5f);
+                yield return Shot("95_warp_streaks_cockpit", hud);
+            }
+        }
+
         // Dobra guiada: alinhando, carregando e viajando.
         [UnityTest]
         public IEnumerator Capture_guided_warp()
@@ -253,8 +617,154 @@ namespace PulseFactor.Tests
             var open = field.Center + new Unity.Mathematics.double3(2e5, 0, 2e5);
             player.Ship.GetComponent<WorldAnchor>().SetWorld(open);
             FloatingOrigin.Instance.Rebase(open);
-            yield return new WaitForSeconds(0.5f);
+            yield return new WaitForSeconds(1.5f);
+            var scatter = Object.FindAnyObjectByType<AsteroidScatter>();
+            Debug.Log($"[Snapshot] rochas soltas: {(scatter ? scatter.RockCount : -1)} · pronto {AsteroidLooks.Ready}");
             yield return Shot("21_loose_asteroids", hud);
+        }
+
+        // Pacote visual 4 (2026-12-01): poeira dos campos de asteroides, de fora (de lado para o sol) e de dentro
+        // (olhando para o sol), com e sem a poeira.
+        [UnityTest]
+        public IEnumerator Capture_field_dust()
+        {
+            yield return LoadSlice();
+            string tag = System.Environment.GetEnvironmentVariable("PF_SHOT_TAG") ?? "dust";
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            var ship = player.Ship.transform;
+            foreach (var sector in boot.galaxy.sectors.Where(s => s.fields.Count > 0).Take(3))
+            {
+                foreach (bool on in new[] { true, false })
+                {
+                    GraphicsOptions.FieldDust = on;
+                    player.Sectors.Jump(sector, sector.gates[0].id);
+                    yield return null;
+                    var field = player.Sectors.Fields[0];
+                    var sun = ((Vector3)sector.sunDirection).normalized;
+                    var side = Vector3.Cross(sun, Vector3.up).normalized;
+                    float rad = field.Def.radius;
+                    foreach (var (name, offset, look) in new[]
+                             {
+                                 ("out", side * rad * 1.9f + Vector3.up * rad * 0.25f, (Vector3?)null),
+                                 ("in", -sun * rad * 0.3f, (Vector3?)sun),
+                             })
+                    {
+                        var pos = field.Center + new Unity.Mathematics.double3(offset.x, offset.y, offset.z);
+                        player.Ship.GetComponent<WorldAnchor>().SetWorld(pos);
+                        FloatingOrigin.Instance.Rebase(pos);
+                        yield return null;
+                        for (int f = 0; f < 30; f++)
+                        {
+                            var dir = look ?? field.Center.ToLocal(FloatingOrigin.Instance.Origin) - ship.position;
+                            ship.rotation = Quaternion.LookRotation(dir);
+                            player.Ship.GetComponent<Rigidbody>().rotation = ship.rotation;
+                            player.Ship.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+                            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+                            yield return null;
+                        }
+                        yield return Shot($"{tag}_{sector.id}_{name}_{(on ? "on" : "off")}", null);
+                    }
+                }
+            }
+            GraphicsOptions.FieldDust = true;
+        }
+
+        // Pacote visual 5 (2026-12-01): impactos no escudo da nave do jogador (onda de hexagonos).
+        [UnityTest]
+        public IEnumerator Capture_shield_hits()
+        {
+            yield return LoadSlice();
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            var ship = player.Ship.transform;
+            var open = player.Ship.GetComponent<WorldAnchor>().World + new Unity.Mathematics.double3(0, 3000, 0);
+            player.Ship.GetComponent<WorldAnchor>().SetWorld(open);
+            FloatingOrigin.Instance.Rebase(open);
+            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+            yield return new WaitForSeconds(0.5f);
+            ShieldShell.Hit(player.Health, ship.position + ship.right * 30f + ship.up * 3f);
+            yield return new WaitForSeconds(0.05f);
+            yield return Shot("96a_shield_hit", null);
+            yield return new WaitForSeconds(0.25f);
+            ShieldShell.Hit(player.Health, ship.position - ship.right * 30f + ship.forward * 10f);
+            yield return Shot("96b_shield_wave", null);
+            yield return new WaitForSeconds(0.2f);
+            ShieldShell.Hit(player.Health, ship.position + ship.up * 30f - ship.forward * 5f);
+            yield return Shot("96c_shield_three", null);
+        }
+
+        // Pacote visual 6 (2026-12-01): explosao de nave em camadas, em 4 momentos. A explosao e da propria nave do
+        // jogador (copias do casco); a camera recua para ver de fora.
+        [UnityTest]
+        public IEnumerator Capture_ship_explosion()
+        {
+            yield return LoadSlice();
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            var ship = player.Ship.transform;
+            var anchor = player.Ship.GetComponent<WorldAnchor>();
+            var open = anchor.World + new Unity.Mathematics.double3(0, 3000, 0);
+            anchor.SetWorld(open);
+            FloatingOrigin.Instance.Rebase(open);
+            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+            yield return new WaitForSeconds(0.3f);
+            var forward = ship.forward;
+            ShipExplosion.Spawn(player.Ship.gameObject, Vector3.zero, new Color(1f, 0.55f, 0.2f));
+            var back = anchor.World + new Unity.Mathematics.double3(forward.x, forward.y - 0.12f, forward.z) * -150.0;
+            anchor.SetWorld(back);
+            FloatingOrigin.Instance.Rebase(back);
+            foreach (var (wait, name) in new[] { (0.12f, "97a_explosion_flash"), (0.45f, "97b_explosion_pops"), (1.2f, "97c_explosion_debris"), (2.5f, "97d_explosion_smoke") })
+            {
+                yield return new WaitForSeconds(wait);
+                var ex = GameObject.Find("ShipExplosion");
+                Debug.Log($"[ExplosionShot] {name}: explosao {(ex ? ex.transform.position.ToString() : "nenhuma")} nave {ship.position} cam {Camera.main.transform.position} fwd {Camera.main.transform.forward}");
+                yield return Shot(name, null);
+            }
+        }
+
+        // Rochas com minerio (2026-12-01): uma de cada recurso, mais a rocha padrao, em fila na frente da nave.
+        [UnityTest]
+        public IEnumerator Capture_ore_rocks()
+        {
+            yield return LoadSlice();
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            var ship = player.Ship.transform;
+            // Venera: longe dos planetas, sol forte e sem eclipse.
+            var venera = boot.galaxy.sectors.Find(s => s.id == "venera");
+            player.Sectors.Jump(venera, venera.gates[0].id);
+            yield return null;
+            player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+            var sun = ((Vector3)venera.sunDirection).normalized;
+            for (int f = 0; f < 30; f++)
+            {
+                ship.rotation = Quaternion.LookRotation((Vector3.Cross(sun, Vector3.up).normalized * 0.8f - sun).normalized);
+                player.Ship.GetComponent<Rigidbody>().rotation = ship.rotation;
+                player.Ship.GetComponent<Rigidbody>().linearVelocity = Vector3.zero;
+                player.CameraRig.SetMode(CameraRig.Mode.ThirdPerson);
+                yield return null;
+            }
+            Debug.Log($"[Ore] sombra do sol {SunLight.Shade:0.00}");
+            var cam = Camera.main.transform;
+            var ids = new[] { null, "iron", "copper", "gold", "platinum", "cobalt", "titanium", "ice", "liborium" };
+            var rocks = new System.Collections.Generic.List<GameObject>();
+            for (int i = 0; i < ids.Length; i++)
+            {
+                var res = ids[i] == null ? null : boot.resources.Find(r => r && r.id == ids[i]);
+                var go = new GameObject("OreRock_" + (ids[i] ?? "none"));
+                AsteroidLooks.Dress(go, true, AsteroidLooks.MaterialFor(res));
+                int row = i / 3, col = i % 3;
+                go.transform.position = cam.position + cam.forward * 120f + cam.right * ((col - 1) * 30f) + cam.up * ((1 - row) * 22f);
+                go.transform.localScale = Vector3.one * 20f;
+                go.transform.rotation = Quaternion.Euler(i * 37f, i * 71f, 0f);
+                rocks.Add(go);
+            }
+            var sunL = RenderSettings.sun;
+            Debug.Log($"[Ore] sol {(sunL ? sunL.intensity + " " + sunL.transform.forward : "nenhum")} cam {cam.forward}");
+            yield return null;
+            yield return Shot("98_ore_rocks", null);
+            foreach (var r in rocks) Object.Destroy(r);
         }
 
         // Tema Terminal CRT: HUD, mapa, terminal docado e cabine, em fosforo verde e ambar.
@@ -486,10 +996,64 @@ namespace PulseFactor.Tests
         }
 
         // ALPHA 1 (post e pagina): estacoes de cada corporacao vistas de fora e o terminal em cada aba (estaleiro).
+        // Estaleiro novo (2026-11-27): DISPONIVEIS, ARMAMENTOS (encaixe, arma escolhida, confirmacao) e CUSTOMIZACAO.
+        [UnityTest]
+        public IEnumerator Capture_shipyard_overhaul()
+        {
+            LogAssert.ignoreFailingMessages = true; // "Screen position out of view frustum" do SendMouseEvents no batch
+            GameBootstrap.SkipSave = true;
+            GameBootstrap.SkipIntro = true;
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(SlicePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return null;
+            var boot = Object.FindAnyObjectByType<GameBootstrap>();
+            var player = boot.Player;
+            player.Wallet.Add(50000);
+            var federal = player.Sectors.Stations.Find(s => s.DisplayId == "federal_aster");
+            Assert.IsTrue(federal && player.Docking.RestoreDocked(federal, -1), "docou na federal");
+            var term = Object.FindAnyObjectByType<StationTerminal>();
+            // Espera a tela de boas-vindas abrir o terminal sozinha (senao ela volta para o MERCADO no meio das fotos).
+            for (float t = 0f; t < 15f && !term.IsOpen; t += Time.deltaTime) yield return null;
+            yield return new WaitForSeconds(1f);
+            if (!term.IsOpen) term.Open();
+            var doc = term.GetComponent<UIDocument>();
+            var select = typeof(StationTerminal).GetMethod("SelectTab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var tabType = typeof(StationTerminal).GetNestedType("Tab", System.Reflection.BindingFlags.NonPublic);
+            select.Invoke(term, new[] { System.Enum.Parse(tabType, "Shipyard") });
+            yield return new WaitForSeconds(1.5f);
+            yield return Shot("77a_shipyard_buy", doc);
+            Button Find(string text) => doc.rootVisualElement.Query<Button>().ToList().Find(x => x.text == text);
+            var weapons = Find(Loc.T("shipyard.mode_weapons"));
+            Assert.IsNotNull(weapons, "aba ARMAMENTOS");
+            Click(weapons);
+            yield return new WaitForSeconds(1.5f);
+            yield return Shot("77b_shipyard_armaments", doc);
+            var item = doc.rootVisualElement.Query<Button>(className: "list-item").ToList().Find(x => x.Q<Label>(className: "list-item-name")?.text.Contains("MK-II") == true);
+            Assert.IsNotNull(item, "arma MK-II na lista");
+            Click(item);
+            yield return new WaitForSeconds(1.5f);
+            yield return Shot("77c_shipyard_weapon_picked", doc);
+            Click(Find(Loc.T("shipyard.buy")));
+            yield return new WaitForSeconds(0.4f);
+            yield return Shot("77d_shipyard_weapon_confirm", doc);
+            Click(Find(Loc.T("shipyard.confirm")));
+            yield return new WaitForSeconds(1.2f);
+            yield return Shot("77e_shipyard_weapon_bought", doc);
+            Assert.AreEqual(1, player.Weapons.Loadout.slots[0].tier, "comprou MK-II");
+            Click(Find(Loc.T("shipyard.mode_modify")));
+            yield return null;
+            Click(Find(Loc.T("shipyard.paint_custom")));
+            yield return new WaitForSeconds(1.5f);
+            yield return Shot("77f_shipyard_customization", doc);
+        }
+
         [UnityTest]
         public IEnumerator Capture_alpha1()
         {
             if (!File.Exists(SlicePath)) Assert.Ignore("Cena Slice ainda nao gerada");
+            // So fotos: o "Screen position out of view frustum" do sistema de mouse da Unity (camera trocando de
+            // tamanho no meio da troca de cena) nao derruba o teste.
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             GameBootstrap.SkipSave = true;
             GameBootstrap.SkipIntro = true;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(SlicePath, new LoadSceneParameters(LoadSceneMode.Single));
@@ -532,17 +1096,44 @@ namespace PulseFactor.Tests
                 var doc = term.GetComponent<UIDocument>();
                 var select = typeof(StationTerminal).GetMethod("SelectTab", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
                 var tabType = typeof(StationTerminal).GetNestedType("Tab", System.Reflection.BindingFlags.NonPublic);
-                foreach (var (tab, file) in new[] { ("Market", "71_terminal_market"), ("Contracts", "72_terminal_contracts"), ("Services", "73_terminal_services"),
-                             ("Shipyard", "74_terminal_shipyard"), ("Storage", "75_terminal_storage") })
+                foreach (var (tab, file) in new[] { ("Market", "71_terminal_market"), ("Trade", "71b_terminal_trade"), ("Contracts", "72_terminal_contracts"), ("Services", "73_terminal_services"),
+                             ("Shipyard", "74_terminal_shipyard"), ("Modules", "74b_terminal_modules"), ("Storage", "75_terminal_storage") })
                 {
                     select.Invoke(term, new[] { System.Enum.Parse(tabType, tab) });
                     yield return new WaitForSeconds(tab == "Shipyard" ? 1.5f : 0.3f);
                     yield return Shot(file, doc);
+                    if (tab == "Trade")
+                    {
+                        // Sub-aba SISTEMA, ordenada pelo preco de venda.
+                        var sysTab = doc.rootVisualElement.Query<Button>().ToList().Find(b => b.text == Loc.T("trade.system"));
+                        Click(sysTab);
+                        yield return null;
+                        var sellCol = doc.rootVisualElement.Query<Button>(className: "trade-sort").ToList().Find(b => b.text.StartsWith(Loc.T("trade.col_sell")));
+                        Click(sellCol);
+                        yield return new WaitForSeconds(0.3f);
+                        yield return Shot("71c_terminal_trade_system", doc);
+                    }
                 }
+                // Terminal minimizado (TAB) com o mapa aberto por cima.
+                term.SetMinimized(true);
+                var map = Object.FindAnyObjectByType<SystemMapView>();
+                map.Open();
+                yield return new WaitForSeconds(0.6f);
+                yield return Shot("76_terminal_minimized_map", map.GetComponent<UIDocument>());
+                map.Close();
+                term.SetMinimized(false);
             }
         }
 
         // Camera numa textura, interface (o painel do documento) em outra, e as duas somadas num PNG.
+        static void Click(Button b)
+        {
+            if (b == null) return;
+            using var e = NavigationSubmitEvent.GetPooled();
+            e.target = b;
+            b.SendEvent(e);
+        }
+
         static IEnumerator Shot(string name, UIDocument ui)
         {
             // Os paineis de terceira pessoa ficam num documento proprio (ShipPanels): entram na foto junto.
@@ -573,7 +1164,8 @@ namespace PulseFactor.Tests
             for (int i = 0; i < 4; i++) yield return null;
 
             cam.targetTexture = scene;
-            cam.Render();
+            // Varias vezes: o antisserrilhado temporal (TAA) precisa de alguns quadros de historico.
+            for (int i = 0; i < 8; i++) cam.Render();
             cam.targetTexture = null;
             var frame = Read(scene);
             var a = frame.GetPixels();

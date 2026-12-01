@@ -40,6 +40,7 @@ namespace PulseFactor.EditorTools
             config.startingCredits = 0; // os 1.000 cr chegam no fim da abertura (Sable)
             EditorUtility.SetDirty(config);
 
+            WorldsStationFactory.EnsureAll(); // estacoes novas do Sci-Fi Worlds (so as que faltam)
             var galaxy = BuildGalaxy(res);
             var mats = BuildMaterials();
             BuildLocalization();
@@ -59,10 +60,14 @@ namespace PulseFactor.EditorTools
         // Ordem da lista do mercado: minerios primeiro, depois produtos.
         static readonly string[] Goods =
         {
-            "iron", "ice", "coal", "copper", "titanium", "cobalt",
+            "iron", "ice", "copper", "titanium", "cobalt", "platinum", "gold", "liborium",
             "water", "scrap", "rations", "solid_fuel", "construction", "medical",
-            "energy_cells", "alloys", "ship_parts", "processors",
+            "energy_cells", "alloys", "ship_parts", "processors", "smoosh", "mush_water", "gregs",
         };
+
+        // Ilegais (precos do autor, 2026-12-01): Smoosh; Mush Water (agua com alucinogenos); Gregs (alucinogeno muito
+        // forte). Por enquanto so no Refugio de Kessel, sem estoque, ate existirem outros pontos de compra e venda.
+        static readonly (string id, int price)[] Illegal = { ("smoosh", 750), ("mush_water", 350), ("gregs", 530) };
 
         static Dictionary<string, ResourceDef> LoadResources()
         {
@@ -72,8 +77,22 @@ namespace PulseFactor.EditorTools
                 var r = AssetDatabase.LoadAssetAtPath<ResourceDef>(AssetDatabase.GUIDToAssetPath(guid));
                 dict[r.id] = r;
             }
+            foreach (var (id, price) in Illegal)
+            {
+                if (dict.Count == 0) break;
+                if (!dict.TryGetValue(id, out var r))
+                {
+                    r = ScriptableObject.CreateInstance<ResourceDef>();
+                    r.id = id;
+                    AssetDatabase.CreateAsset(r, $"{Root}/Data/Resources/Resource_{id}.asset");
+                    dict[id] = r;
+                }
+                r.illegal = true;
+                r.basePrice = price;
+                EditorUtility.SetDirty(r);
+            }
             if (dict.Count < Goods.Length) throw new System.InvalidOperationException("Rode 'PulseFactor/Generate Primitive Blocks' antes.");
-            if (!AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_rapidfire_starter.asset"))
+            if (!AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_pioneer.asset"))
                 throw new System.InvalidOperationException("Naves novas ainda nao geradas: rode 'PulseFactor/Generate Primitive Blocks' antes (depois que o Unity terminar de compilar).");
             return dict;
         }
@@ -93,119 +112,54 @@ namespace PulseFactor.EditorTools
             var glacio = Sector("glacio", 0.77f, 145f);
             var nulus = Sector("nulus", 0.87f, 350f);
 
+            // Corpos e campos de cada setor. As estacoes entram mais abaixo (as do Sci-Fi Worlds); as do pre-alpha
+            // sairam do projeto em 2026-12-01.
             // Venera: o planeta mais proximo da estrela, dourado; lua Calico.
             Body(venera, "venera", null, 1.1e7, 0, 0, new Color(0.85f, 0.65f, 0.35f));
             Body(venera, "calico", "venera", 2.4e6, 6e8, 200, new Color(0.72f, 0.64f, 0.55f));
-            Station(venera, "magna", "magna", StationStyle.Industrial, Standard, "venera", 2.2e7, 90, r,
-                Sell("copper", 1f), Sell("construction", 0.95f), Sell("alloys", 0.95f), Sell("ship_parts", 0.95f), Sell("solid_fuel", 0.95f),
-                Buy("iron", 1.25f), Buy("ice", 1.3f), Buy("titanium", 1.35f), Buy("cobalt", 1.4f),
-                Buy("scrap", 1.3f), Buy("processors", 1.3f));
-            Elevate(venera, "magna", 8);
-            Station(venera, "ignis_refinery", "magna", StationStyle.IndustrialOutpost, IndustrialDocks, "venera", 2.8e7, 200, r,
-                Sell("alloys", 0.9f), Sell("solid_fuel", 0.9f), Sell("construction", 0.95f),
-                Buy("iron", 1.3f), Buy("coal", 1.35f), Buy("titanium", 1.3f), Buy("scrap", 1.3f), Buy("water", 1.25f));
-            Elevate(venera, "ignis_refinery", -12);
-            Station(venera, "bastiao_post", "federation", StationStyle.MilitaryOutpost, MilitaryDocks, "calico", 3.4e6, 0, r,
-                Sell("scrap", 0.9f), Sell("energy_cells", 1f),
-                Buy("rations", 1.35f), Buy("medical", 1.3f), Buy("ship_parts", 1.35f), Buy("solid_fuel", 1.3f), Buy("alloys", 1.3f));
-            Elevate(venera, "bastiao_post", 6);
             Field(venera, "venera_field", "venera", 2.5e7, 95, 120, 3000, 202, true,
-                (r["copper"], 35), (r["ice"], 30), (r["iron"], 20), (r["titanium"], 10), (r["cobalt"], 5));
+                (r["copper"], 35), (r["ice"], 25), (r["iron"], 20), (r["titanium"], 12), (r["gold"], 4), (r["cobalt"], 3), (r["platinum"], 2));
 
             // Nymora: planeta violeta com duas luas, Kaelos (maior) e Lira (menor). Pesquisa da Nova.
             Body(nymora, "nymora", null, 1.3e7, 0, 0, new Color(0.55f, 0.46f, 0.72f));
             Body(nymora, "kaelos", "nymora", 4.6e6, 9e8, 140, new Color(0.7f, 0.7f, 0.74f));
             Body(nymora, "lira", "nymora", 2.2e6, 5e8, 300, new Color(0.62f, 0.58f, 0.66f));
-            KitStation(nymora, KitStationFactory.InstituteId, "nova", "nymora", 3e7, 320, r,
-                Sell("medical", 0.9f), Sell("processors", 0.95f), Sell("water", 0.95f),
-                Buy("rations", 1.3f), Buy("energy_cells", 1.3f), Buy("ice", 1.3f), Buy("copper", 1.25f), Buy("cobalt", 1.3f));
-            Elevate(nymora, KitStationFactory.InstituteId, 15);
-            Station(nymora, "kepler_lab", "nova", StationStyle.ScienceOutpost, ScienceDocks, "lira", 3e6, 60, r,
-                Sell("medical", 0.9f), Sell("processors", 0.95f), Sell("water", 0.95f),
-                Buy("energy_cells", 1.3f), Buy("copper", 1.3f), Buy("cobalt", 1.35f), Buy("ice", 1.25f), Buy("rations", 1.25f));
-            Elevate(nymora, "kepler_lab", -6);
 
             // Aster: habitavel, com anel; lua Luna. Setor inicial.
             Body(aster, "aster", null, 1.25e7, 0, 0, new Color(0.3f, 0.5f, 0.85f));
             Body(aster, "luna", "aster", 3.5e6, 8e8, 30, new Color(0.78f, 0.78f, 0.8f));
-            Station(aster, "gollner", "nova", StationStyle.Ring, Standard, "aster", 2e7, 0, r,
-                Sell("iron", 1f), Sell("ice", 1f), Sell("coal", 1f), Sell("medical", 0.95f), Sell("processors", 0.95f),
-                Buy("copper", 1.25f), Buy("titanium", 1.3f), Buy("cobalt", 1.3f),
-                Buy("ship_parts", 1.3f), Buy("construction", 1.25f), Buy("water", 1.3f));
-            Station(aster, "apollo", "nova", StationStyle.Outpost, Outpost, "luna", 5e6, 0, r,
-                Sell("copper", 0.9f), Sell("titanium", 0.95f), Sell("water", 0.9f), Sell("scrap", 0.9f),
-                Buy("ice", 1.35f), Buy("coal", 1.3f), Buy("iron", 1.2f),
-                Buy("rations", 1.3f), Buy("medical", 1.3f), Buy("energy_cells", 1.3f), Buy("solid_fuel", 1.3f));
-            PlaceApolloFacingGollner(aster);
-            FederalStation(aster, r);
-            Elevate(aster, FederalStationId, 10);
             BodyModel(aster, "aster", "Planets/earthlike01.obj", "Planets/Generated/aster_color.png", "Planets/Generated/aster_normal.png", "Planets/earthlike01_ring.png");
-            Station(aster, "halden_foundry", "magna", StationStyle.IndustrialOutpost, IndustrialDocks, "luna", 5e6, 180, r,
-                Sell("construction", 0.9f), Sell("alloys", 0.95f), Sell("scrap", 0.9f),
-                Buy("iron", 1.3f), Buy("titanium", 1.3f), Buy("coal", 1.3f), Buy("energy_cells", 1.25f), Buy("rations", 1.25f));
-            Elevate(aster, "halden_foundry", -8);
             Field(aster, "aster_field", "aster", 2.3e7, 3, 150, 3000, 101, false,
-                (r["iron"], 35), (r["ice"], 25), (r["coal"], 20), (r["copper"], 12), (r["titanium"], 5), (r["cobalt"], 3));
+                (r["iron"], 35), (r["ice"], 25), (r["copper"], 20), (r["titanium"], 10), (r["platinum"], 4), (r["cobalt"], 2), (r["gold"], 2));
 
             // Cinturao Interno: campo denso em volta do Grande Asteroide.
-            Body(cinturao, "cinturao", null, 4e4, 0, 0, new Color(0.45f, 0.42f, 0.4f));
-            Station(cinturao, "cinturao_central", "atlas", StationStyle.Ring, Standard, "cinturao", 4.5e4, 0, r,
-                Sell("iron", 0.9f), Sell("cobalt", 0.9f), Sell("rations", 0.95f), Sell("energy_cells", 0.95f),
-                Buy("ice", 1.3f), Buy("coal", 1.3f), Buy("copper", 1.3f),
-                Buy("ship_parts", 1.35f), Buy("medical", 1.3f), Buy("solid_fuel", 1.3f));
-            KitStation(cinturao, KitStationFactory.DepotId, "atlas", "cinturao", 8e5, 180, r,
-                Sell("solid_fuel", 0.9f), Sell("construction", 0.95f), Sell("alloys", 0.95f), Sell("rations", 1.05f),
-                Buy("iron", 1.3f), Buy("coal", 1.3f), Buy("copper", 1.3f), Buy("titanium", 1.3f), Buy("scrap", 1.3f), Buy("ice", 1.25f));
-            Elevate(cinturao, KitStationFactory.DepotId, 6);
-            Station(cinturao, "atlas7_scrapyard", "atlas", StationStyle.IndustrialOutpost, IndustrialDocks, "cinturao", 3e5, 90, r,
-                Sell("scrap", 0.8f), Sell("iron", 0.9f), Sell("alloys", 0.95f),
-                Buy("energy_cells", 1.3f), Buy("rations", 1.3f), Buy("water", 1.3f), Buy("solid_fuel", 1.25f));
-            Elevate(cinturao, "atlas7_scrapyard", -4);
+            // Grande Asteroide (autor, 2026-12-01): rocha gigante de 15 km de raio (menor que as luas), halo de rochas
+            // mineraveis e nevoa densa em volta (AsteroidScatter, SectorManager.AddRockFog).
+            Body(cinturao, "cinturao", null, 1.5e4, 0, 0, new Color(0.45f, 0.42f, 0.4f));
             Field(cinturao, "cinturao_field_a", "cinturao", 5e5, 0, 260, 5000, 404, true,
-                (r["iron"], 30), (r["cobalt"], 20), (r["titanium"], 15), (r["coal"], 20), (r["copper"], 15));
+                (r["iron"], 30), (r["titanium"], 20), (r["copper"], 20), (r["platinum"], 8), (r["cobalt"], 6), (r["gold"], 6), (r["liborium"], 1));
             Field(cinturao, "cinturao_field_b", "cinturao", 8e5, 150, 220, 5000, 505, true,
-                (r["iron"], 25), (r["cobalt"], 25), (r["titanium"], 20), (r["ice"], 30));
+                (r["iron"], 25), (r["ice"], 25), (r["titanium"], 20), (r["cobalt"], 8), (r["platinum"], 6), (r["gold"], 4), (r["liborium"], 1.5f));
 
-            // Centaurus: gigante gasoso sem anel, quatro luas. Sede da Federacao.
+            // Centaurus: gigante gasoso sem anel, quatro luas.
             Body(centaurus, "centaurus", null, 1.05e8, 0, 0, new Color(0.88f, 0.76f, 0.55f));
             Body(centaurus, "kiron", "centaurus", 2.2e6, 2.6e8, 0, new Color(0.74f, 0.7f, 0.62f));
             Body(centaurus, "folo", "centaurus", 3.8e6, 4.2e8, 80, new Color(0.6f, 0.64f, 0.7f));
             Body(centaurus, "nesso", "centaurus", 3e6, 6.5e8, 170, new Color(0.72f, 0.6f, 0.55f));
             Body(centaurus, "eurito", "centaurus", 4.8e6, 9.5e8, 260, new Color(0.86f, 0.88f, 0.92f));
-            Station(centaurus, "centaurus_ii_yard", "federation", StationStyle.Ring, Standard, "folo", 6e6, 0, r,
-                Sell("titanium", 1f), Sell("coal", 1f), Sell("energy_cells", 1f),
-                Buy("iron", 1.3f), Buy("copper", 1.3f),
-                Buy("ship_parts", 1.35f), Buy("alloys", 1.3f), Buy("construction", 1.3f), Buy("processors", 1.3f));
-            Elevate(centaurus, "centaurus_ii_yard", 4);
-            KitStation(centaurus, KitStationFactory.RingId, "federation", "centaurus", 1.55e8, 120, r,
-                Sell("ship_parts", 0.95f), Sell("energy_cells", 0.95f), Sell("rations", 0.95f), Sell("solid_fuel", 1f), Sell("medical", 1f),
-                Buy("alloys", 1.3f), Buy("processors", 1.3f), Buy("construction", 1.3f), Buy("titanium", 1.3f), Buy("water", 1.25f), Buy("iron", 1.2f));
-            Elevate(centaurus, KitStationFactory.RingId, 18);
-            Station(centaurus, "orion_institute", "nova", StationStyle.ScienceOutpost, ScienceDocks, "eurito", 7e6, 0, r,
-                Sell("medical", 0.95f), Sell("processors", 0.9f),
-                Buy("titanium", 1.3f), Buy("cobalt", 1.3f), Buy("water", 1.3f), Buy("energy_cells", 1.3f), Buy("construction", 1.25f));
-            Elevate(centaurus, "orion_institute", -10);
             Field(centaurus, "centaurus_field", "nesso", 1.2e7, 40, 150, 3500, 303, true,
-                (r["titanium"], 30), (r["cobalt"], 20), (r["iron"], 25), (r["ice"], 25));
+                (r["titanium"], 30), (r["iron"], 25), (r["ice"], 25), (r["cobalt"], 6), (r["platinum"], 5), (r["gold"], 2));
 
-            // Glacio: mundo frio e sem vida; so o observatorio.
+            // Glacio: mundo gelado e sem vida.
             Body(glacio, "glacio", null, 8e6, 0, 0, new Color(0.76f, 0.86f, 0.95f));
-            Station(glacio, "vega_observatory", "atlas", StationStyle.ScienceOutpost, ScienceDocks, "glacio", 1.4e7, 270, r,
-                Sell("processors", 0.95f), Sell("medical", 0.95f), Sell("water", 0.9f),
-                Buy("ice", 1.3f), Buy("cobalt", 1.35f), Buy("copper", 1.3f), Buy("energy_cells", 1.3f));
-            Elevate(glacio, "vega_observatory", 20);
-            Field(glacio, "glacio_field", "glacio", 1.8e7, 100, 140, 3500, 606, false,
-                (r["ice"], 55), (r["iron"], 20), (r["cobalt"], 15), (r["titanium"], 10));
+            Field(glacio, "glacio_field", "glacio", 1.8e7, 100, 140, 3500, 606, false, // Glacio e da Magna (2026-11-30): sem piratas
+                (r["ice"], 55), (r["iron"], 20), (r["titanium"], 12), (r["cobalt"], 6), (r["platinum"], 4));
 
-            // Nulus: o mais distante e menor; lua Sulun. Posto militar da Federacao.
+            // Nulus: o mais distante e menor; lua Sulun.
             Body(nulus, "nulus", null, 4e6, 0, 0, new Color(0.5f, 0.36f, 0.32f));
             Body(nulus, "sulun", "nulus", 1.8e6, 2.2e8, 120, new Color(0.55f, 0.52f, 0.5f));
-            Station(nulus, "sentinela_base", "federation", StationStyle.MilitaryOutpost, MilitaryDocks, "nulus", 7e6, 0, r,
-                Sell("energy_cells", 0.95f), Sell("scrap", 0.9f),
-                Buy("rations", 1.35f), Buy("medical", 1.3f), Buy("ship_parts", 1.35f), Buy("solid_fuel", 1.3f), Buy("processors", 1.3f));
-            Elevate(nulus, "sentinela_base", -15);
             Field(nulus, "nulus_field", "sulun", 5e6, 200, 180, 4000, 707, true,
-                (r["cobalt"], 30), (r["titanium"], 30), (r["iron"], 25), (r["copper"], 15));
+                (r["titanium"], 28), (r["iron"], 25), (r["copper"], 15), (r["cobalt"], 10), (r["platinum"], 6), (r["gold"], 4), (r["liborium"], 1));
 
             // Planetas e luas com as texturas geradas (Docs/Art/make_planets.py); sem textura, a lua do projeto tingida.
             const string Gen = "Planets/Generated";
@@ -219,12 +173,53 @@ namespace PulseFactor.EditorTools
                         BodyModel(s, b.id, "Moons/moon1.obj", "Moons/moon1_texture.png", "Moons/moon1_normal.png", null, b.color);
                 }
 
+            // Estacoes do Sci-Fi Worlds (WorldsStationFactory) ate o autor fazer cada uma a mao (2026-12-01).
+            foreach (var s in new[] { venera, nymora, aster, cinturao, centaurus, glacio, nulus }) s.stations.Clear();
+            // Mapa do autor (2026-11-30): toda estacao principal orbita o planeta do setor (excecao: a Gollner, em
+            // Luna). Cinturao Interno sem corporacao nem Federacao: so o Refugio de Kessel (e, depois, o entreposto
+            // pirata "Restroom"). Os entrepostos ficam de fora ate o autor fazer cada um a mao.
+            WorldsStation(aster, "luna_nova_station", "nova", "luna", 5e6, 0, 8, r, // Gollner
+                Sell("iron", 1f), Sell("ice", 1f), Sell("medical", 0.95f), Sell("processors", 0.95f),
+                Buy("copper", 1.25f), Buy("titanium", 1.3f), Buy("cobalt", 1.3f),
+                Buy("ship_parts", 1.3f), Buy("construction", 1.25f), Buy("water", 1.3f));
+            WorldsStation(aster, "aster_federal_station", "federation", "aster", 2.3e7, 300, 10, r, // Central da Federacao
+                Sell("rations", 0.95f), Sell("medical", 1f), Sell("energy_cells", 0.95f), Sell("solid_fuel", 1f),
+                Buy("ship_parts", 1.35f), Buy("alloys", 1.3f), Buy("processors", 1.3f), Buy("construction", 1.3f), Buy("iron", 1.25f), Buy("water", 1.25f),
+                Buy("gold", 1.25f), Buy("ice", 1.1f));
+            WorldsStation(venera, "venera_magna_station", "magna", "venera", 2.2e7, 90, 8, r, // Stellan
+                Sell("copper", 1f), Sell("construction", 0.95f), Sell("alloys", 0.95f), Sell("ship_parts", 0.95f), Sell("solid_fuel", 0.95f),
+                Buy("iron", 1.25f), Buy("ice", 1.3f), Buy("titanium", 1.35f), Buy("cobalt", 1.4f),
+                Buy("scrap", 1.3f), Buy("processors", 1.3f), Buy("platinum", 1.25f), Buy("gold", 1.2f));
+            WorldsStation(nymora, "nymora_nova_station", "nova", "nymora", 3e7, 320, 15, r, // Helix Research
+                Sell("medical", 0.9f), Sell("processors", 0.95f), Sell("water", 0.95f),
+                Buy("rations", 1.3f), Buy("energy_cells", 1.3f), Buy("ice", 1.3f), Buy("copper", 1.25f), Buy("cobalt", 1.3f), Buy("platinum", 1.3f));
+            // Refugio de Kessel: carcaca tomada pelos Rogue$, agora no Cinturao, colada ao Grande Asteroide.
+            WorldsStation(cinturao, "kessel_den", "pirates", "cinturao", 4.5e4, 0, 6, r,
+                Sell("smoosh", 0.75f), Sell("mush_water", 0.75f), Sell("gregs", 0.75f), Sell("scrap", 0.8f), Sell("solid_fuel", 1.1f), Sell("iron", 0.9f), Sell("cobalt", 0.9f),
+                Buy("medical", 1.5f), Buy("rations", 1.45f), Buy("ship_parts", 1.4f), Buy("energy_cells", 1.35f), Buy("ice", 1.3f));
+            Faction("kessel_den", "rogues");
+            WorldsStation(centaurus, "centaurus_atlas_station", "atlas", "centaurus", 1.55e8, 120, 18, r, // Alpha Legion
+                Sell("ship_parts", 0.95f), Sell("energy_cells", 0.95f), Sell("rations", 0.95f), Sell("solid_fuel", 1f), Sell("medical", 1f),
+                Buy("alloys", 1.3f), Buy("processors", 1.3f), Buy("construction", 1.3f), Buy("titanium", 1.3f), Buy("water", 1.25f), Buy("iron", 1.2f),
+                Buy("liborium", 1.5f), Buy("ice", 1.1f));
+            WorldsStation(glacio, "glacio_magna_station", "magna", "glacio", 1.4e7, 270, 20, r, // Aksel
+                Sell("ice", 0.9f), Sell("water", 0.9f), Sell("titanium", 0.95f),
+                Buy("rations", 1.35f), Buy("energy_cells", 1.3f), Buy("solid_fuel", 1.3f), Buy("medical", 1.3f), Buy("construction", 1.25f), Buy("platinum", 1.2f));
+            // Nulus: as duas em volta do planeta, em polos opostos (nunca se encontram).
+            WorldsStation(nulus, "nulus_federal_station", "federation", "nulus", 7e6, 0, -15, r, // Frontier
+                Sell("energy_cells", 0.95f), Sell("scrap", 0.9f),
+                Buy("rations", 1.35f), Buy("medical", 1.3f), Buy("ship_parts", 1.35f), Buy("solid_fuel", 1.3f), Buy("processors", 1.3f), Buy("ice", 1.1f));
+            WorldsStation(nulus, "nulus_atlas_station", "atlas", "nulus", 7e6, 180, 15, r, // Bravo Legion
+                Sell("cobalt", 0.95f), Sell("titanium", 0.95f), Sell("energy_cells", 1f),
+                Buy("alloys", 1.3f), Buy("ship_parts", 1.35f), Buy("rations", 1.3f), Buy("medical", 1.3f), Buy("liborium", 1.5f), Buy("ice", 1.1f));
+
             venera.dominantCorporationId = "magna";
             nymora.dominantCorporationId = "nova";
             aster.dominantCorporationId = "nova";
-            cinturao.dominantCorporationId = "atlas";
-            centaurus.dominantCorporationId = "federation";
-            glacio.dominantCorporationId = "atlas";
+            cinturao.dominantCorporationId = null; // sem corporacao e sem Federacao: territorio pirata
+            cinturao.pirateSpawnScale = 1.5f; // campo denso do Cinturao: 50% mais piratas (autor, 2026-12-01)
+            centaurus.dominantCorporationId = "atlas";
+            glacio.dominantCorporationId = "magna";
             nulus.dominantCorporationId = "federation";
 
             // Portais entre setores vizinhos no mapa; cada portal fica do lado do setor de destino.
@@ -244,6 +239,12 @@ namespace PulseFactor.EditorTools
             Gate(cinturao, centaurus);
             Gate(cinturao, nulus);
             Gate(centaurus, glacio);
+            // Portal desativado para Epsilon Eridani (lore do autor, 2026-11-30: sistema 100% da Federacao), na borda
+            // de Nulus, virado para fora do sistema.
+            nulus.dormantGates = new List<GatePlacement>
+            {
+                new() { id = "gate_nulus_epsilon", at = new Placement { parentId = "nulus", distance = Scaled(nulus, "nulus", gateDistance[nulus]), angleDeg = nulus.mapAngleDeg } },
+            };
 
             var galaxy = Asset<GalaxyDef>($"{WorldData}/Galaxy.asset");
             galaxy.sectors = new List<SectorDef> { venera, nymora, aster, cinturao, centaurus, glacio, nulus };
@@ -251,6 +252,38 @@ namespace PulseFactor.EditorTools
             foreach (var s in galaxy.sectors) EditorUtility.SetDirty(s);
             EditorUtility.SetDirty(galaxy);
             return galaxy;
+        }
+
+        // Faccao pirata dona do covil (lore de 2026-11-28): Rogue$ no Refugio de Kessel (contrabando), Marauders no
+        // Covil Negro (mercenarios). A TechnoKrak3n nao tem covil: ela invade os sistemas federais que os outros tomam.
+        static void Faction(string stationId, string factionId)
+        {
+            var def = AssetDatabase.LoadAssetAtPath<StationDef>($"{WorldData}/Station_{stationId}.asset");
+            if (!def) return;
+            def.factionId = factionId;
+            EditorUtility.SetDirty(def);
+        }
+
+        // Estacao nova do Sci-Fi Worlds (WorldsStationFactory): so entra se o prefab ja foi gerado.
+        static void WorldsStation(SectorDef s, string id, string corp, string parent, double dist, float angle, float elevation,
+            Dictionary<string, ResourceDef> r, params (string res, bool sells, float mult)[] market)
+        {
+            string path = StationBuild.PrefabFor(id);
+            if (!File.Exists(path)) { Debug.LogWarning("[PulseFactor] Estacao sem prefab (rode Generate Worlds Stations): " + id); return; }
+            Station(s, id, corp, StationStyle.Prefab, ScienceDocks, parent, dist, angle, r, market);
+            UsePrefab(id, path);
+            Elevate(s, id, elevation);
+        }
+
+        static void UsePrefab(string stationId, string prefabPath)
+        {
+            var def = AssetDatabase.LoadAssetAtPath<StationDef>($"{WorldData}/Station_{stationId}.asset");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+            if (!def || !prefab) return;
+            def.style = StationStyle.Prefab;
+            def.prefab = prefab;
+            def.dockSizes = PrefabStationBuilder.PadSizes(prefab).ToArray();
+            EditorUtility.SetDirty(def);
         }
 
         static void Elevate(SectorDef s, string stationId, float degrees)
@@ -305,25 +338,18 @@ namespace PulseFactor.EditorTools
             return ratio > 20 ? orbit * MoonCompression : orbit;
         }
 
-        static readonly DockSize[] Standard = { DockSize.P, DockSize.P, DockSize.P, DockSize.P, DockSize.M, DockSize.M, DockSize.G };
-        static readonly DockSize[] Outpost = { DockSize.P, DockSize.M, DockSize.G };
-        static readonly DockSize[] IndustrialDocks = { DockSize.P, DockSize.M, DockSize.G };
         static readonly DockSize[] ScienceDocks = { DockSize.P, DockSize.P, DockSize.M };
-        static readonly DockSize[] MilitaryDocks = { DockSize.P, DockSize.P, DockSize.M };
 
-        // Estaleiros (fase 3): naves vendidas em cada um. Outposts militares: so Assault P.
-        static readonly string[] KitShips = { "rapidfire_starter", "rapidfire_cargo", "type_a", "type_c", "cruise_explorer", "cruise_velocity", "cruise_combat_mk1", "cruise_combat_mk2", "hulker" };
-        // Mais as naves modulares que ja foram geradas.
-        static string[] AllShips => KitShips.Concat(ModularShipFactory.GeneratedIds()).ToArray();
-        static readonly string[] MilitaryShips = { "rapidfire_cargo", "type_a" };
-
-        static string[] ShipyardModels(string id, StationStyle style) => id switch
+        // A venda: as naves POLYGON com encaixe marcado (Hardpoint_Indicator) no prefab (pedido do autor, 2026-11-27)
+        // e as cargueiras da Magna sem encaixe. Fase de testes: todo estaleiro vende todas; quem vende o que fica
+        // para o autor decidir.
+        static bool ForSale(ShipModelDef m)
         {
-            "gollner" or "cinturao_central" or KitStationFactory.RingId => AllShips,
-            "centaurus_ii_yard" => new[] { "cruise_explorer", "cruise_velocity", "cruise_combat_mk1", "cruise_combat_mk2", "type_a" },
-            FederalStationId => AllShips,
-            _ => style == StationStyle.MilitaryOutpost ? MilitaryShips : new string[0],
-        };
+            var prefab = m.body ? m.body.prefab : null;
+            if (!prefab) return false;
+            if (m.body.classDef && m.body.classDef.shipClass == ShipClass.Cargo && prefab.name.StartsWith("Magna_")) return true;
+            return prefab.GetComponentsInChildren<Transform>(true).Any(t => t.name.StartsWith(WeaponRules.IndicatorName));
+        }
 
         static (string res, bool sells, float mult) Sell(string res, float mult) => (res, true, mult);
         static (string res, bool sells, float mult) Buy(string res, float mult) => (res, false, mult);
@@ -338,19 +364,15 @@ namespace PulseFactor.EditorTools
             def.corporation = AssetDatabase.LoadAssetAtPath<CorporationDef>($"{WorldData}/Corp_{corp}.asset");
             def.style = style;
             def.dockSizes = docks;
-            // Magna fabrica Pecas de Naves e nao tem estaleiro; todo estaleiro consome pecas (fase 2E).
-            def.shipyardModels = ShipyardModels(id, style)
-                .Select(m => AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_{m}.asset")).Where(m => m).ToList();
+            // Magna vende as suas cargueiras (Cargox); todo estaleiro consome pecas (fase 2E).
+            // Fase de testes (pedido do autor, 2026-11-28): toda estacao com estaleiro vende todas as naves POLYGON com
+            // encaixe; quem vende o que fica para depois. As listas por estacao so dizem quem tem estaleiro.
+            def.shipyardModels = !WorldsStationFactory.HasShipyard(id) ? new List<ShipModelDef>()
+                : AssetDatabase.FindAssets("t:ShipModelDef", new[] { $"{Root}/Data/Ships" })
+                    .Select(g => AssetDatabase.LoadAssetAtPath<ShipModelDef>(AssetDatabase.GUIDToAssetPath(g)))
+                    .Where(m => m && ForSale(m)).OrderBy(m => m.body ? m.body.price : 0).ToList();
             def.hasShipyard = def.shipyardModels.Count > 0;
             def.market = market.Select(m => Entry(id, r[m.res], m.sells, m.mult, def.hasShipyard)).ToList();
-            // Estacao montada com o kit por corporacao (2026-11-25), se ja foi gerada: substitui a blocagem.
-            var corpPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(CorpStationFactory.PrefabPath(id));
-            if (corpPrefab)
-            {
-                def.style = StationStyle.Prefab;
-                def.prefab = corpPrefab;
-                def.dockSizes = PrefabStationBuilder.PadSizes(corpPrefab).ToArray();
-            }
             EditorUtility.SetDirty(def);
             // Estacoes 20% mais afastadas do corpo que orbitam (playtest 2026-10-31).
             s.stations.Add(new StationPlacement { def = def, at = new Placement { parentId = parent, distance = Scaled(s, parent, dist * StationOrbitFactor), angleDeg = angle } });
@@ -365,6 +387,8 @@ namespace PulseFactor.EditorTools
             if (!sells && shipyard && res.id == "ship_parts") rate *= 2f;
             float jitter = StableHash(stationId + res.id) % 1000 / 1000f;
             float fill = sells ? 0.55f + 0.3f * jitter : 0.1f + 0.4f * jitter;
+            // Ilegais sem estoque por enquanto (pedido do autor, 2026-12-01): nem producao, ate haver outros pontos.
+            if (res.illegal) { fill = 0f; rate = 0f; }
             return new MarketEntry
             {
                 resource = res, sells = sells, buys = !sells, priceMultiplier = mult,
@@ -383,35 +407,6 @@ namespace PulseFactor.EditorTools
         }
 
         const string PrefabsDir = Root + "/Prefabs";
-        const string FederalStationId = "federal_aster";
-
-        // Estacao montada com pecas do kit (PulseFactor/Generate Kit Stations); so entra se o prefab existir.
-        static void KitStation(SectorDef sector, string id, string corp, string parent, double dist, float angle,
-            Dictionary<string, ResourceDef> r, params (string res, bool sells, float mult)[] market)
-        {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(KitStationFactory.PrefabPath(id));
-            if (!prefab) return;
-            var docks = PrefabStationBuilder.PadSizes(prefab).ToArray();
-            Station(sector, id, corp, StationStyle.Prefab, docks, parent, dist, angle, r, market);
-            var def = sector.stations.Find(p => p.def.id == id).def;
-            if (!def.prefab || !AssetDatabase.GetAssetPath(def.prefab).StartsWith(CorpStationFactory.OutFolder)) def.prefab = prefab;
-            EditorUtility.SetDirty(def);
-        }
-
-        // Estacao grande montada a mao, em orbita de Aster. As docas vem das plataformas do prefab.
-        static void FederalStation(SectorDef aster, Dictionary<string, ResourceDef> r)
-        {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsDir}/Stations/Large_Station_Federation.prefab");
-            if (!prefab) { Debug.LogError("[PulseFactor] Prefab da estacao grande nao encontrado."); return; }
-            var docks = PrefabStationBuilder.PadSizes(prefab).ToArray();
-            Station(aster, FederalStationId, "federation", StationStyle.Prefab, docks, "aster", 2.3e7, 300, r,
-                Sell("rations", 0.95f), Sell("medical", 1f), Sell("energy_cells", 0.95f), Sell("solid_fuel", 1f),
-                Buy("ship_parts", 1.35f), Buy("alloys", 1.3f), Buy("processors", 1.3f), Buy("construction", 1.3f), Buy("iron", 1.25f), Buy("water", 1.25f));
-            var def = aster.stations.Find(p => p.def.id == FederalStationId).def;
-            if (!def.prefab || !AssetDatabase.GetAssetPath(def.prefab).StartsWith(CorpStationFactory.OutFolder)) def.prefab = prefab;
-            EditorUtility.SetDirty(def);
-            Debug.Log($"[PulseFactor] Estacao federal: {docks.Length} plataformas.");
-        }
 
         // Modelo proprio de um corpo celeste: malha + textura de cor e normal (mapa de rugosidade fica para depois).
         static void Sharpen(string path)
@@ -451,13 +446,104 @@ namespace PulseFactor.EditorTools
             mat.SetColor("_BaseColor", tint);
             mat.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(normalPath));
             mat.EnableKeyword("_NORMALMAP");
+            // Rugosidade (2026-11-28, make_planets.py): <id>_rough.png ao lado do normal; mapa linear (nao sRGB).
+            var roughPath = normalPath.Replace("_normal.png", "_rough.png");
+            if (System.IO.File.Exists(roughPath))
+            {
+                if (AssetImporter.GetAtPath(roughPath) is TextureImporter ri && ri.sRGBTexture)
+                {
+                    ri.sRGBTexture = false;
+                    ri.SaveAndReimport();
+                }
+                mat.SetTexture("_RoughMap", AssetDatabase.LoadAssetAtPath<Texture2D>(roughPath));
+            }
             mat.SetFloat("_Smoothness", 0.15f);
+            PlanetLook(mat, id);
             EditorUtility.SetDirty(mat);
 
             body.mesh = mesh;
             body.material = mat;
             body.ring = ringFile != null ? AssetDatabase.LoadAssetAtPath<Texture2D>($"{PrefabsDir}/{ringFile}") : null;
             EditorUtility.SetDirty(s);
+        }
+
+        // Pacote visual 2 (2026-12-01): nuvens, cidades e atmosfera de cada planeta principal. Luas ficam secas.
+        // Luzes de cidade so em Aster: e o unico planeta habitado (autor, 2026-12-01).
+        //   (cor da nuvem, opacidade, limiar, escala, cor das cidades, forca, cor da atmosfera, forca)
+        static readonly Dictionary<string, (Color cloud, float alpha, float cover, float scale, Color city, float cities, Color atmo, float air)> Looks = new()
+        {
+            ["aster"] = (new Color(1f, 1f, 1f), 0.85f, 0.5f, 3.2f, new Color(1f, 0.72f, 0.38f), 1.4f, new Color(0.35f, 0.6f, 1f), 0.45f),
+            ["venera"] = (new Color(1f, 0.8f, 0.55f), 0.75f, 0.42f, 2.2f, Color.black, 0f, new Color(1f, 0.6f, 0.3f), 0.5f),
+            ["nymora"] = (new Color(0.7f, 0.92f, 0.5f), 0.42f, 0.54f, 2.8f, Color.black, 0f, new Color(0.55f, 0.95f, 0.45f), 0.4f),
+            ["glacio"] = (new Color(0.92f, 0.97f, 1f), 0.6f, 0.56f, 3.6f, Color.black, 0f, new Color(0.6f, 0.85f, 1f), 0.35f),
+            ["centaurus"] = (new Color(0.85f, 0.86f, 0.88f), 0.45f, 0.58f, 3f, Color.black, 0f, new Color(0.7f, 0.76f, 0.85f), 0.25f),
+            ["nulus"] = (new Color(0.62f, 0.62f, 0.8f), 0.4f, 0.6f, 2.6f, Color.black, 0f, new Color(0.5f, 0.42f, 0.95f), 0.3f),
+        };
+
+        static void PlanetLook(Material mat, string id)
+        {
+            bool has = Looks.TryGetValue(id, out var l);
+            mat.SetFloat("_CloudAlpha", has ? l.alpha : 0f);
+            mat.SetFloat("_CityStrength", has ? l.cities : 0f);
+            mat.SetFloat("_AtmoStrength", has ? l.air : 0f);
+            if (!has) return;
+            mat.SetColor("_CloudColor", l.cloud);
+            mat.SetFloat("_CloudCover", l.cover);
+            mat.SetFloat("_CloudScale", l.scale);
+            mat.SetColor("_CityColor", l.city);
+            mat.SetColor("_AtmoColor", l.atmo);
+        }
+
+        // Textura propria do Grande Asteroide: camadas, rocha mais escura e manchas de varios minerios (ferro, cobre
+        // oxidado e pontos de ouro): a rocha-mae de onde saiu o cinturao.
+        static Material GreatAsteroidMaterial(Shader shader)
+        {
+            var m = Asset<Material>($"{MatDir}/M_GreatAsteroid.mat", () => new Material(shader));
+            m.shader = shader;
+            m.SetColor("_RockLight", new Color(0.42f, 0.38f, 0.34f));
+            m.SetColor("_RockDark", new Color(0.12f, 0.11f, 0.1f));
+            m.SetFloat("_NoiseScale", 7f);
+            m.SetFloat("_Bands", 0.8f);
+            m.SetColor("_OreColor", new Color(0.55f, 0.22f, 0.1f));
+            m.SetColor("_OreColor2", new Color(0.22f, 0.6f, 0.55f, 1f));
+            m.SetFloat("_OreAmount", 0.4f);
+            m.SetFloat("_OreVeins", 0.5f);
+            m.SetFloat("_OreMetal", 0.35f);
+            m.SetFloat("_OreSmooth", 0.4f);
+            m.SetFloat("_Sparkle", 0f);
+            m.SetFloat("_OreGlow", 0f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        // Grande Asteroide: 6 rochas do pacote fundidas numa malha so, comprida no Y (o ScaledProxy mede o diametro
+        // pelo Y, entao o maior eixo vale o raio do corpo). Salva como asset proprio; no editor a malha do pacote pode
+        // ser lida mesmo sem Read/Write.
+        static Mesh GreatAsteroidMesh(Mesh source)
+        {
+            var parts = new (Vector3 pos, Vector3 euler, Vector3 scale)[]
+            {
+                (new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 0f), new Vector3(0.62f, 1f, 0.7f)),
+                (new Vector3(0.22f, 0.32f, 0.08f), new Vector3(30f, 70f, 10f), new Vector3(0.45f, 0.5f, 0.42f)),
+                (new Vector3(-0.2f, -0.3f, 0.12f), new Vector3(-20f, 140f, 35f), new Vector3(0.5f, 0.55f, 0.45f)),
+                (new Vector3(0.05f, 0.42f, -0.18f), new Vector3(60f, 15f, -25f), new Vector3(0.36f, 0.38f, 0.33f)),
+                (new Vector3(-0.15f, 0.12f, -0.22f), new Vector3(10f, 210f, 50f), new Vector3(0.38f, 0.4f, 0.36f)),
+                (new Vector3(0.18f, -0.4f, -0.08f), new Vector3(-45f, 300f, 20f), new Vector3(0.32f, 0.36f, 0.3f)),
+            };
+            var unit = 1f / Mathf.Max(source.bounds.size.x, source.bounds.size.y, source.bounds.size.z);
+            var combine = parts.Select(p => new CombineInstance
+            {
+                mesh = source,
+                transform = Matrix4x4.TRS(p.pos, Quaternion.Euler(p.euler), p.scale * unit) * Matrix4x4.Translate(-source.bounds.center),
+            }).ToArray();
+            var m = new Mesh { name = "GreatAsteroid" };
+            m.CombineMeshes(combine, true, true);
+            m.RecalculateNormals();
+            m.RecalculateBounds();
+            string path = $"{MatDir}/GreatAsteroid.asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(m, path);
+            return AssetDatabase.LoadAssetAtPath<Mesh>(path);
         }
 
         static T Asset<T>(string path, System.Func<T> create) where T : Object
@@ -489,21 +575,6 @@ namespace PulseFactor.EditorTools
             string parentA = a.bodies[0].id, parentB = b.bodies[0].id;
             a.gates.Add(new GatePlacement { id = gateA, target = b, targetGateId = gateB, at = new Placement { parentId = parentA, distance = Scaled(a, parentA, distA), angleDeg = angleA } });
             b.gates.Add(new GatePlacement { id = gateB, target = a, targetGateId = gateA, at = new Placement { parentId = parentB, distance = Scaled(b, parentB, distB), angleDeg = angleB } });
-        }
-
-        // Ajuste individual (playtest 2026-10-31): o Apollo fica do lado de Aster I voltado para a Gollner,
-        // um pouco acima do bloqueio de dobra da lua, para a rota direta nao cruzar a zona da lua.
-        const double ApolloDistance = 4.6e6; // m do centro de Luna (raio 3,5e6; bloqueio 3,85e6; alerta 4,2e6)
-
-        static void PlaceApolloFacingGollner(SectorDef aster)
-        {
-            var bodies = aster.BodyPositions();
-            var gollner = aster.stations.Find(p => p.def.id == "gollner");
-            var apollo = aster.stations.Find(p => p.def.id == "apollo");
-            var toGollner = SectorDef.Resolve(gollner.at, bodies).value - bodies[apollo.at.parentId];
-            float angle = (float)math.degrees(math.atan2(toGollner.z, toGollner.x));
-            apollo.at = new Placement { parentId = apollo.at.parentId, distance = ApolloDistance, angleDeg = angle };
-            apollo.faceTowardStationId = "gollner";
         }
 
         static void BuildCorporations()
@@ -687,39 +758,55 @@ namespace PulseFactor.EditorTools
             var boot = new GameObject("GameBootstrap").AddComponent<GameBootstrap>();
             boot.galaxy = galaxy;
             boot.config = config;
-            // Nave inicial: a Pioneer (pacote HiRez, cockpit editado pelo autor); sem o pacote, a Rapid Fire Starter.
-            boot.startingShip = AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_pioneer.asset")
-                ?? AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_rapidfire_starter.asset");
+            // Nave inicial: a Pioneer (POLYGON, da Atlas).
+            boot.startingShip = AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_pioneer.asset");
             boot.catalog = AssetDatabase.FindAssets("t:BlockDef", new[] { Root + "/Data/Ships/Blocks" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<BlockDef>(AssetDatabase.GUIDToAssetPath(g))).ToList();
             boot.resources = Goods.Select(k => res[k]).ToList();
-            boot.gatePrefab = AssetDatabase.LoadAssetAtPath<GameObject>($"{PrefabsDir}/JumpGate/JumpGate_01.prefab");
-            const string KitFx = "Assets/_Creepy_Cat/_3D Scifi Kit Vol 3/Prefabs/Fx";
-            boot.thrusterFlameSmall = AssetDatabase.LoadAssetAtPath<GameObject>($"{KitFx}/Particle_Afterburner_Small.prefab");
-            boot.thrusterFlameBig = AssetDatabase.LoadAssetAtPath<GameObject>($"{KitFx}/Particle_Afterburner.prefab");
+            // Portal do POLYGON (2026-11-27; o do kit saiu em 2026-12-01).
+            boot.gatePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PolyGateFactory.PrefabPath);
+            // Riscos da dobra: a poeira espacial (SpaceDust) de novo; o pacote "Free Warp Drive Effects" saiu (2026-11-28).
+            boot.weaponModels = AssetDatabase.FindAssets("t:Prefab", new[] { Root + "/Prefabs/Hardpoints" })
+                .Select(g => AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(g))).Where(g => g).ToList();
             boot.weapons = AssetDatabase.FindAssets("t:WeaponDef", new[] { Root + "/Data/Weapons" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<WeaponDef>(AssetDatabase.GUIDToAssetPath(g))).ToList();
-            boot.smallTraders = new[] { "type_c", "rapidfire_cargo" }
+            // Trafego de carga com as cargueiras da Magna (2026-12-01; as naves antigas sairam do jogo).
+            boot.smallTraders = new[] { "cargox_t1", "cargox_mule" }
                 .Select(id => AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_{id}.asset")).Where(m => m).ToList();
-            boot.mediumTrader = AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_hulker.asset");
+            boot.mediumTrader = AssetDatabase.LoadAssetAtPath<ShipModelDef>($"{Root}/Data/Ships/Model_cargox_t2.asset");
             boot.corporations = new[] { "nova", "magna", "atlas", "federation" }
                 .Select(id => AssetDatabase.LoadAssetAtPath<CorporationDef>($"{WorldData}/Corp_{id}.asset")).Where(c => c).ToList();
-            // Asteroides: a rocha do kit em tres niveis (perto, meio, longe) e um material proprio com instancing.
-            const string KitMeshes = "Assets/_Creepy_Cat/_3D Scifi Kit Vol 3/Meshes";
-            boot.asteroidLods = new[] { "Medium", "Low", "Small" }
-                .Select(l => AssetDatabase.LoadAllAssetsAtPath($"{KitMeshes}/Asteroid_01_{l}.FBX").OfType<Mesh>().FirstOrDefault())
-                .Where(x => x).ToArray();
-            var kitRock = AssetDatabase.LoadAssetAtPath<Material>($"{KitMeshes}/Materials/Asteroid_01_Dif.mat");
-            if (kitRock)
+            // Asteroides (2026-12-01): a rocha do POLYGON (SM_Env_Astroid_01, ja leve) nos tres niveis, com o material
+            // do pacote em copia com instancing. A rocha do kit Creepy Cat saiu com o pacote.
+            const string Rock = "Assets/PolygonSciFiSpace/Models/SM_Env_Astroid_01.fbx";
+            var rockMesh = AssetDatabase.LoadAllAssetsAtPath(Rock).OfType<Mesh>().FirstOrDefault();
+            boot.asteroidLods = rockMesh ? new[] { rockMesh, rockMesh, rockMesh } : new Mesh[0];
+            var packRock = AssetDatabase.LoadAllAssetsAtPath(Rock).OfType<GameObject>().SelectMany(g => g.GetComponentsInChildren<MeshRenderer>(true))
+                .Select(r => r.sharedMaterial).FirstOrDefault(x => x);
+            // Rocha padrao (2026-12-01): shader AsteroidRock (textura de rocha no shader; o minerio entra por cima no
+            // jogo, por recurso). Sem o shader, a copia do material do pacote como antes.
+            var rockShader = Shader.Find("PulseFactor/AsteroidRock");
+            if (packRock || rockShader)
             {
-                var rock = Asset<Material>($"{MatDir}/M_AsteroidRock.mat", () => new Material(kitRock));
-                rock.CopyPropertiesFromMaterial(kitRock);
-                rock.shader = kitRock.shader;
+                var rock = Asset<Material>($"{MatDir}/M_AsteroidRock.mat", () => rockShader ? new Material(rockShader) : new Material(packRock));
+                if (rockShader) rock.shader = rockShader;
+                else { rock.shader = packRock.shader; rock.CopyPropertiesFromMaterial(packRock); }
                 rock.enableInstancing = true;
                 EditorUtility.SetDirty(rock);
                 boot.asteroidRockMaterial = rock;
+                // Grande Asteroide (autor, 2026-12-01): o corpo principal do Cinturao e uma rocha gigante, nao um
+                // planeta: a mesma rocha dos campos, sem atmosfera.
+                var belt = galaxy.sectors.Find(s => s.id == "cinturao");
+                var big = belt?.bodies.Find(b => b.id == "cinturao");
+                if (big != null && rockMesh)
+                {
+                    big.mesh = GreatAsteroidMesh(rockMesh);
+                    big.material = rockShader ? GreatAsteroidMaterial(rockShader) : rock;
+                    big.rock = true;
+                    EditorUtility.SetDirty(belt);
+                }
             }
-            if (boot.asteroidLods.Length == 0 || !boot.asteroidRockMaterial) Debug.LogWarning("[PulseFactor] Asteroides do kit nao encontrados: campos com esferas simples.");
+            if (boot.asteroidLods.Length == 0 || !boot.asteroidRockMaterial) Debug.LogWarning("[PulseFactor] Rocha do POLYGON nao encontrada: campos com esferas simples.");
             boot.planetMaterial = m.planet; boot.sunMaterial = m.sun; boot.hullMaterial = m.hull; boot.lightMaterial = m.light;
             boot.asteroidMaterial = m.asteroid; boot.gateMaterial = m.gate; boot.portalMaterial = m.portal;
             boot.beamMaterial = m.beam; boot.starMaterial = m.star; boot.dustMaterial = m.dust;

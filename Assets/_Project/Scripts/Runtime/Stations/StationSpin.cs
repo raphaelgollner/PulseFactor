@@ -30,7 +30,8 @@ namespace PulseFactor
 
             foreach (var ship in ShipController.All)
             {
-                var pos = ship.transform.position;
+                // Posicao da fisica, nao a interpolada do transform (revisao 10-31): no passo fixo e a que vale.
+                var pos = ship.TryGetComponent<Rigidbody>(out var rb) ? rb.position : ship.transform.position;
                 if (!InInfluence(Vector3.Distance(pos, center))) continue;
                 var r = CoRotate(center, axis, deg, pos, Quaternion.identity, Vector3.zero);
                 ship.FrameVelocity = (r.position - pos) / dt;

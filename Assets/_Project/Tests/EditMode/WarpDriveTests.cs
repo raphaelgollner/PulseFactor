@@ -47,7 +47,7 @@ namespace PulseFactor.Tests
         {
             var d = Drive();
             Assert.IsTrue(d.TryStartCharge(false, true, out _));
-            d.Tick(5.1f, Far, NoTarget, false);
+            d.Tick(8.1f, Far, NoTarget, false);
             Assert.AreEqual(WarpState.Active, d.State);
             return d;
         }
@@ -79,11 +79,11 @@ namespace PulseFactor.Tests
         }
 
         [Test]
-        public void Charge_takes_five_seconds()
+        public void Charge_takes_eight_seconds()
         {
             var d = Drive();
             d.TryStartCharge(false, true, out _);
-            d.Tick(4.9f, Far, NoTarget, false);
+            d.Tick(7.9f, Far, NoTarget, false);
             Assert.AreEqual(WarpState.Charging, d.State);
             d.Tick(0.2f, Far, NoTarget, false);
             Assert.AreEqual(WarpState.Active, d.State);
@@ -95,7 +95,7 @@ namespace PulseFactor.Tests
             var d = Drive();
             d.TryStartCharge(false, true, out _);
             for (int i = 0; i < 5; i++) d.OnDamage();
-            d.Tick(7.9f, Far, NoTarget, false);
+            d.Tick(10.9f, Far, NoTarget, false);
             Assert.AreEqual(WarpState.Charging, d.State);
             d.Tick(0.2f, Far, NoTarget, false);
             Assert.AreEqual(WarpState.Active, d.State);
@@ -106,7 +106,7 @@ namespace PulseFactor.Tests
         {
             var d = Drive();
             d.TryStartCharge(false, true, out _);
-            d.Tick(3f, Far, NoTarget, false);
+            d.Tick(4.8f, Far, NoTarget, false);
             Assert.AreEqual(0.6f, d.ChargeProgress, 0.001f);
         }
 
@@ -159,12 +159,12 @@ namespace PulseFactor.Tests
         }
 
         [Test]
-        public void Exits_at_3km_from_target()
+        public void Exits_at_the_gate_mass_lock_edge()
         {
             var d = Active();
-            d.Tick(0.1f, Far, 3500, true);
+            d.Tick(0.1f, Far, 2600, true);
             Assert.AreEqual(WarpState.Active, d.State);
-            d.Tick(0.1f, Far, 2999, true);
+            d.Tick(0.1f, Far, 2099, true);
             Assert.AreEqual(WarpState.Exiting, d.State);
             d.Complete();
             Assert.AreEqual(WarpState.Idle, d.State);
@@ -214,7 +214,7 @@ namespace PulseFactor.Tests
             var d = Drive();
             d.OnDamage();
             d.TryStartCharge(false, true, out _);
-            d.Tick(5.05f, Far, NoTarget, false);
+            d.Tick(8.05f, Far, NoTarget, false);
             Assert.AreEqual(WarpState.Active, d.State);
         }
     }
@@ -225,11 +225,11 @@ namespace PulseFactor.Tests
         static MassSource Planet(double3 p, double r) => MassSource.Body(p, r);
 
         [Test]
-        public void Locked_within_2km_of_station()
+        public void Locked_within_7km_of_station()
         {
             var s = new[] { Station(double3.zero) };
-            Assert.IsTrue(MassLock.IsLocked(new double3(1999, 0, 0), s));
-            Assert.IsFalse(MassLock.IsLocked(new double3(2001, 0, 0), s));
+            Assert.IsTrue(MassLock.IsLocked(new double3(6999, 0, 0), s));
+            Assert.IsFalse(MassLock.IsLocked(new double3(7001, 0, 0), s));
         }
 
         [Test]

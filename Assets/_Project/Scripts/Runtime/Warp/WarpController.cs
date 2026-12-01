@@ -157,7 +157,7 @@ namespace PulseFactor
                     continue;
                 }
                 if (t.Kind != TargetKind.Station && t.Kind != TargetKind.Gate) continue;
-                var src = t.Kind == TargetKind.Station ? MassSource.Station(t.Position.value) : MassSource.Gate(t.Position.value);
+                var src = t.Kind == TargetKind.Station ? MassSource.Station(t) : MassSource.Gate(t.Position.value);
                 lockSources.Add(src);
                 artificial.Add(src);
                 artificialIds.Add(t.DisplayId);
@@ -197,6 +197,8 @@ namespace PulseFactor
             if (Drive.State == WarpState.Charging && MassLocked) { Drive.Cancel(); GameMessages.Post("msg.warp_masslocked"); }
 
             if (Drive.State == WarpState.Active) ReadGearShift();
+            // Fora da dobra o W so e lembrado: segurar W no aquecimento nao vira um toque ao entrar (revisao 10-31).
+            else lastThrottle = Input ? Input.Controls.Throttle.ReadValue<float>() : 0f;
             ship.Flight.SteeringScale = Drive.State == WarpState.Active ? WarpDrive.SteeringFactor(Drive.Level) : 1f;
             double speed = Drive.Tick(Time.deltaTime, nearestBody, DistanceToTarget, heading);
 
@@ -351,7 +353,10 @@ namespace PulseFactor
         public static double ExitDistance(ITargetable t) => t switch
         {
             CelestialBody b => b.Radius * 1.3 + 2000,
-            _ when t.Kind is TargetKind.Station or TargetKind.Gate => 3000, // fora do bloqueio (2 km), a 1 km do pedido de pouso
+            // A dobra termina no limite do bloqueio de massa (pedido do autor, 2026-11-28): estacao 7 km, portal 2 km. O
+            // resto e voando, vendo o trafego chegar e sair.
+            _ when t.Kind == TargetKind.Station => MassSource.StationLock(t) + 100, // pirata: 3 km
+            _ when t.Kind == TargetKind.Gate => MassSource.GateLockRadius + 100,
             _ when t.Kind == TargetKind.Field => 6000,
             _ => 3000,
         };
@@ -360,17 +365,19 @@ namespace PulseFactor
         public void ForceExit()
         {
             if (Drive.State == WarpState.Idle) return;
+            // So aquecendo (ainda nao entrou em dobra): e um cancelamento, nao uma saida de emergencia (revisao 10-31).
+            bool warping = Drive.State is WarpState.Active or WarpState.Exiting;
             if (GuidedBusy)
             {
                 CancelGuided(false);
-                GameMessages.Post("msg.warp_emergency");
+                GameMessages.Post(warping ? "msg.warp_emergency" : "msg.warp_cancelled");
                 return;
             }
             bool wasActive = Drive.State != WarpState.Charging;
             Drive.Complete();
             ship.TranslationLocked = false;
             if (wasActive) ship.SetVelocity(transform.forward * ship.Flight.EffectiveMaxSpeed(ship.Cargo.LoadFraction) * 0.5f);
-            GameMessages.Post("msg.warp_emergency");
+            GameMessages.Post(wasActive ? "msg.warp_emergency" : "msg.warp_cancelled");
         }
 
         void ExitWarp(string messageKey, params object[] args)

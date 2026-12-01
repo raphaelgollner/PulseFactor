@@ -14,12 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.BlockDef
   id: pioneer_body
   type: 1
-  manufacturer: {fileID: 11400000, guid: e8de05e4ad132dd47a8b9dfe996ee155, type: 2}
-  originClass: 2
+  manufacturer: {fileID: 11400000, guid: 40ac25ef61578a6419b5388d9b8fee05, type: 2}
+  originClass: 0
   multiclass: 0
   size: 0
   price: 6000
   wholeShip: 1
-  hardpoints: 4
+  hardpoints: 1
+  hardpointSizes: 00000000
   prefab: {fileID: 1591760736761161579, guid: 4bf903c5afe9a7b488ce2835d89d87c8, type: 3}
   classDef: {fileID: 11400000, guid: d99d8233e18ef224c8936efff06391f0, type: 2}

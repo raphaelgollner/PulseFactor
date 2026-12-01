@@ -14,7 +14,7 @@ namespace PulseFactor
         const string Hardpoint = "hardpoint";
 
         // Scripts do kit que so animam o visual; o resto (portas, pilotos do kit) sai.
-        static readonly HashSet<string> KeptScripts = new() { "Turn_Move", "ScrollTexture", "LedFlash", "AnimateSpriteSheet", "BeaconSpin" };
+        static readonly HashSet<string> KeptScripts = new() { "Turn_Move", "ScrollTexture", "LedFlash", "AnimateSpriteSheet", "BeaconSpin", "CabinLight", "AdScreen", "HangarDoor", "Billboard", "Spin", "GatePulse" };
 
         static readonly Dictionary<string, string> PanelKinds = new()
         {
@@ -59,12 +59,40 @@ namespace PulseFactor
                 if (script && !KeptScripts.Contains(script.GetType().Name)) Object.DestroyImmediate(script);
         }
 
-        public static int CountHardpoints(GameObject prefab)
+        public static int CountHardpoints(GameObject prefab) => Mounts(prefab.transform).Count;
+
+        // Encaixes de arma (2026-11-27): com Hardpoint_Indicator na nave (posto a mao pelo autor), so eles contam;
+        // sem nenhum, os marcadores antigos Hardpoint*. So o objeto de cima de cada marcador (nao os filhos).
+        public static List<Transform> Mounts(Transform root)
         {
-            int n = 0;
-            foreach (var t in prefab.GetComponentsInChildren<Transform>(true))
-                if (t.name.StartsWith(Hardpoint, StringComparison.OrdinalIgnoreCase)) n++;
-            return n;
+            var all = root.GetComponentsInChildren<Transform>(true);
+            bool indicators = Array.Exists(all, t => t.name.StartsWith(WeaponRules.IndicatorName, StringComparison.OrdinalIgnoreCase));
+            var list = new List<Transform>();
+            foreach (var t in all)
+            {
+                bool match = indicators ? t.name.StartsWith(WeaponRules.IndicatorName, StringComparison.OrdinalIgnoreCase)
+                                        : t.name.StartsWith(Hardpoint, StringComparison.OrdinalIgnoreCase);
+                if (!match) continue;
+                bool nested = false;
+                for (var p = t.parent; p && p != root; p = p.parent)
+                    if (p.name.StartsWith(Hardpoint, StringComparison.OrdinalIgnoreCase)) { nested = true; break; }
+                if (!nested) list.Add(t);
+            }
+            return list;
+        }
+
+        // Tamanho de cada encaixe: "_M" ou "_P" no nome manda; sem isso, P na nave P e M nas naves M e G.
+        public static DockSize[] HardpointSizes(GameObject prefab, DockSize shipSize)
+        {
+            var mounts = Mounts(prefab.transform);
+            var sizes = new DockSize[mounts.Count];
+            for (int i = 0; i < mounts.Count; i++)
+            {
+                var parts = mounts[i].name.ToUpperInvariant().Split('_', ' ', '(', ')');
+                bool m = Array.IndexOf(parts, "M") >= 0, p = Array.IndexOf(parts, "P") >= 0;
+                sizes[i] = shipSize == DockSize.P ? DockSize.P : m ? DockSize.M : p ? DockSize.P : DockSize.M;
+            }
+            return sizes;
         }
 
         public static void Build(AssembledShip ship, ShipBlueprint bp)
@@ -76,11 +104,19 @@ namespace PulseFactor
             ship.Cockpit = ship.Tail = ship.WingL = ship.WingR = null;
 
             var all = body.GetComponentsInChildren<Transform>(true);
+            int navLights = 0;
+            ship.WeaponMounts.AddRange(Mounts(body));
             foreach (var t in all)
             {
-                if (t.name.StartsWith(Hardpoint, StringComparison.OrdinalIgnoreCase)) ship.WeaponMounts.Add(t);
+                if (t.name.StartsWith(Hardpoint, StringComparison.OrdinalIgnoreCase)) continue;
                 else if (t.name.StartsWith("Thruster", StringComparison.OrdinalIgnoreCase)) ship.Thrusters.Add(t);
                 else if (t.name == "EyePoint") ship.EyePoint = t;
+                else if (t.name.StartsWith("NavLight")) NavLight.Add(t, navLights++);
+                else if (t.name.StartsWith("Terminal_"))
+                {
+                    var screen = t.Find("Screen");
+                    if (screen && screen.TryGetComponent<MeshRenderer>(out var r)) ship.Terminals.Add((t.name.Substring(9), r));
+                }
             }
             if (ship.Thrusters.Count == 0) AddThrustersFromReactors(ship, body);
             BuildScreens(ship, body, all);
@@ -89,7 +125,7 @@ namespace PulseFactor
             if (!ship.EyePoint) AddEyePoint(ship, body, all);
             DropUpperScreens(ship, all);
             ClearCockpitView(ship, body);
-            if (bp.paint != null) Tint(body, bp.paint.body.primary);
+            if (bp.paint != null) Tint(body, bp.paint.body.primary, bp.paint.body.secondary);
         }
 
         // Prefab sem marcador Thruster: usa a traseira dos reatores do modelo; sem reatores, a traseira da nave.
@@ -265,8 +301,11 @@ namespace PulseFactor
         static void ClearCockpitView(AssembledShip ship, Transform body)
         {
             foreach (var light in body.GetComponentsInChildren<Light>(true))
+            {
+                if (light.GetComponent<CabinLight>()) { ship.AddCabinLight(light); continue; }
                 if (Vector3.Distance(light.transform.position, ship.EyePoint.position) < CabinLightRange)
                     light.intensity *= CabinLightScale;
+            }
 
             foreach (var r in body.GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -283,12 +322,42 @@ namespace PulseFactor
         static readonly string[] Untinted = { "Screen", "Panel", "Glass", "Light", "Chair", "Holo", "Display", "Cockpit" };
 
         // Cor da nave: multiplica a textura do casco (o interior e as luzes ficam como estao).
-        public static void Tint(Transform body, Color color)
+        // Pecas da cor secundaria (asas, detalhes, antenas, trem de pouso), como a pintura de fabrica da Magna.
+        static readonly string[] SecondaryParts = { "Wing", "Greeble", "Misc", "Antenna", "Detail", "LandingGear" };
+
+        public static bool IsSecondary(string name)
+        {
+            foreach (var w in SecondaryParts) if (name.IndexOf(w, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            return false;
+        }
+
+        // Customizacao (2026-11-27): cor primaria no casco e secundaria nas pecas de detalhe.
+        public static void Tint(Transform body, Color primary, Color secondary)
         {
             var mpb = new MaterialPropertyBlock();
             foreach (var r in body.GetComponentsInChildren<MeshRenderer>(true))
             {
                 bool skip = false;
+                if (!r.name.StartsWith("SM_Veh_Part_"))
+                foreach (var word in Untinted)
+                    if (r.name.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0) { skip = true; break; }
+                if (skip) continue;
+                bool second = false;
+                for (var t = r.transform; t && t != body && !second; t = t.parent) second = IsSecondary(t.name);
+                r.GetPropertyBlock(mpb);
+                mpb.SetColor(BaseColor, second ? secondary : primary);
+                r.SetPropertyBlock(mpb);
+            }
+        }
+
+        public static void Tint(Transform body, Color color)
+        {
+            var mpb = new MaterialPropertyBlock();
+            foreach (var r in body.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                // Pecas de fora do pacote POLYGON (inclusive a cupula, opaca) levam a cor; a cabine POV nao.
+                bool skip = false;
+                if (!r.name.StartsWith("SM_Veh_Part_"))
                 foreach (var word in Untinted)
                     if (r.name.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0) { skip = true; break; }
                 if (skip) continue;

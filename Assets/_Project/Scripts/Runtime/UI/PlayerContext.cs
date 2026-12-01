@@ -12,6 +12,9 @@ namespace PulseFactor
         public DockingAutopilot Docking;
         public MiningLaser Laser;
         public BoostController Boost;
+        public ShipSkills Skills;
+        public SignalService Signals;
+        public SectorEventService Events;
         public Wallet Wallet;
         public SectorManager Sectors;
         public CameraRig CameraRig;

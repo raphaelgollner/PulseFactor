@@ -29,7 +29,9 @@ namespace PulseFactor
         // Modelo 3D das armas nos encaixes (jogador; os NPCs ficam sem, por desempenho).
         public bool ShowVisuals;
         readonly List<GameObject> weaponModels = new();
-        readonly Dictionary<int, Transform> muzzles = new();
+        readonly Dictionary<int, List<Transform>> muzzles = new();   // bocas de cano de cada encaixe (objetos "Muzzle")
+        readonly Dictionary<int, float> weaponLength = new();         // comprimento do modelo (tamanho do tiro)
+        readonly List<Renderer> hiddenIndicators = new();
 
         ShipController ship;
         ShipHealth health;
@@ -56,7 +58,7 @@ namespace PulseFactor
             if (Loadout == null) return null;
             foreach (var s in Loadout.slots)
             {
-                var d = WeaponCatalog.Get(s.kind);
+                var d = WeaponCatalog.Get(s);
                 if (d && !d.beam) return d;
             }
             return null;
@@ -65,7 +67,7 @@ namespace PulseFactor
         public bool HasCombatWeapon()
         {
             if (Loadout == null) return false;
-            foreach (var s in Loadout.slots) if (WeaponCatalog.Get(s.kind)) return true;
+            foreach (var s in Loadout.slots) if (WeaponCatalog.Get(s)) return true;
             return false;
         }
 
@@ -83,7 +85,7 @@ namespace PulseFactor
             if (armisticeCheck <= 0f) { armisticeCheck = 0.25f; InArmistice = Armistice.Contains(transform.position); }
             bool blocked = !Armed || Suppressed() || InArmistice;
             if (InArmistice && Armed && !Suppressed() && health && health.IsPlayer && Trigger != null
-                && (Trigger(FireGroup.Primary) || Trigger(FireGroup.Secondary)) && Time.unscaledTime - armisticeWarned > 3f)
+                && (Trigger(FireGroup.Primary) || Trigger(FireGroup.Secondary) || Trigger(FireGroup.Tertiary)) && Time.unscaledTime - armisticeWarned > 3f)
             {
                 armisticeWarned = Time.unscaledTime;
                 GameMessages.Post("msg.armistice_fire");
@@ -92,7 +94,7 @@ namespace PulseFactor
             for (int i = 0; i < Loadout.slots.Length; i++)
             {
                 var slot = Loadout.slots[i];
-                var def = WeaponCatalog.Get(slot.kind);
+                var def = WeaponCatalog.Get(slot);
                 if (!def) { Beam(i, false); continue; } // vazio ou laser de mineracao
                 bool pressed = !blocked && Trigger != null && Trigger(slot.group);
                 if (!pressed) { WeaponLogic.Idle(slot, dt); Beam(i, false); continue; }
@@ -105,7 +107,7 @@ namespace PulseFactor
                 }
                 if (def.UsesAmmo) ammoWarned = false;
 
-                var mount = Mount(i);
+                var mount = Mount(i, slot.barrel);
                 var target = AimPoint != null ? AimPoint(def) : mount + transform.forward * def.range;
                 var dir = (target - mount).normalized;
                 if (dir == Vector3.zero) dir = transform.forward;
@@ -123,8 +125,10 @@ namespace PulseFactor
                     if (spread > 0f)
                         dir = Quaternion.Euler(UnityEngine.Random.Range(-spread, spread), UnityEngine.Random.Range(-spread, spread), 0f) * dir;
                     var velocity = dir * def.projectileSpeed + ship.Velocity;
-                    Projectile.Spawn(mount + dir * 2f, velocity, def.damage * DamageScale, def.Lifetime, def.color, health,
-                        def.kind == WeaponKind.Autocannon ? 1.6f : def.kind == WeaponKind.Gatling ? 0.6f : 1f, def.DamageType);
+                    // O tiro sai da boca do cano, com o tamanho da arma (2026-11-27): nem minusculo, nem maior que ela.
+                    Projectile.Spawn(mount + dir * 0.2f, velocity, def.damage * DamageScale, def.Lifetime, def.color, health,
+                        BoltSize(i, def), def.DamageType);
+                    slot.barrel++;
                     ShotSound(def.kind, mount);
                     fired = true;
                 }
@@ -145,7 +149,6 @@ namespace PulseFactor
             string name = kind switch
             {
                 WeaponKind.Autocannon => "autocannon",
-                WeaponKind.Gatling => "gatling",
                 _ => "laser_pulse",
             };
             float pitch = UnityEngine.Random.Range(0.94f, 1.06f);
@@ -161,55 +164,94 @@ namespace PulseFactor
             Sfx.SetLoop(beamLoop, beamLevel);
         }
 
+        // Tamanho visivel do tiro em metros: comprimento ~70% da arma (metralhadora mais curta) e largura
+        // proporcional. Sem modelo (NPC), o tamanho de uma arma P ou M.
+        Vector3 BoltSize(int slot, WeaponDef def)
+        {
+            if (!weaponLength.TryGetValue(slot, out float len) || len <= 0f)
+                len = Loadout.slots[slot].size == DockSize.M ? 5f : 3.2f;
+            // Minimos baixos (2026-11-28): com o marcador P reduzido, o tiro nao pode passar do tamanho da arma.
+            float length = Mathf.Clamp(len * 0.7f, 0.3f, 7f) * (def.UsesAmmo ? 0.6f : 1f);
+            float width = Mathf.Clamp(len * 0.07f, 0.04f, 0.6f);
+            return new Vector3(width, width, length);
+        }
+
+        // Modelos das armas nos encaixes (marcadores Hardpoint_Indicator): a arma entra no lugar do marcador, que
+        // fica escondido; encaixe vazio mostra o marcador. O laser de mineracao tambem tem modelo.
         public void RefreshVisuals()
         {
             foreach (var m in weaponModels) if (m) Destroy(m);
             weaponModels.Clear();
             muzzles.Clear();
+            weaponLength.Clear();
+            foreach (var r in hiddenIndicators) if (r) r.enabled = true;
+            hiddenIndicators.Clear();
             if (!ShowVisuals || !visual || Loadout == null || !visual.Body) return;
             for (int i = 0; i < Loadout.slots.Length && i < visual.WeaponMounts.Count; i++)
             {
-                var def = WeaponCatalog.Get(Loadout.slots[i].kind);
-                if (!def || !def.visualPrefab || !visual.WeaponMounts[i]) continue;
-                PlaceModel(i, def.visualPrefab, visual.WeaponMounts[i]);
+                var slot = Loadout.slots[i];
+                var mount = visual.WeaponMounts[i];
+                if (!mount || slot.Empty) continue;
+                var prefab = WeaponCatalog.Model(slot.kind, slot.size, slot.tier);
+                if (!prefab && WeaponCatalog.Get(slot) is { } d) prefab = d.visualPrefab;
+                if (!prefab) continue;
+                PlaceModel(i, prefab, mount);
             }
         }
 
-        // Ajusta qualquer modelo: o eixo horizontal mais comprido, do lado mais longe do pivo, e o cano.
+        // A arma fica filha do marcador (mesma posicao, giro e escala que o autor deu a ele) e o cano aponta para a
+        // frente da nave. As bocas de cano sao os objetos "Muzzle" do prefab.
         void PlaceModel(int slot, GameObject prefab, Transform mount)
         {
-            var go = ShipModelSetup.SpawnClean(prefab, visual.Body);
+            var go = Attach(prefab, mount, transform.forward, hiddenIndicators, out var list, out float len);
             go.name = "Weapon" + slot;
-            var t = go.transform;
-            t.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            t.localScale = Vector3.one;
-            var renderers = go.GetComponentsInChildren<MeshRenderer>(true);
-            if (renderers.Length == 0) { Destroy(go); return; }
-            var b = renderers[0].bounds;
-            foreach (var r in renderers) b.Encapsulate(r.bounds);
-
-            bool alongX = b.size.x > b.size.z;
-            float near = alongX ? b.min.x : b.min.z, far = alongX ? b.max.x : b.max.z;
-            float reach = Mathf.Abs(far) >= Mathf.Abs(near) ? far : near;
-            var barrel = (alongX ? Vector3.right : Vector3.forward) * Mathf.Sign(reach);
-            float length = alongX ? b.size.x : b.size.z;
-            float target = ship.ClassDef && ship.ClassDef.dockSize != DockSize.P ? 6f : 3.2f;
-            float scale = target / Mathf.Max(length, 0.01f);
-
-            t.localScale = Vector3.one * scale;
-            t.rotation = Quaternion.LookRotation(transform.forward, mount.up) * Quaternion.Inverse(Quaternion.LookRotation(barrel, Vector3.up));
-            t.position = mount.position;
-
-            var muzzle = new GameObject("Muzzle").transform;
-            muzzle.SetParent(t, false);
-            muzzle.localPosition = alongX ? new Vector3(reach, b.center.y, b.center.z) : new Vector3(b.center.x, b.center.y, reach);
-            muzzles[slot] = muzzle;
+            weaponLength[slot] = len;
+            muzzles[slot] = list;
             weaponModels.Add(go);
         }
 
-        Vector3 Mount(int index)
+        // Poe o modelo de arma no marcador (tambem usado na previa do estaleiro): esconde o marcador, deixa a arma
+        // filha dele e vira o cano para "forward". Devolve as bocas de cano e o comprimento ao longo do tiro.
+        public static GameObject Attach(GameObject prefab, Transform mount, Vector3 forward, List<Renderer> hidden, out List<Transform> tips, out float length)
         {
-            if (muzzles.TryGetValue(index, out var muzzle) && muzzle) return muzzle.position;
+            foreach (var r in mount.GetComponentsInChildren<Renderer>(true))
+                if (r.enabled) { r.enabled = false; hidden?.Add(r); }
+            var go = ShipModelSetup.SpawnClean(prefab, mount);
+            var t = go.transform;
+            t.localPosition = Vector3.zero;
+            t.localRotation = Quaternion.identity;
+            t.localScale = Vector3.one;
+            tips = new List<Transform>();
+            foreach (var c in go.GetComponentsInChildren<Transform>(true)) if (c.name == "Muzzle") tips.Add(c);
+            // Cano para tras? Gira meia volta em torno do "cima" do encaixe.
+            if (tips.Count > 0)
+            {
+                var avg = Vector3.zero;
+                foreach (var m in tips) avg += m.position;
+                avg /= tips.Count;
+                if (Vector3.Dot(avg - t.position, forward) < 0f) t.localRotation = Quaternion.AngleAxis(180f, Vector3.up);
+            }
+            length = 0f;
+            var renderers = go.GetComponentsInChildren<MeshRenderer>(true);
+            if (renderers.Length > 0)
+            {
+                var b = renderers[0].bounds;
+                foreach (var r in renderers) b.Encapsulate(r.bounds);
+                var f = forward.normalized;
+                float len = Mathf.Abs(f.x) * b.size.x + Mathf.Abs(f.y) * b.size.y + Mathf.Abs(f.z) * b.size.z;
+                length = len > 0.05f ? len : b.size.magnitude * 0.5f;
+            }
+            return go;
+        }
+
+        // Boca do cano: alterna entre os canos da arma; sem modelo, o marcador do encaixe.
+        Vector3 Mount(int index, int barrel = 0)
+        {
+            if (muzzles.TryGetValue(index, out var list) && list.Count > 0)
+            {
+                var m = list[Mathf.Abs(barrel) % list.Count];
+                if (m) return m.position;
+            }
             if (visual && visual.WeaponMounts.Count > 0)
             {
                 var m = visual.WeaponMounts[index % visual.WeaponMounts.Count];
@@ -217,6 +259,12 @@ namespace PulseFactor
             }
             return transform.position + transform.forward * 4f - transform.up * 0.6f;
         }
+
+        // Comprimento do modelo da arma no encaixe (0 sem modelo).
+        public float WeaponLength(int index) => weaponLength.TryGetValue(index, out var l) ? l : 0f;
+
+        // Todas as bocas de cano de um encaixe (o laser de mineracao sai de todas).
+        public IReadOnlyList<Transform> Muzzles(int index) => muzzles.TryGetValue(index, out var l) ? l : (IReadOnlyList<Transform>)System.Array.Empty<Transform>();
 
         void Beam(int index, bool on, Vector3 from = default, Vector3 dir = default, WeaponDef def = null, float dt = 0f)
         {
@@ -242,7 +290,12 @@ namespace PulseFactor
             {
                 end = hit.point;
                 var target = hit.collider.GetComponentInParent<ShipHealth>();
-                if (target) target.TakeDamage(def.damage * DamageScale * dt, health, def.DamageType);
+                if (target)
+                {
+                    bool shielded = target.State.Shield > 0f;
+                    target.TakeDamage(def.damage * DamageScale * dt, health, def.DamageType);
+                    if (shielded) ShieldShell.Hit(target, hit.point);
+                }
             }
             line.enabled = true;
             line.SetPosition(0, from);

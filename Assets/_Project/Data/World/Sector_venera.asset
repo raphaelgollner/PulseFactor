@@ -39,6 +39,7 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: d6a1de9a359c55d4f98e6a47056598bb, type: 2}
     ring: {fileID: 0}
+    rock: 0
   - id: calico
     parentId: venera
     radius: 2400000
@@ -49,27 +50,14 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: ab9926d704497994cb611001daf39d77, type: 2}
     ring: {fileID: 0}
+    rock: 0
   stations:
-  - def: {fileID: 11400000, guid: 7a10a2748ad7f304180bec8f3ae19e9e, type: 2}
+  - def: {fileID: 11400000, guid: 4d0284b4a87a8c544bb5d0b07407088d, type: 2}
     at:
       parentId: venera
       distance: 22000000
       angleDeg: 90
       elevationDeg: 8
-    faceTowardStationId: 
-  - def: {fileID: 11400000, guid: 3b35b8049198396419fce29778feef77, type: 2}
-    at:
-      parentId: venera
-      distance: 28000000
-      angleDeg: 200
-      elevationDeg: -12
-    faceTowardStationId: 
-  - def: {fileID: 11400000, guid: 31ca3b9f383b8534d91bab68430e0658, type: 2}
-    at:
-      parentId: calico
-      distance: 3400000
-      angleDeg: 0
-      elevationDeg: 6
     faceTowardStationId: 
   fields:
   - def: {fileID: 11400000, guid: 7af3d8e664334594aac32cd93442e96e, type: 2}
@@ -104,6 +92,8 @@ MonoBehaviour:
       elevationDeg: 0
     target: {fileID: 11400000, guid: a320cf454d731b0468b708e188cd69c5, type: 2}
     targetGateId: gate_centaurus_venera
+  dormantGates: []
+  pirateSpawnScale: 1
   references:
     version: 2
     RefIds: []

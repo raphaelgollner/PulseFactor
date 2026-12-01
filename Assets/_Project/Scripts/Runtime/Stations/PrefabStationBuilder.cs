@@ -10,17 +10,34 @@ namespace PulseFactor
     // Plataformas M_G servem M e G: como a doca tem um tamanho so, elas alternam M e G.
     public static class PrefabStationBuilder
     {
+        // Tamanho fixo (2026-11-27): Landing_Area_M e Landing_Area_G. Um filho HangarMouth faz dela um hangar.
+        const string AreaM = "Landing_Area_M", AreaG = "Landing_Area_G", Mouth = "HangarMouth";
         const string AreaP = "Landing_Area_P", AreaMG = "Landing_Area_M_G", BayP = "Landing_Bay_P", BayMG = "Landing_Bay_M_G", Floor = "P_Floor_05_B";
+        // Lado das plataformas de pouso (2026-12-01: G para as naves grandes). Os guias do Ship Builder usam os mesmos.
+        public const float PadP = 48f, PadM = 84f, PadG = 140f;
+        public static float PadFor(DockSize s) => s == DockSize.G ? PadG : s == DockSize.M ? PadM : PadP;
         const float MinPadSize = 40f; // area em que o pouso automatico engata (pisos do kit sao estreitos)
 
         public static List<DockSize> PadSizes(GameObject prefab)
         {
             var sizes = new List<DockSize>();
             int big = 0;
-            foreach (var (_, large) in FindPads(prefab.transform))
-                sizes.Add(!large ? DockSize.P : big++ % 2 == 0 ? DockSize.M : DockSize.G);
+            foreach (var (pad, large) in FindPads(prefab.transform))
+                sizes.Add(SizeOf(pad, large, ref big));
             return sizes;
         }
+
+        static DockSize SizeOf(Transform pad, bool large, ref int big) =>
+            BaseName(pad.name) == AreaM ? DockSize.M : BaseName(pad.name) == AreaG ? DockSize.G : !large ? DockSize.P : big++ % 2 == 0 ? DockSize.M : DockSize.G;
+
+        // "Landing_Area_P (2)" (copia feita na Unity) conta como "Landing_Area_P" (2026-11-27).
+        public static string BaseName(string name)
+        {
+            int i = name.LastIndexOf(" (", System.StringComparison.Ordinal);
+            return i > 0 && name.EndsWith(")") ? name.Substring(0, i) : name;
+        }
+
+        static Transform MouthOf(Transform pad) => pad.Find(Mouth);
 
         // Coluna livre acima de cada plataforma (piso ate 160 m acima), no espaco do mundo.
         public static List<Bounds> PadColumns(GameObject go)
@@ -31,6 +48,21 @@ namespace PulseFactor
                 var b = PadBounds(pad);
                 float size = Mathf.Max(Mathf.Max(b.size.x, b.size.z), MinPadSize);
                 var top = b.max.y;
+                var mouth = MouthOf(pad);
+                if (mouth)
+                {
+                    // Hangar: aberto do fundo ate 40 m fora da porta, na altura da porta (o teto fica solido).
+                    var inner = new Bounds(pad.position, Vector3.zero);
+                    var across = mouth.right * size * 0.5f;
+                    var outer = mouth.position + mouth.forward * 40f;
+                    var back = pad.position - mouth.forward * size * 0.5f;
+                    foreach (var p in new[] { back, outer })
+                        foreach (var s in new[] { across, -across })
+                            foreach (float h in new[] { 1f, 22f })
+                                inner.Encapsulate(p + s + Vector3.up * h);
+                    list.Add(inner);
+                    continue;
+                }
                 list.Add(new Bounds(new Vector3(b.center.x, top + 80f + 1f, b.center.z), new Vector3(size, 160f, size)));
             }
             return list;
@@ -57,12 +89,20 @@ namespace PulseFactor
             int big = 0;
             foreach (var (pad, large) in FindPads(go.transform))
             {
-                var size = !large ? DockSize.P : big++ % 2 == 0 ? DockSize.M : DockSize.G;
+                var size = SizeOf(pad, large, ref big);
                 var bounds = PadBounds(pad);
                 var local = go.transform.InverseTransformPoint(new Vector3(bounds.center.x, bounds.max.y, bounds.center.z));
                 float yaw = (Quaternion.Inverse(go.transform.rotation) * pad.rotation).eulerAngles.y;
                 float padSize = Mathf.Max(Mathf.Max(bounds.size.x, bounds.size.z), MinPadSize);
-                docks.Add(PadBuilder.BuildOnSurface(go.transform, docks.Count, size, local, yaw, padSize, hull));
+                var dock = PadBuilder.BuildOnSurface(go.transform, docks.Count, size, local, yaw, padSize, hull);
+                var mouth = MouthOf(pad);
+                if (mouth)
+                {
+                    dock.Mouth = mouth;
+                    dock.ApproachPoint.position = mouth.position + mouth.forward * 150f + Vector3.up * 10f;
+                    dock.ApproachPoint.SetParent(mouth, true);
+                }
+                docks.Add(dock);
             }
             station.Initialize(def, config, docks.ToArray(), reputation, economy);
             anchor.SetWorld(position);
@@ -112,16 +152,17 @@ namespace PulseFactor
             var areas = new List<(Transform, bool)>();
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
-                if (t.name == AreaP) areas.Add((t, false));
-                else if (t.name == AreaMG) areas.Add((t, true));
-                else if (t.name == BayP || t.name == BayMG) bays.Add(t);
+                string n = BaseName(t.name);
+                if (n == AreaP) areas.Add((t, false));
+                else if (n == AreaMG || n == AreaM || n == AreaG) areas.Add((t, true));
+                else if (n == BayP || n == BayMG) bays.Add(t);
             }
             foreach (var a in areas) yield return a;
             foreach (var bay in bays)
             {
                 bool marked = false;
                 foreach (var t in bay.GetComponentsInChildren<Transform>(true))
-                    if (t.name == AreaP || t.name == AreaMG) { marked = true; break; }
+                    if (t.name == AreaP || t.name == AreaMG || t.name == AreaM || t.name == AreaG) { marked = true; break; }
                 if (marked) continue;
 
                 bool large = bay.name == BayMG;

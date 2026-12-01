@@ -27,8 +27,9 @@ namespace PulseFactor
         {
             if (c == null || c.state != ContractState.Available) return AcceptResult.NotAvailable;
             if (active.Count >= MaxActive) return AcceptResult.TooMany;
-            var r = c.type == ContractType.Hunt ? null : res(c.resourceId);
-            if (c.type != ContractType.Hunt && !r) return AcceptResult.UnknownResource;
+            bool noCargo = c.type is ContractType.Hunt or ContractType.Escort; // caca e escolta nao levam carga
+            var r = noCargo ? null : res(c.resourceId);
+            if (!noCargo && !r) return AcceptResult.UnknownResource;
             if (c.type == ContractType.Delivery)
             {
                 if (cargo.Free < c.quantity) return AcceptResult.NoCargoSpace;
@@ -48,7 +49,7 @@ namespace PulseFactor
             for (int i = active.Count - 1; i >= 0; i--)
             {
                 var c = active[i];
-                if (c.type == ContractType.Hunt || c.destinationStationId != stationId) continue;
+                if (c.type is ContractType.Hunt or ContractType.Escort || c.destinationStationId != stationId) continue;
                 var r = res(c.resourceId);
                 if (!r) continue;
 
@@ -85,6 +86,22 @@ namespace PulseFactor
             var c = active[i];
             c.delivered++;
             if (c.Remaining > 0) return false;
+            c.state = ContractState.Completed;
+            wallet?.Add(c.reward);
+            rep?.Change(c.issuerCorpId, c.repGain);
+            active.RemoveAt(i);
+            Completed?.Invoke(c);
+            return true;
+        }
+
+        // Escolta (ALPHA 2): o comboio terminou a transferencia (paga) ou foi destruido (falha).
+        public bool FinishEscort(string contractId, bool success, CargoHold cargo, Wallet wallet, Reputation rep, Func<string, ResourceDef> res)
+        {
+            int i = active.FindIndex(x => x.id == contractId && x.type == ContractType.Escort);
+            if (i < 0) return false;
+            var c = active[i];
+            if (!success) { Fail(i, cargo, wallet, rep, res); return true; }
+            c.delivered = c.quantity;
             c.state = ContractState.Completed;
             wallet?.Add(c.reward);
             rep?.Change(c.issuerCorpId, c.repGain);

@@ -88,7 +88,8 @@ namespace PulseFactor
             if (!free) wallet.TrySpend(cost);
             cargo.Add(r, qty);
             if (stocked) economy.Add(def.id, r, -qty);
-            return new TradeResult { ok = true, quantity = qty, credits = cost };
+            // Modo de teste: a mensagem mostra 0 cr (nada foi cobrado), nao o preco (revisao 10-31).
+            return new TradeResult { ok = true, quantity = qty, credits = free ? 0 : cost };
         }
 
         public TradeResult Sell(ResourceDef r, int qty, CargoHold cargo, Wallet wallet)

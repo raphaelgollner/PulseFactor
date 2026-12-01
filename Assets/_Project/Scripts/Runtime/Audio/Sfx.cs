@@ -102,6 +102,9 @@ namespace PulseFactor
             ui.PlayOneShot(clip, volume * uiVolume);
         }
 
+        // Falha de sinal (estacoes piratas, 2026-11-28): sorteia Glitch_01..03.
+        public static string GlitchName() => "Glitch_0" + UnityEngine.Random.Range(1, 4);
+
         // Som "na cabeca" do jogador (a propria nave).
         public static void Play(string name, float volume = 1f, float pitch = 1f)
         {

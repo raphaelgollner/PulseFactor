@@ -37,6 +37,7 @@ namespace PulseFactor
                 if (zone) HudNotice.Show("alert.armistice_in", 4f);
                 else GameMessages.Post("alert.armistice_out");
             }
+            // O bloqueio de massa ja aparece no painel direito (linha Dobra): no central so o armisticio (2026-11-28).
             CriticalAlerts.Set("armistice", zone, "alert.armistice", false);
             CriticalAlerts.Set("rescue", Player.NeedsRescue, "alert.rescue", true);
         }

@@ -22,7 +22,9 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  basePrice: 25
+  basePrice: 30
+  illegal: 0
+  asteroidYield: 30
   references:
     version: 2
     RefIds: []

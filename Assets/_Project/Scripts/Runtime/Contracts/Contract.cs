@@ -3,7 +3,21 @@ using System.Collections.Generic;
 
 namespace PulseFactor
 {
-    public enum ContractType { Delivery, Requisition, Hunt }
+    public enum ContractType { Delivery, Requisition, Hunt, Escort }
+
+    // Escolta de comboio (ALPHA 2): um comboio de cargueiros espera no ponto de encontro, a 6 km da estacao, enquanto
+    // transfere carga (2,5 min). Piratas atacam em duas ondas (2 e 3 naves). Se ao menos um cargueiro sobreviver ate
+    // o fim, o contrato paga. Os piratas vem do campo pirata do setor. [decisoes do Claude]
+    public static class EscortRules
+    {
+        public const int ConvoySize = 2;
+        public const float HoldSeconds = 150f, StartDistance = 15000f, RendezvousDistance = 6000f;
+        public static readonly float[] WaveTimes = { 20f, 80f };
+        public static readonly int[] WaveSizes = { 2, 3 };
+        public const long Reward = 3500;
+        public const double Duration = 1800;
+        public const int RepGain = 3, RepLoss = 2;
+    }
 
     // Caca a piratas (fase 5, etapa 4).
     public static class HuntRules

@@ -19,12 +19,18 @@ MonoBehaviour:
   amountRange: {x: 100, y: 400}
   seed: 707
   composition:
-  - resource: {fileID: 11400000, guid: 60d2eafa6ad073641b806a01e889d515, type: 2}
-    weight: 30
   - resource: {fileID: 11400000, guid: 2f2469a33ecbada4fa1cfc29dcef03bb, type: 2}
-    weight: 30
+    weight: 28
   - resource: {fileID: 11400000, guid: 833c601c3d1f36940858a3bf16771b24, type: 2}
     weight: 25
   - resource: {fileID: 11400000, guid: 4340199683d5d194ab4c71a7c49450af, type: 2}
     weight: 15
+  - resource: {fileID: 11400000, guid: 60d2eafa6ad073641b806a01e889d515, type: 2}
+    weight: 10
+  - resource: {fileID: 11400000, guid: 4ab4e8bee7f50e24c8a1ddd28e58d445, type: 2}
+    weight: 6
+  - resource: {fileID: 11400000, guid: ca71ccfc8f2d2b64fb7e260926b1af40, type: 2}
+    weight: 4
+  - resource: {fileID: 11400000, guid: 35b2778f3b1648c4f9e2f33fe8e373f2, type: 2}
+    weight: 1
   resourceChance: 0.25

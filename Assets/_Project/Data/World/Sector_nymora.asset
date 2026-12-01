@@ -39,6 +39,7 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: 2a3e62dc9062ded45884c8a3aadc0965, type: 2}
     ring: {fileID: 0}
+    rock: 0
   - id: kaelos
     parentId: nymora
     radius: 4600000
@@ -49,6 +50,7 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: efcaf573d7015ae4fbb940859da05177, type: 2}
     ring: {fileID: 0}
+    rock: 0
   - id: lira
     parentId: nymora
     radius: 2200000
@@ -59,20 +61,14 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: 3134c72917bebb849b4356b1f74a0c30, type: 2}
     ring: {fileID: 0}
+    rock: 0
   stations:
-  - def: {fileID: 11400000, guid: 343b967dcb4dc994c9bd43939f4da8d2, type: 2}
+  - def: {fileID: 11400000, guid: fe9e2ef7ea8dca74bb8e939e726d3469, type: 2}
     at:
       parentId: nymora
       distance: 30000000
       angleDeg: 320
       elevationDeg: 15
-    faceTowardStationId: 
-  - def: {fileID: 11400000, guid: a8f2ca2fb415cbd46886ce9f4f54ee22, type: 2}
-    at:
-      parentId: lira
-      distance: 3000000
-      angleDeg: 60
-      elevationDeg: -6
     faceTowardStationId: 
   fields: []
   gates:
@@ -100,6 +96,8 @@ MonoBehaviour:
       elevationDeg: 0
     target: {fileID: 11400000, guid: c4dd9b100c5755f4185da5fcae51f6b8, type: 2}
     targetGateId: gate_glacio_nymora
+  dormantGates: []
+  pirateSpawnScale: 1
   references:
     version: 2
     RefIds: []

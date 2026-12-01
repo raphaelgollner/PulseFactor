@@ -287,6 +287,9 @@ namespace PulseFactor
                 // vertical so no final.
                 float height = Mathf.Max(land.y + 6f, Mathf.Lerp(land.y, fromLocal.y, 0.45f));
                 viaLocal = new Vector3(land.x, height, land.z);
+                // Hangar: o ponto de controle fica do lado de fora da porta, na altura do piso: o fim da curva
+                // entra reto pela porta.
+                if (Dock.Mouth) viaLocal = pad.InverseTransformPoint(Dock.Mouth.position + Dock.Mouth.forward * 70f);
                 float dist = Vector3.Distance(fromLocal, land);
                 moveSeconds = Mathf.Clamp(dist / 28f, 3f, landingSeconds);
             }
@@ -298,6 +301,7 @@ namespace PulseFactor
                 toLocal = approach;
                 toRotLocal = landRot;
                 viaLocal = new Vector3(land.x, approach.y, land.z); // sobe reto e depois avanca
+                if (Dock.Mouth) viaLocal = pad.InverseTransformPoint(Dock.Mouth.position + Dock.Mouth.forward * 30f); // sai de re pela porta
                 moveSeconds = undockSeconds;
             }
         }

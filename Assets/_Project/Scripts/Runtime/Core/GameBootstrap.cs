@@ -22,7 +22,8 @@ namespace PulseFactor
         public ShipModelDef mediumTrader;
         public List<CorporationDef> corporations = new();
         public List<WeaponDef> weapons = new();
-        public GameObject gatePrefab, thrusterFlameSmall, thrusterFlameBig;
+        public List<GameObject> weaponModels = new(); // pasta Prefabs/Hardpoints (armas por tamanho e tier, marcador)
+        public GameObject gatePrefab;
 
         [Header("Materiais")]
         public Material planetMaterial, sunMaterial, hullMaterial, lightMaterial, asteroidMaterial;
@@ -39,6 +40,7 @@ namespace PulseFactor
 
         // Testes automaticos nao leem nem gravam o save do jogador.
         public static bool SkipSave;
+        public static ShipModelDef OverrideShip; // testes: nave do jogador no lugar da inicial
 
         FloatingOrigin origin;
         bool quitting;
@@ -46,14 +48,12 @@ namespace PulseFactor
 
         void Start()
         {
+            GraphicsOptions.ApplyAmbientOcclusion(); // SSAO conforme a opcao salva
             var save = SkipSave ? null : SaveSystem.Load(SaveSystem.DefaultPath);
             loaded = save;
             WeaponCatalog.Register(weapons);
-            AsteroidLooks.Lods = asteroidLods;
-            AsteroidLooks.Material = asteroidRockMaterial;
-            if (asteroidRockMaterial) asteroidRockMaterial.enableInstancing = true;
-            EngineTrails.FlameSmall = thrusterFlameSmall;
-            EngineTrails.FlameBig = thrusterFlameBig;
+            WeaponCatalog.RegisterModels(weaponModels);
+            AsteroidLooks.Init(asteroidLods, asteroidRockMaterial); // rocha padrao; minerios por cima (AsteroidRock)
             origin = new GameObject("FloatingOrigin").AddComponent<FloatingOrigin>();
             var cam = SetupCamera();
             new GameObject("StarField").AddComponent<StarField>().Material = starMaterial;
@@ -97,6 +97,8 @@ namespace PulseFactor
             scatter.Camera = cam;
             scatter.Sectors = sectors;
             sectors.Loaded += s => sky.Apply(s.id, s.sunDirection);
+            // TAA: o pulo da origem do mundo teleporta tudo num quadro; sem zerar o historico ficaria um rastro.
+            if (FloatingOrigin.Instance) FloatingOrigin.Instance.Rebased += _ => PostFx.ResetHistory();
             sectors.Loaded += s => MusicPlayer.PlaySector(s.id); // cada setor com as suas musicas
 
             var route = new GameObject("Route").AddComponent<RouteService>();
@@ -290,7 +292,11 @@ namespace PulseFactor
             }
         }
 
-        void OnDestroy() => NpcLaw.Offense -= OnOffense;
+        void OnDestroy()
+        {
+            NpcLaw.Offense -= OnOffense;
+            JumpGate.PlayerCrossed -= OnGateToll;
+        }
 
         // ---------- Lei: multa e reputacao ao atacar/destruir nave de corporacao ----------
 
@@ -425,7 +431,7 @@ namespace PulseFactor
 
         PlayerContext BuildPlayer(Camera cam, SaveData save)
         {
-            var bp = startingShip.ToBlueprint();
+            var bp = (OverrideShip ? OverrideShip : startingShip).ToBlueprint();
             // Nave em uso salva (fase 3: frota); pecas que nao existem mais voltam para a nave inicial.
             if (save?.activeShip != null && !string.IsNullOrEmpty(save.activeShip.body))
             {
@@ -469,10 +475,11 @@ namespace PulseFactor
             laser.Warp = warp;
             laser.BeamMaterial = beamMaterial;
             int slots = ShipSlots.Count(bp);
+            var slotSizes = ShipSlots.Sizes(bp);
             var savedWeapons = save?.activeShip?.weapons;
             bool sameShip = save?.activeShip != null && bp.body && save.activeShip.body == bp.body.id;
             laser.Loadout = sameShip && savedWeapons != null && savedWeapons.Count > 0
-                ? WeaponLoadout.From(savedWeapons, slots) : WeaponLoadout.PlayerDefault(slots);
+                ? WeaponLoadout.From(savedWeapons, slots, slotSizes) : WeaponLoadout.PlayerDefault(slots, slotSizes);
 
             // Combate: escudo/casco, armas (travadas ate o jogador liberar com U) e morte.
             var health = go.AddComponent<ShipHealth>();
@@ -482,7 +489,7 @@ namespace PulseFactor
             var weaponSystem = go.AddComponent<WeaponSystem>();
             weaponSystem.Loadout = laser.Loadout;
             weaponSystem.Configure(bp.body.classDef);
-            weaponSystem.Trigger = g => g == FireGroup.Primary ? input.FirePrimaryHeld : input.FireSecondaryHeld;
+            weaponSystem.Trigger = input.FireHeld;
             weaponSystem.AimPoint = def => cam.transform.position + input.AimDirection * def.range;
             weaponSystem.Suppressed = () => docking.Current != DockingAutopilot.Phase.Free && docking.Current != DockingAutopilot.Phase.Authorized
                                             || warp.Drive.State != WarpState.Idle;
@@ -493,14 +500,18 @@ namespace PulseFactor
             trails.Suppressed = () => docking.Current != DockingAutopilot.Phase.Free && docking.Current != DockingAutopilot.Phase.Authorized
                                       || warp.Drive.State == WarpState.Active;
             trails.Boosting = () => boost.Active;
+            trails.Lights = true;
+            trails.FlameColor = ShipPaint.Thruster(bp);
             laser.Weapons = weaponSystem;
 
             // Combustivel (fase 5): gasta em voo livre; cada nave da frota guarda o seu.
+            var skills = go.AddComponent<ShipSkills>();
+            input.OnSkill += skills.Use;
             var fuel = go.AddComponent<ShipFuel>();
             fuel.Configure(bp.body.classDef.dockSize, sameShip ? save.activeShip.fuel : -1f);
             fuel.Input = input;
             fuel.Consuming = () => (docking.Current == DockingAutopilot.Phase.Free || docking.Current == DockingAutopilot.Phase.Authorized)
-                                   && warp.Drive.State == WarpState.Idle;
+                                   && warp.Drive.State is WarpState.Idle or WarpState.Aligning;
 
             var rig = cam.GetComponent<CameraRig>();
             rig.Attach(go);
@@ -512,7 +523,7 @@ namespace PulseFactor
             {
                 Ship = ship, Visual = visual, Input = input, Warp = warp, Proximity = proximity, Targets = targets,
                 Docking = docking, Laser = laser, Boost = boost, CameraRig = rig, Config = config,
-                Health = health, Weapons = weaponSystem, Combat = combat, Fuel = fuel,
+                Health = health, Weapons = weaponSystem, Combat = combat, Fuel = fuel, Skills = skills,
                 LastDockSectorId = save?.lastDockSectorId, LastDockStationId = save?.lastDockStationId,
                 Wallet = new Wallet(save != null ? save.credits : config.startingCredits),
                 ShipName = save != null && !string.IsNullOrEmpty(save.shipName) ? PlayerContext.CleanShipName(save.shipName) : "PULSE-01",
@@ -577,6 +588,8 @@ namespace PulseFactor
             bool savedFleet = loaded?.activeShip != null && !string.IsNullOrEmpty(loaded.activeShip.body)
                 && loaded.activeShip.ToBlueprint(fleet.Block).body == Player.Visual.Blueprint.body;
             fleet.Init(savedFleet ? loaded.activeShip : null, loaded?.fleet);
+            Player.Skills.Player = Player;
+            fleet.ApplyModules(false); // modulos e skills da nave em uso (ALPHA 2)
             fleet.PreparingChanged += terminal.Refresh;
             Player.ShipChanged += () =>
             {
@@ -599,7 +612,10 @@ namespace PulseFactor
             docking.LandingStarted += () =>
             {
                 flightView = rig.CurrentMode;
-                rig.SetMode(CameraRig.Mode.Dock, true);
+                // De dentro da cabine a camera nao viaja (atravessaria o casco): corta por tras do efeito de monitor.
+                if (flightView == CameraRig.Mode.Cockpit)
+                    hud.PlayViewSwitch("hud.cam_external", () => { if (docking.Current != DockingAutopilot.Phase.Free) rig.SetMode(CameraRig.Mode.Dock); });
+                else rig.SetMode(CameraRig.Mode.Dock, true);
             };
             docking.Docked += () =>
             {
@@ -607,21 +623,49 @@ namespace PulseFactor
                 if (rig.CurrentMode != CameraRig.Mode.Dock) rig.SetMode(CameraRig.Mode.Dock); // save carregado docado
                 terminal.OpenWithWelcome();
             };
-            docking.UndockStarted += () => rig.SetMode(flightView);
+            docking.UndockStarted += () =>
+            {
+                if (flightView == CameraRig.Mode.Cockpit) hud.PlayViewSwitch("hud.cam_cockpit", () => rig.SetMode(flightView));
+                else rig.SetMode(flightView);
+            };
             docking.Undocked += () => input.SetDocked(false);
             Player.Health.Damaged += (amount, _) => rig.AddShake(Mathf.Clamp(amount / 60f, 0.15f, 0.6f));
+            // Cabine tremendo (2026-11-28): tiro ou batida, inicio do pouso, decolagem e travessia do portal.
+            Player.Health.Damaged += (amount, _) => rig.CockpitKick(Mathf.Clamp(amount / 40f, 0.3f, 1f));
+            if (Player.Targets) Player.Targets.Changed += MiningLaser.Announce; // conteudo do asteroide marcado no feed
+            docking.LandingStarted += () => rig.CockpitKick(0.45f);
+            docking.UndockStarted += () => rig.CockpitRumble(0.55f, 2.8f);
+            docking.Undocked += () => rig.CockpitKick(0.5f);
+            Player.Sectors.Loaded += _ => rig.CockpitRumble(1f, 1.8f);
             // F: docado abre o terminal.
             input.OnInteract += () =>
             {
                 if (docking.Current == DockingAutopilot.Phase.Docked) { if (!terminal.IsOpen) terminal.Open(); return; }
             };
-            // 4 = painel externo, 5 = painel interno (de novo troca a aba, segurar fecha); 6/7 trocam a aba.
-            bool PanelsAllowed() => !map.IsOpen && (!intro || !intro.Running) && docking.Current != DockingAutopilot.Phase.Docked;
+            // 4 = painel externo, 5 = central, 6 = painel interno (de novo troca a aba, segurar fecha); 7/8 trocam a aba.
+            // Docado so com o terminal minimizado (TAB).
+            bool PanelsAllowed() => !map.IsOpen && (!intro || !intro.Running)
+                                    && (docking.Current != DockingAutopilot.Phase.Docked || terminal.Minimized);
+            panels.DockedViewing = () => terminal.Minimized;
+            input.OnTerminalPrevTab += () => terminal.CycleTab(-1);
+            input.OnTerminalNextTab += () => terminal.CycleTab(+1);
+            input.OnTerminalMinimize += () =>
+            {
+                if (docking.Current != DockingAutopilot.Phase.Docked || !terminal.IsOpen) return;
+                if (terminal.Minimized) { map.Close(); panels.Close(); }
+                terminal.ToggleMinimized();
+            };
             input.OnPanelLeft += () => { if (PanelsAllowed()) panels.Press(CockpitPanels.Side.Left); };
             input.OnPanelRight += () => { if (PanelsAllowed()) panels.Press(CockpitPanels.Side.Right); };
             input.OnRadarRange += panels.CycleRange;
             input.OnPanelCenter += () => { if (PanelsAllowed() && rig.CurrentMode == CameraRig.Mode.Cockpit) panels.Press(CockpitPanels.Side.Center); };
-            input.OnMap += () => { panels.Close(); map.Toggle(); };
+            input.OnMap += () =>
+            {
+                // Docado: o mapa abre por cima do terminal minimizado.
+                if (docking.Current == DockingAutopilot.Phase.Docked && terminal.IsOpen && !terminal.Minimized) terminal.SetMinimized(true);
+                panels.Close();
+                map.Toggle();
+            };
             input.OnToggleMarkers += () =>
             {
                 ScreenHud.MarkersVisible = !ScreenHud.MarkersVisible;
@@ -652,9 +696,33 @@ namespace PulseFactor
             Player.Combat.Weapons = Player.Weapons;
             Player.Combat.Died += OnPlayerDied;
             Player.RequestRescue = CallRescue;
+            // Sinais no radar (ALPHA 2): nave abandonada, pedido de socorro (pode ser emboscada), destrocos.
+            var signals = gameObject.AddComponent<SignalService>();
+            signals.Player = Player;
+            signals.Res = Player.Contracts.Res;
+            foreach (var r in resources) if (r && r.id != "scrap") signals.TradeGoods.Add(r.id);
+            Player.Signals = signals;
+            // Patrulhas escaneiam a carga atras de contrabando (Smoosh).
+            var scan = Player.Ship.gameObject.AddComponent<ContrabandScan>();
+            scan.Player = Player;
+            scan.Resources = resources;
             var hunts = gameObject.AddComponent<HuntService>();
             hunts.Player = Player;
             Player.Sectors.Loaded += _ => hunts.SectorLoaded();
+            // Eventos de setor (ALPHA 2): vento solar, detritos, invasao pirata, missao humanitaria.
+            var events = gameObject.AddComponent<SectorEventService>();
+            events.Player = Player;
+            Player.Events = events;
+            Player.Contracts.InCrisis = id => events.InCrisis(id, Player.Contracts.Clock.Seconds);
+            Player.Sectors.Loaded += _ => events.SectorLoaded();
+            Player.Docking.Docked += () => events.Docked(Player.Docking.Station);
+            // Pedagio dos portais (ALPHA 2, design 9.2): 150 cr (P), 300 (M), 600 (G); sem credito vira multa da
+            // Federacao, que administra os portais. [decisao do Claude]
+            JumpGate.PlayerCrossed -= OnGateToll;
+            JumpGate.PlayerCrossed += OnGateToll;
+            var escorts = gameObject.AddComponent<EscortService>();
+            escorts.Player = Player;
+            Player.Sectors.Loaded += _ => escorts.SectorLoaded();
             Player.Ship.gameObject.AddComponent<PlayerAlerts>().Player = Player;
             NpcLaw.Offense += OnOffense;
             if (Player.Fuel) Player.Fuel.Emptied += () => HudNotice.Show("notice.fuel_empty", 10f);
@@ -662,6 +730,7 @@ namespace PulseFactor
             var debugGo = Doc("DebugMenu", terminalPanel, 50);
             var debug = debugGo.AddComponent<DebugMenu>();
             debug.Player = Player;
+            debug.Galaxy = galaxy;
             debug.ShouldLockCursorOnClose = () => docking.Current != DockingAutopilot.Phase.Docked && !map.IsOpen && !pause.IsOpen;
             debugGo.SetActive(true);
             input.OnPause += () =>
@@ -675,6 +744,20 @@ namespace PulseFactor
             Player.Ship.Cargo.Changed += terminal.Refresh;
             Player.Contracts.Log.Completed += _ => terminal.Refresh();
             Player.Contracts.Log.Failed += _ => terminal.Refresh();
+        }
+
+        public static int GateToll(DockSize size) => size switch { DockSize.M => 300, DockSize.G => 600, _ => 150 };
+
+        void OnGateToll(JumpGate gate)
+        {
+            if (Player == null || !Player.Ship) return;
+            int toll = GateToll(Player.Ship.ClassDef ? Player.Ship.ClassDef.dockSize : DockSize.P);
+            if (Player.Wallet.TrySpend(toll)) GameMessages.Post("msg.gate_toll", toll);
+            else
+            {
+                Player.Fines.Add("federation", toll, null);
+                GameMessages.Post("msg.gate_toll_fine", toll);
+            }
         }
 
         static GameObject Doc(string name, PanelSettings settings, int sortingOrder)

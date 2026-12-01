@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c55aa804a3f07a04a97952b63c0eb5f6, type: 3}
+  m_Name: Block_duval_light_body
+  m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.BlockDef
+  id: duval_light_body
+  type: 1
+  manufacturer: {fileID: 11400000, guid: 40ac25ef61578a6419b5388d9b8fee05, type: 2}
+  originClass: 2
+  multiclass: 0
+  size: 0
+  price: 16000
+  wholeShip: 1
+  hardpoints: 2
+  hardpointSizes: 0000000000000000
+  prefab: {fileID: 6079371022690023694, guid: 3d72d364098bfd04ca6e3bfc19193684, type: 3}
+  classDef: {fileID: 11400000, guid: f355fea1b53e92c419c2321481c5f61a, type: 2}

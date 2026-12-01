@@ -22,7 +22,7 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  dominantCorporationId: atlas
+  dominantCorporationId: magna
   mapOrbit: 0.77
   mapAngleDeg: 145
   sunDirection: {x: 0.81915206, y: 0.18, z: -0.57357645}
@@ -39,8 +39,9 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: 9a6d889ac877f5a4694c881b2af18a81, type: 2}
     ring: {fileID: 0}
+    rock: 0
   stations:
-  - def: {fileID: 11400000, guid: b6dc637753778d744a9be8b7865799ad, type: 2}
+  - def: {fileID: 11400000, guid: d9a5b294343a00a498477760019c9ba5, type: 2}
     at:
       parentId: glacio
       distance: 14000000
@@ -72,6 +73,8 @@ MonoBehaviour:
       elevationDeg: 0
     target: {fileID: 11400000, guid: a320cf454d731b0468b708e188cd69c5, type: 2}
     targetGateId: gate_centaurus_glacio
+  dormantGates: []
+  pirateSpawnScale: 1
   references:
     version: 2
     RefIds: []

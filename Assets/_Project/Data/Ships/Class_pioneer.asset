@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c4269d4f1e583740a04d9e1784bd98e, type: 3}
   m_Name: Class_pioneer
   m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.ShipClassDef
-  shipClass: 2
+  shipClass: 0
   acceleration: 32
   maxSpeed: 300
   turnRateDeg: 78
@@ -24,14 +24,14 @@ MonoBehaviour:
   strafeAccelFactor: 0.4
   strafeMaxFactor: 0.14
   cargoCapacity: 60
-  weaponSlots: 4
+  weaponSlots: 1
   skillSlots: 1
   dockSize: 0
   boostCapacity: 150
   scannerRange: 5000
   startingHull: {fileID: 11400000, guid: ba8fce366d5acab44a2b8dafd39e0a60, type: 2}
   shieldCapacity: 135
-  shieldRegen: 14
+  shieldRegen: 10
   shieldRegenDelay: 4
   energyCapacity: 130
   energyRecharge: 30

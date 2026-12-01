@@ -62,8 +62,10 @@ namespace PulseFactor.Tests
             var next = a.ToBlueprint();
             Assert.AreEqual(0, ShipPricing.ModifyPrice(current, next, false));
             next.wing = b.wing;
-            Assert.AreEqual(ShipPricing.PartPrice(b.wing), ShipPricing.ModifyPrice(current, next, false));
-            Assert.AreEqual(ShipPricing.PartPrice(b.wing) + 500, ShipPricing.ModifyPrice(current, next, true));
+            // A asa nova menos metade da que sai (reembolso parcial, ALPHA 2), nunca negativo.
+            int wing = Mathf.Max(0, ShipPricing.PartPrice(b.wing) - Mathf.RoundToInt(ShipPricing.PartPrice(a.wing) * ShipPricing.PartRefund));
+            Assert.AreEqual(wing, ShipPricing.ModifyPrice(current, next, false));
+            Assert.AreEqual(wing + 500, ShipPricing.ModifyPrice(current, next, true));
         }
 
         [Test]

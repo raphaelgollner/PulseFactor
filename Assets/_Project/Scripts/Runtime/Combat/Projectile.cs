@@ -17,7 +17,12 @@ namespace PulseFactor
         DamageType type;
         ShipHealth owner;
 
-        public static void Spawn(Vector3 position, Vector3 velocity, float damage, float lifetime, Color color, ShipHealth owner, float size = 1f, DamageType type = DamageType.Ballistic)
+        public static void Spawn(Vector3 position, Vector3 velocity, float damage, float lifetime, Color color, ShipHealth owner, float size = 1f, DamageType type = DamageType.Ballistic) =>
+            Spawn(position, velocity, damage, lifetime, color, owner, new Vector3(0.55f, 0.55f, 11f) * size, type);
+
+        // "bolt" = tamanho visivel do tiro em metros (largura, altura, comprimento). Com o shader de brilho a borda e
+        // macia, entao o cubo e o dobro da largura visivel.
+        public static void Spawn(Vector3 position, Vector3 velocity, float damage, float lifetime, Color color, ShipHealth owner, Vector3 bolt, DamageType type = DamageType.Ballistic)
         {
             Hook();
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -25,7 +30,7 @@ namespace PulseFactor
             go.name = "Projectile";
             go.transform.SetPositionAndRotation(position, Quaternion.LookRotation(velocity));
             // Com o shader de brilho a borda e macia, entao o cubo e mais largo do que o tiro parece.
-            go.transform.localScale = (BoltShader() ? new Vector3(1.1f, 1.1f, 11f) : new Vector3(0.35f, 0.35f, 6f)) * size;
+            go.transform.localScale = BoltShader() ? new Vector3(bolt.x * 2f, bolt.y * 2f, bolt.z) : new Vector3(bolt.x * 0.65f, bolt.y * 0.65f, bolt.z * 0.55f);
             var renderer = go.GetComponent<Renderer>();
             renderer.sharedMaterial = Material(color);
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -84,7 +89,12 @@ namespace PulseFactor
             if (HitAlong(from, step, out var hit))
             {
                 var target = hit.collider.GetComponentInParent<ShipHealth>();
-                if (target) target.TakeDamage(damage, owner, type);
+                if (target)
+                {
+                    bool shielded = target.State.Shield > 0f;
+                    target.TakeDamage(damage, owner, type);
+                    if (shielded) ShieldShell.Hit(target, hit.point);
+                }
                 Impact.Spawn(hit.point, velocity.normalized, 2.5f);
                 Destroy(gameObject);
                 return;
@@ -150,8 +160,9 @@ namespace PulseFactor
             i.block = new MaterialPropertyBlock();
             go.transform.localScale = Vector3.one * size * 0.6f;
             if (size >= BigSize) i.AddBlast(tint);
-            // Explosoes maiores acompanham a origem flutuante.
-            go.AddComponent<WorldAnchor>(); // registra a posicao atual no mundo ao ser ativado
+            // Acompanha o pulo da origem flutuante no espaco local, como os tiros (um WorldAnchor prendia o clarao
+            // no mundo e, perto de estacao, ele escapava com o referencial em orbita).
+            go.AddComponent<FollowsRebase>();
         }
 
         void AddBlast(Color tint)

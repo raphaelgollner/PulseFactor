@@ -57,14 +57,18 @@ namespace PulseFactor
         {
             switch (state)
             {
-                case WarpState.Charging: Sfx.Play("warp_charge", 0.35f); break;
+                // Som de carga do autor (2026-11-28): na guiada ele ja comecou com 90% do alinhamento (Update); na
+                // manual, que nao alinha, toca aqui.
+                case WarpState.Charging: if (!chargeSoundPlayed) Sfx.Play("Dobra_Charging", 0.6f); chargeSoundPlayed = true; break;
+                case WarpState.Idle: chargeSoundPlayed = false; break;
                 case WarpState.Active: Sfx.Play("warp_enter", 0.5f); break;
                 case WarpState.Exiting: Sfx.Play("warp_exit", 0.45f); break;
             }
         }
 
-        void OnDocked() => Sfx.Play("dock_clamp");
-        void OnUndock() => Sfx.Play("undock");
+        // Pouso e decolagem com os sons novos do autor (2026-11-28).
+        void OnDocked() => Sfx.Play("Ship_Land", 0.7f);
+        void OnUndock() => Sfx.Play("Ship_Takeoff", 0.7f);
 
         void OnDamaged(float amount, ShipHealth by)
         {
@@ -82,13 +86,21 @@ namespace PulseFactor
             else if (key.StartsWith("trade.") || key is "msg.contract_failed" or "msg.dock_denied" or "msg.dock_no_size" or "msg.warp_masslocked" or "msg.warp_no_target" or "msg.weapons_locked_fire") Sfx.Ui("ui_error");
             else if (key == "msg.target_selected") Sfx.Ui("target_lock");
             else if (key == "msg.loot_collected") Sfx.Ui("pickup");
-            else if (key == "msg.gate_jump") Sfx.Play("gate_jump");
+            else if (key == "msg.gate_jump") Sfx.Play("Cross_Portal", 0.7f);
             else if (key is "msg.shields_down" or "msg.hull_level") Sfx.Ui("ui_alert");
         }
+
+        bool chargeSoundPlayed;
 
         void Update()
         {
             if (Player == null || !Player.Ship || Player.Ship.Flight == null) return;
+            // O som da dobra e mais longo que a carga: comeca quando faltam 10% do alinhamento (pedido do autor).
+            if (Player.Warp && Player.Warp.Drive.State == WarpState.Aligning && Player.Warp.Drive.AlignProgress >= 0.9f && !chargeSoundPlayed)
+            {
+                Sfx.Play("Dobra_Charging", 0.6f);
+                chargeSoundPlayed = true;
+            }
             float dt = Time.deltaTime;
             var docking = Player.Docking;
             bool docked = docking && docking.Current == DockingAutopilot.Phase.Docked;

@@ -68,6 +68,8 @@ namespace PulseFactor
             UiSounds.Attach(root);
 
             var frame = Box(root, "map tcm");
+            var closeX = UiTheme.CloseX(frame, Close);
+            frame.schedule.Execute(() => closeX.BringToFront()); // depois de montado, por cima de tudo
 
             // Topo: titulo e informacoes de "topo de pagina".
             var top = Box(frame, "tcm-top");

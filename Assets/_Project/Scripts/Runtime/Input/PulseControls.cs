@@ -13,9 +13,9 @@ namespace PulseFactor
         public readonly InputActionMap Docked;
 
         public readonly InputAction Throttle, Strafe, Vertical, Roll, AimDelta, AimStick;
-        public readonly InputAction FirePrimary, FireSecondary, Skill1, Skill2, Skill3;
+        public readonly InputAction FirePrimary, FireSecondary, FireTertiary, Skill1, Skill2, Skill3;
         public readonly InputAction Cruise, FullStop, Warp, RequestDock, ToggleCamera, Interact, SelectTarget, Pause, FreeLook, Map, ClearTarget, Boost, PanelNext, PanelPrev, ToggleMarkers, ToggleWeapons, PanelLeft, PanelRight, PanelCenter, RadarRange;
-        public readonly InputAction DockedInteract, DockedBack;
+        public readonly InputAction DockedInteract, DockedBack, DockedPrevTab, DockedNextTab, DockedMinimize, DockedMap, DockedPanelLeft, DockedPanelCenter, DockedPanelRight;
 
         public PulseControls()
         {
@@ -37,6 +37,7 @@ namespace PulseFactor
 
             FirePrimary = Button(Flight, "FirePrimary", "<Mouse>/leftButton", "<Gamepad>/rightTrigger");
             FireSecondary = Button(Flight, "FireSecondary", "<Mouse>/rightButton", "<Gamepad>/leftTrigger");
+            FireTertiary = Button(Flight, "FireTertiary", "<Keyboard>/g", null); // terceira tecla de armas (2026-11-28)
             Skill1 = Button(Flight, "Skill1", "<Keyboard>/1", "<Gamepad>/dpad/left");
             Skill2 = Button(Flight, "Skill2", "<Keyboard>/2", "<Gamepad>/dpad/right");
             Skill3 = Button(Flight, "Skill3", "<Keyboard>/3", null);
@@ -52,12 +53,13 @@ namespace PulseFactor
             FreeLook = Button(Flight, "FreeLook", "<Keyboard>/z", "<Gamepad>/leftStickPress");
             Map = Button(Flight, "Map", "<Keyboard>/m", "<Gamepad>/dpad/up");
             Boost = Button(Flight, "Boost", "<Keyboard>/leftShift", null); // controle: definir quando houver mapa de botoes final
-            PanelPrev = Button(Flight, "PanelPrev", "<Keyboard>/6", null);
-            PanelNext = Button(Flight, "PanelNext", "<Keyboard>/7", null);
+            // Telas da nave (ALPHA 2, pedido do autor): 4 esquerda, 5 central, 6 direita; 7/8 trocam a aba.
+            PanelPrev = Button(Flight, "PanelPrev", "<Keyboard>/7", null);
+            PanelNext = Button(Flight, "PanelNext", "<Keyboard>/8", null);
             PanelLeft = Button(Flight, "PanelLeft", "<Keyboard>/4", null);   // painel externo
-            PanelRight = Button(Flight, "PanelRight", "<Keyboard>/5", null); // painel interno
+            PanelRight = Button(Flight, "PanelRight", "<Keyboard>/6", null); // painel interno
             RadarRange = Button(Flight, "RadarRange", "<Keyboard>/r", null);
-            PanelCenter = Button(Flight, "PanelCenter", "<Keyboard>/tab", null); // foco na tela central
+            PanelCenter = Button(Flight, "PanelCenter", "<Keyboard>/5", null); // foco na tela central
             ToggleMarkers = Button(Flight, "ToggleMarkers", "<Keyboard>/equals", null);
             ToggleWeapons = Button(Flight, "ToggleWeapons", "<Keyboard>/u", null);
             ClearTarget = Flight.AddAction("ClearTarget", InputActionType.Button);
@@ -65,6 +67,15 @@ namespace PulseFactor
 
             DockedInteract = Button(Docked, "Interact", "<Keyboard>/f", "<Gamepad>/buttonWest");
             DockedBack = Button(Docked, "Back", "<Keyboard>/escape", "<Gamepad>/buttonEast");
+            // Docado (ALPHA 2): Q/E trocam a aba do terminal; TAB minimiza o terminal e, minimizado, M abre o mapa e
+            // 4/5/6 as telas da nave.
+            DockedPrevTab = Button(Docked, "PrevTab", "<Keyboard>/q", "<Gamepad>/leftShoulder");
+            DockedNextTab = Button(Docked, "NextTab", "<Keyboard>/e", "<Gamepad>/rightShoulder");
+            DockedMinimize = Button(Docked, "Minimize", "<Keyboard>/tab", null);
+            DockedMap = Button(Docked, "Map", "<Keyboard>/m", null);
+            DockedPanelLeft = Button(Docked, "PanelLeft", "<Keyboard>/4", null);
+            DockedPanelCenter = Button(Docked, "PanelCenter", "<Keyboard>/5", null);
+            DockedPanelRight = Button(Docked, "PanelRight", "<Keyboard>/6", null);
 
             LoadBindingOverrides();
         }

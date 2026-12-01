@@ -11,6 +11,12 @@ namespace PulseFactor
 
         const float BaseIntensity = 2.1f;
 
+        // Cor e forca do sol do setor (SkyDirector.Look, pacote visual 1).
+        public static Color SectorColor = new(1f, 0.93f, 0.82f);
+        public static float SectorScale = 1f;
+        // Quanto do sol esta coberto agora (0..1): a luz de preenchimento sobe na sombra do planeta.
+        public static float Shade;
+
         // Quanto do sol esta coberto por outro corpo, visto da camera (0 = nada, 1 = tudo), com penumbra suave.
         float Eclipse(WorldPosition from)
         {
@@ -53,7 +59,9 @@ namespace PulseFactor
             var camWorld = origin.ToWorld(cam.transform.position);
             var toCam = camWorld - body.Position;
             sun.transform.rotation = Quaternion.LookRotation((Vector3)(Unity.Mathematics.float3)Unity.Mathematics.math.normalize(toCam));
-            sun.intensity = BaseIntensity * (1f - Eclipse(camWorld));
+            Shade = Eclipse(camWorld);
+            sun.intensity = BaseIntensity * SectorScale * (1f - Shade);
+            sun.color = SectorColor;
         }
     }
 }

@@ -29,7 +29,7 @@ namespace PulseFactor
                 var offset = RandomInSphere(rng) * def.radius;
                 float size = Mathf.Lerp(def.sizeRange.x, def.sizeRange.y, (float)System.Math.Pow(rng.NextDouble(), 2));
                 var resource = def.PickResource(rng);
-                int amount = def.amountRange.x + rng.Next(def.amountRange.y - def.amountRange.x + 1);
+                int amount = def.PickAmount(resource, rng);
                 Asteroids.Add(Spawn(i, center + (double3)offset, size, resource, amount, rng, material));
             }
         }
@@ -42,7 +42,7 @@ namespace PulseFactor
                 // Rocha do kit com LOD; o colisor continua uma esfera (o laser de mineracao mira nele).
                 go = new GameObject();
                 go.AddComponent<SphereCollider>().radius = 0.5f;
-                AsteroidLooks.Dress(go, size > 60f);
+                AsteroidLooks.Dress(go, size > 60f, AsteroidLooks.MaterialFor(resource)); // a cor entrega o minerio
                 material = null;
             }
             else go = GameObject.CreatePrimitive(PrimitiveType.Sphere);

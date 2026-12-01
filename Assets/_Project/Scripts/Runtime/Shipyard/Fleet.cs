@@ -16,6 +16,8 @@ namespace PulseFactor
         public List<SaveData.CargoEntry> cargo = new();
         public List<WeaponSlot> weapons = new();   // armas e municao desta nave (vazio = padrao)
         public float fuel = -1f;                   // combustivel desta nave (-1 = cheio: nave nova ou save antigo)
+        public List<int> modules = new();          // tier de cada ModuleKind (vazio = todos de fabrica)
+        public List<string> skills = new();        // skills compradas, na ordem das teclas 1/2/3
 
         public static ShipRecord From(ShipBlueprint bp, string id, string name) => new ShipRecord
         {
@@ -95,6 +97,16 @@ namespace PulseFactor
         }
 
         public IEnumerable<ShipRecord> StoredAt(string stationId) => stored.FindAll(s => s.stationId == stationId);
+
+        // Venda (ALPHA 2): a nave guardada sai da frota.
+        public FleetError Remove(string shipId)
+        {
+            var ship = stored.Find(s => s.id == shipId);
+            if (ship == null) return FleetError.Unknown;
+            stored.Remove(ship);
+            Changed?.Invoke();
+            return FleetError.None;
+        }
 
         // Transporte: a nave guardada passa a ficar em outra estacao.
         public FleetError Move(string shipId, string stationId)

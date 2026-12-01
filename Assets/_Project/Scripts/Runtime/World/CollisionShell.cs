@@ -70,17 +70,23 @@ namespace PulseFactor
             if (!any) return g;
             float largest = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
             g.cell = Mathf.Max(minCell, largest / maxCells);
-            g.origin = bounds.min - Vector3.one * g.cell; // uma camada vazia em volta (o enchimento comeca por ela)
-            g.nx = Mathf.CeilToInt(bounds.size.x / g.cell) + 3;
-            g.ny = Mathf.CeilToInt(bounds.size.y / g.cell) + 3;
-            g.nz = Mathf.CeilToInt(bounds.size.z / g.cell) + 3;
+            // Uma camada vazia em volta (o enchimento comeca por ela). A grade fica alinhada a raiz (multiplos do cubo):
+            // pisos em y = 0 (plataformas, deck) caem na borda de um cubo e a colisao fica rente a eles.
+            var start = bounds.min - Vector3.one * g.cell;
+            g.origin = new Vector3(Mathf.Floor(start.x / g.cell), Mathf.Floor(start.y / g.cell), Mathf.Floor(start.z / g.cell)) * g.cell;
+            g.nx = Mathf.CeilToInt((bounds.max.x - g.origin.x) / g.cell) + 2;
+            g.ny = Mathf.CeilToInt((bounds.max.y - g.origin.y) / g.cell) + 2;
+            g.nz = Mathf.CeilToInt((bounds.max.z - g.origin.z) / g.cell) + 2;
             var hit = new bool[g.nx * g.ny * g.nz];
 
             foreach (var (mesh, m) in shapes)
             {
                 var b = Transform(mesh.bounds, m);
                 bool small = b.size.x <= g.cell * 2f && b.size.y <= g.cell * 2f && b.size.z <= g.cell * 2f;
-                if (small || !mesh.isReadable) { MarkBox(g, hit, b.min, b.max); continue; }
+                // No editor (fora do play) da para ler a malha mesmo sem Read/Write: as pecas do POLYGON vem assim, e
+                // pela caixa inteira a colisao sobrava muito (relato do autor, 2026-11-27).
+                bool readable = mesh.isReadable || (Application.isEditor && !Application.isPlaying);
+                if (small || !readable) { MarkBox(g, hit, b.min, b.max); continue; }
                 // Peca grande: pelos triangulos (cada triangulo marca os cubos que a caixa dele toca).
                 var v = mesh.vertices;
                 for (int s = 0; s < mesh.subMeshCount; s++)
@@ -146,8 +152,12 @@ namespace PulseFactor
 
         static void MarkBox(Grid g, bool[] hit, Vector3 min, Vector3 max)
         {
-            var a = Cell(g, min);
-            var b = Cell(g, max);
+            // Encostar na borda de um cubo nao conta como entrar nele: um piso exatamente em y = 0 marca o cubo de
+            // baixo (a colisao fica rente ao piso), nao o de cima (que a ergueria um cubo inteiro).
+            var e = Vector3.one * (g.cell * 1e-3f);
+            var a = Cell(g, min + e);
+            var b = Cell(g, max - e);
+            a = Vector3Int.Min(a, b);
             for (int z = a.z; z <= b.z; z++)
                 for (int y = a.y; y <= b.y; y++)
                     for (int x = a.x; x <= b.x; x++)

@@ -17,18 +17,18 @@ namespace PulseFactor
     [Serializable]
     public class WarpSettings
     {
-        public float chargeTime = 5f;
+        public float chargeTime = 8f;           // +3 s (pedido do autor, 2026-11-28)
         public float damageDelay = 1f;
         public float maxDamageDelay = 3f;
         public double[] levelSpeeds = { 1e6, 3e6, 1e7 }; // m/s: niveis 1, 2 e 3 da dobra manual (1.000, 3.000, 10.000 km/s; sistema maior em 2026-11-22)
         public double rampSeconds = 3;                  // tempo para ir de 0 ao teto do nivel
         public double brakeK = 1.0;                     // 1/s: v <= brakeK * distancia ao alvo (indo na direcao dele)
         public double bodyK = 1.0;                      // 1/s: v <= bodyK * distancia a superficie do corpo mais proximo
-        public double exitDistance = 3000; // logo fora do bloqueio de 2 km
+        public double exitDistance = 2100; // no limite do bloqueio de 2 km do portal (estacao: sai antes, ao cruzar os 7 km)
 
         [Header("Dobra guiada")]
         public float alignTime = 5f;            // barra de alinhamento
-        public float guidedChargeTime = 10f;    // barra de carga
+        public float guidedChargeTime = 13f;    // barra de carga (+3 s, 2026-11-28; o alinhamento continua 5 s)
         public float alignDrainTime = 2.5f;     // mira fora do cone: a barra esvazia neste tempo
         public double guidedCruiseSeconds = 20; // tempo de cruzeiro alvo (a velocidade se ajusta a distancia)
         public double guidedMinSpeed = 5e4;

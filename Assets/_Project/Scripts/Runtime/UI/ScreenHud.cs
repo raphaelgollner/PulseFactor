@@ -40,6 +40,8 @@ namespace PulseFactor
 
         void OnEnable()
         {
+            ShipHealth.PlayerHit -= OnPlayerHit;
+            ShipHealth.PlayerHit += OnPlayerHit;
             var doc = GetComponent<UIDocument>();
             root = doc.rootVisualElement;
             root.Clear();
@@ -128,6 +130,11 @@ namespace PulseFactor
             hud.Add(weaponRing);
             weaponState = Text(hud, "weapon-state");
             leadMarker = Add(hud, "lead-marker"); // onde atirar para acertar o alvo em movimento
+            Add(leadMarker, "lead-marker-core");
+            // Marcador de acerto (2026-11-28): quatro tracinhos em X em volta da mira quando o tiro pega.
+            hitMarker = Add(hud, "hit-marker");
+            foreach (var corner in new[] { "hm-tl", "hm-tr", "hm-bl", "hm-br" }) Add(hitMarker, "hm-tick " + corner);
+            hitMarker.style.display = DisplayStyle.None;
 
             // Topo da tela (2026-11-24): alvo, dobra guiada, alerta, aviso e mensagens numa pilha so, sem encavalar.
             topStack = Add(top, "top-stack");
@@ -137,10 +144,53 @@ namespace PulseFactor
             topStack.Add(notice);
             topStack.Add(messages);
 
+            // Troca de camera no pouso/decolagem em primeira pessoa: por cima de tudo.
+            viewSwitch = new ViewSwitchFx();
+            root.Add(viewSwitch);
+
             GameMessages.Posted += OnMessage;
         }
 
-        void OnDisable() => GameMessages.Posted -= OnMessage;
+        ViewSwitchFx viewSwitch;
+
+        // Cobre a tela com o efeito de monitor e chama atCovered (a troca de camera) com ela coberta.
+        public void PlayViewSwitch(string textKey, System.Action atCovered)
+        {
+            if (viewSwitch == null) { atCovered?.Invoke(); return; }
+            viewSwitch.Play(Loc.T(textKey), atCovered);
+        }
+
+        void OnDisable()
+        {
+            GameMessages.Posted -= OnMessage;
+            ShipHealth.PlayerHit -= OnPlayerHit;
+        }
+
+        // ---------- Acerto ----------
+
+        VisualElement hitMarker;
+        float hitUntil;
+
+        // Tiro do jogador acertou: tique na mira e um "tic" curto; destruir pinta de vermelho e aumenta.
+        void OnPlayerHit(ShipHealth target, float amount, bool shield, bool killed)
+        {
+            if (hitMarker == null) return;
+            hitUntil = Time.unscaledTime + (killed ? 0.45f : 0.16f);
+            hitMarker.EnableInClassList("hit-marker-shield", shield && !killed);
+            hitMarker.EnableInClassList("hit-marker-kill", killed);
+            hitMarker.style.display = DisplayStyle.Flex;
+            Sfx.Ui("hit_marker", killed ? 0.9f : 0.5f);
+        }
+
+        void UpdateHitMarker()
+        {
+            if (hitMarker == null) return;
+            bool on = Time.unscaledTime < hitUntil;
+            hitMarker.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!on) return;
+            var r = Player.Input ? Player.Input.ReticleScreenPosition : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            Place(hitMarker, ToPanel(r));
+        }
 
         static VisualElement Add(VisualElement parent, string classes)
         {
@@ -176,6 +226,7 @@ namespace PulseFactor
 
         void LateUpdate()
         {
+            viewSwitch?.Update(Time.unscaledDeltaTime);
             if (Player == null || !Player.Ship || root == null) return;
             var docking = Player.Docking;
             bool docked = docking && docking.Current != DockingAutopilot.Phase.Free && docking.Current != DockingAutopilot.Phase.Authorized;
@@ -213,6 +264,7 @@ namespace PulseFactor
             UpdateBars();
             UpdateTexts();
             UpdateReticle();
+            UpdateHitMarker();
             UpdateMarkers();
             UpdateRoute();
             UpdateGuided(cinematic);
@@ -268,8 +320,8 @@ namespace PulseFactor
         }
 
         // "ENTREGA  Ferro ×20 → Posto Avançado Apollo   28:41"
-        public static string ContractLine(Contract c, double now) => c.type == ContractType.Hunt
-            ? $"{Loc.T("contract.type_hunt")}  {ContractService.Progress(c)}   {ContractService.FormatTime(c.TimeLeft(now))}"
+        public static string ContractLine(Contract c, double now) => c.type is ContractType.Hunt or ContractType.Escort
+            ? $"{Loc.T(c.type == ContractType.Hunt ? "contract.type_hunt" : "contract.type_escort")}  {ContractService.Progress(c)}   {ContractService.FormatTime(c.TimeLeft(now))}"
             : $"{Loc.T(c.type == ContractType.Delivery ? "contract.type_delivery" : "contract.type_requisition")}  " +
             (c.type == ContractType.Requisition
                 ? $"{Loc.T("target." + c.resourceId)} {c.delivered}/{c.quantity} → {Loc.T("target." + c.destinationStationId)}"
@@ -284,24 +336,39 @@ namespace PulseFactor
             float boost = Player.Boost && Player.Boost.Tank != null ? Player.Boost.Tank.Fraction : 1f;
             float energy = weapons ? weapons.Energy.Fraction : 1f;
             gauges.Set(shield, hull, boost, energy);
-            gaugeLeft.text = $"<color={UiTheme.Hex(new Color(0.27f, 0.67f, 1f))}>{Loc.T("hud.g_shield")} {Pct(shield)}</color>\n<color={UiTheme.Hex(new Color(1f, 0.63f, 0.25f))}>{Loc.T("hud.g_hull")} {Pct(hull)}</color>";
-            gaugeRight.text = $"<color={UiTheme.Hex(new Color(0.47f, 1f, 0.82f))}>{Loc.T("hud.g_boost")} {Pct(boost)}</color>\n<color={UiTheme.Hex(new Color(1f, 0.67f, 0.24f))}>{Loc.T("hud.g_energy")} {Pct(energy)}</color>";
+            // Textos so quando um numero muda (revisao 10-31: alocacao de strings a cada quadro).
             var tank = Player.Fuel ? Player.Fuel.Tank : null;
-            if (tank != null)
-                gaugeRight.text += "\n<color=" + UiTheme.Hex(tank.Fraction <= 0.25f ? UiTheme.Warn : new Color(0.94f, 0.89f, 0.78f)) + ">"
-                                   + Loc.T("hud.g_fuel") + " " + Pct(tank.Fraction) + "</color>";
+            int fuel = tank != null ? Pc(tank.Fraction) : -1;
+            long gaugeKey = ((((long)Pc(shield) * 101 + Pc(hull)) * 101 + Pc(boost)) * 101 + Pc(energy)) * 102 + fuel + 1;
+            if (gaugeKey != lastGaugeKey || Loc.CurrentLanguage != lastGaugeLang)
+            {
+                lastGaugeKey = gaugeKey;
+                lastGaugeLang = Loc.CurrentLanguage;
+                gaugeLeft.text = $"<color={UiTheme.Hex(new Color(0.27f, 0.67f, 1f))}>{Loc.T("hud.g_shield")} {Pct(shield)}</color>\n<color={UiTheme.Hex(new Color(1f, 0.63f, 0.25f))}>{Loc.T("hud.g_hull")} {Pct(hull)}</color>";
+                gaugeRight.text = $"<color={UiTheme.Hex(new Color(0.47f, 1f, 0.82f))}>{Loc.T("hud.g_boost")} {Pct(boost)}</color>\n<color={UiTheme.Hex(new Color(1f, 0.67f, 0.24f))}>{Loc.T("hud.g_energy")} {Pct(energy)}</color>";
+                if (tank != null)
+                    gaugeRight.text += "\n<color=" + UiTheme.Hex(tank.Fraction <= 0.25f ? UiTheme.Warn : new Color(0.94f, 0.89f, 0.78f)) + ">"
+                                       + Loc.T("hud.g_fuel") + " " + Pct(tank.Fraction) + "</color>";
+            }
             SetFill(cargoFill, Player.Ship.Cargo != null ? Player.Ship.Cargo.LoadFraction : 0f);
             UpdateWeaponList();
             weaponRing.Fraction = weapons ? weapons.Energy.Fraction : 1f;
             bool hasWeapons = weapons && weapons.HasCombatWeapon();
             weaponRing.style.opacity = hasWeapons && weapons.Armed ? 1f : 0.35f;
             bool cockpitView = Player.CameraRig && Player.CameraRig.CurrentMode == CameraRig.Mode.Cockpit;
-            weaponState.style.display = hasWeapons && !cockpitView ? DisplayStyle.Flex : DisplayStyle.None;
+            // So com uma nave marcada (2026-11-28: marcar o destino mostrava "encaixes travados" junto do alvo).
+            var marked = Player.Targets ? Player.Targets.Current : null;
+            bool shipMarked = marked != null && marked.Kind is TargetKind.Pirate or TargetKind.Ship;
+            weaponState.style.display = hasWeapons && !cockpitView && shipMarked ? DisplayStyle.Flex : DisplayStyle.None;
             weaponState.text = Loc.T(weapons && weapons.Armed ? "hud.weapons_armed" : "hud.weapons_locked");
             weaponState.EnableInClassList("weapon-state-armed", weapons && weapons.Armed);
         }
 
         static string Pct(float f) => Mathf.RoundToInt(Mathf.Clamp01(f) * 100f).ToString();
+        static int Pc(float f) => Mathf.RoundToInt(Mathf.Clamp01(f) * 100f);
+        long lastGaugeKey = long.MinValue;
+        string lastGaugeLang;
+        long lastCredits = long.MinValue;
 
         // Armas por grupo de disparo: "LMB  2x Laser de Pulso" (municao quando a arma usa).
         void UpdateWeaponList()
@@ -312,18 +379,19 @@ namespace PulseFactor
             var loadout = Player.Weapons ? Player.Weapons.Loadout : null;
             var text = new System.Text.StringBuilder();
             if (loadout != null)
-                foreach (var group in new[] { FireGroup.Primary, FireGroup.Secondary })
+                foreach (var group in new[] { FireGroup.Primary, FireGroup.Secondary, FireGroup.Tertiary })
                 {
-                    string hint = Loc.T(group == FireGroup.Primary ? "hud.group_primary" : "hud.group_secondary");
-                    foreach (WeaponKind kind in System.Enum.GetValues(typeof(WeaponKind)))
+                    string hint = Loc.T(CockpitPanels.GroupKey(group));
+                    // Agrupa armas iguais (familia, tamanho e tier) do mesmo grupo.
+                    var seen = new System.Collections.Generic.HashSet<(WeaponKind, DockSize, int)>();
+                    foreach (var slot in loadout.slots)
                     {
-                        if (kind == WeaponKind.None) continue;
+                        if (slot.kind == WeaponKind.None || slot.group != group || !seen.Add((slot.kind, slot.size, slot.tier))) continue;
                         int count = 0, ammo = 0;
                         foreach (var s in loadout.slots)
-                            if (s.kind == kind && s.group == group) { count++; ammo += s.ammo; }
-                        if (count == 0) continue;
-                        var def = WeaponCatalog.Get(kind);
-                        string name = kind == WeaponKind.MiningLaser ? Loc.T("panel.weapon_mining") : def ? Loc.T("weapon." + def.id) : kind.ToString();
+                            if (s.kind == slot.kind && s.size == slot.size && s.tier == slot.tier && s.group == group) { count++; ammo += s.ammo; }
+                        var def = WeaponCatalog.Get(slot);
+                        string name = WeaponCatalog.Name(slot);
                         if (text.Length > 0) text.Append('\n');
                         text.Append($"<color={UiTheme.Hex(new Color(0.5f, 0.7f, 0.78f))}>{hint}</color>  {(count > 1 ? count + "× " : "")}{name}");
                         if (def && def.UsesAmmo) text.Append($"  <color={UiTheme.Hex(new Color(1f, 0.82f, 0.47f))}>{ammo}</color>");
@@ -338,7 +406,11 @@ namespace PulseFactor
         void UpdateTexts()
         {
             var ship = Player.Ship;
-            credits.text = Loc.T("hud.credits_short", Player.Wallet.Credits.ToString("N0"));
+            if (Player.Wallet.Credits != lastCredits || Loc.CurrentLanguage != lastGaugeLang)
+            {
+                lastCredits = Player.Wallet.Credits;
+                credits.text = Loc.T("hud.credits_short", lastCredits.ToString("N0"));
+            }
             testMode.text = Player.Config && Player.Config.testMode ? Loc.T("hud.test_mode") : "";
             sector.text = Player.SectorName;
 
@@ -354,7 +426,15 @@ namespace PulseFactor
 
             cargo.text = Loc.T("hud.cargo", ship.Cargo.Used, ship.Cargo.Capacity);
             slotLabel.text = Loc.T("hud.slot_mining", Player.Laser && Player.Laser.Firing ? "●" : "○");
-            skillLabel.text = Loc.T("hud.skill_empty");
+            // Skills (ALPHA 2): uma linha por skill ligada, com o estado (pronta, ativa, recarga).
+            var sk = Player.Skills;
+            if (sk == null || sk.Equipped.Count == 0) skillLabel.text = Loc.T("hud.skill_empty");
+            else
+            {
+                string text = sk.HudLine(0);
+                for (int i = 1; i < sk.Equipped.Count; i++) text += "\n" + sk.HudLine(i);
+                skillLabel.text = text;
+            }
         }
 
         string WarpText() => WarpHud.Text(Player.Warp);
@@ -378,7 +458,8 @@ namespace PulseFactor
             var r = Player.Input ? Player.Input.ReticleScreenPosition : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
             Place(reticle, ToPanel(r));
             Place(weaponRing, ToPanel(r));
-            Place(weaponState, ToPanel(r) + new Vector2(0, 26));
+            // Fixo no alto da tela, abaixo dos avisos (nao acompanha a mira nem o alvo).
+            Place(weaponState, ToPanel(new Vector2(Screen.width * 0.5f, Screen.height)) + new Vector2(0, 86)); // logo abaixo da caixa do alvo
         }
 
         // Retangulos (no painel do HUD) das telas fisicas do cockpit: o que cair ali fica escondido.
@@ -444,6 +525,8 @@ namespace PulseFactor
             foreach (var t in TargetRegistry.All)
             {
                 if (used >= MaxMarkers || !MarkersVisible) break;
+                // Vento solar (evento de setor): os marcadores somem e voltam.
+                if (SectorEventService.Interference > 0f && Mathf.PerlinNoise(Time.time * 1.7f, 0.37f) < SectorEventService.Interference * 0.7f) break;
                 // Scanner: naves e asteroides so aparecem dentro do alcance; estacoes, corpos e portais sempre.
                 if (ReferenceEquals(t, current)) continue;
                 if (t.Kind == TargetKind.Asteroid) continue; // asteroides so aparecem quando marcados

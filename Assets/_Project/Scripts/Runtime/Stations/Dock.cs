@@ -10,6 +10,9 @@ namespace PulseFactor
         public float padSize = 44f;
         public Transform ApproachPoint;
         public Transform LandingPoint;
+        // Hangar fechado (2026-11-27): ponto do lado de fora da porta, de frente para fora. Com ele o pouso entra
+        // reto pela porta e a decolagem sai de re, sem subir.
+        public Transform Mouth;
         public GameObject Marker; // seta azul translucida
 
         public int Number => index + 1;

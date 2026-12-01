@@ -8,7 +8,7 @@ namespace PulseFactor
     [RequireComponent(typeof(UIDocument))]
     public class StationTerminal : MonoBehaviour
     {
-        enum Tab { Market, Contracts, Services, Shipyard, Storage }
+        enum Tab { Market, Trade, Contracts, Services, Shipyard, Modules, Storage }
 
         const long WelcomeMs = 8300; // tela de boas-vindas animada (logo, linhas digitadas, nome); +5 s parada (playtest 2026-11-25)
 
@@ -22,9 +22,120 @@ namespace PulseFactor
         Image corpLogo, welcomeLogo;
         VisualElement crt, crtRoll;
 
+        // Terminal com defeito nas estacoes piratas (pedido do autor, ALPHA 2): de tempos em tempos (1,5 a 4 s) uma
+        // rajada curta em que a tela pula para o lado, pisca, rasga numa faixa e o titulo vira lixo de caracteres.
+        float glitchNext, glitchEnd;
+        readonly System.Random glitchRng = new();
+        VisualElement glitchTear;
+        string glitchTitle;
+        const string GlitchChars = "#%&@$?!<>/|=+*01";
+
+        bool Glitchy => Station && Station.Def && Station.Def.CorpId == "pirates";
+
+        void AnimateGlitch()
+        {
+            if (window == null) return;
+            float t = Time.unscaledTime;
+            bool on = Glitchy && IsOpen && !Minimized && t < glitchEnd;
+            if (Glitchy && IsOpen && t >= glitchNext && t >= glitchEnd)
+            {
+                glitchEnd = t + 0.08f + (float)glitchRng.NextDouble() * 0.2f;
+                glitchNext = glitchEnd + 1.5f + (float)glitchRng.NextDouble() * 2.5f;
+                on = true;
+                if (glitchRng.NextDouble() < 0.35) Sfx.Ui(Sfx.GlitchName(), 0.3f);
+            }
+            if (glitchTear == null)
+            {
+                glitchTear = new VisualElement { pickingMode = PickingMode.Ignore };
+                glitchTear.style.position = Position.Absolute;
+                glitchTear.style.left = 0; glitchTear.style.right = 0;
+                window.Add(glitchTear);
+            }
+            if (!on)
+            {
+                window.style.translate = new Translate(0, 0);
+                window.style.opacity = 1f;
+                glitchTear.style.display = DisplayStyle.None;
+                if (glitchTitle != null) { title.text = glitchTitle; glitchTitle = null; }
+                return;
+            }
+            float jump = ((float)glitchRng.NextDouble() - 0.5f) * 26f;
+            window.style.translate = new Translate(jump, 0);
+            window.style.opacity = 0.55f + (float)glitchRng.NextDouble() * 0.4f;
+            glitchTear.style.display = DisplayStyle.Flex;
+            glitchTear.style.top = Length.Percent((float)glitchRng.NextDouble() * 90f);
+            glitchTear.style.height = 4f + (float)glitchRng.NextDouble() * 22f;
+            glitchTear.style.backgroundColor = new Color(UiTheme.Ink.r, UiTheme.Ink.g, UiTheme.Ink.b, 0.25f);
+            glitchTear.BringToFront();
+            glitchTitle ??= title.text;
+            var chars = glitchTitle.ToCharArray();
+            for (int i = 0; i < chars.Length; i++)
+                if (glitchRng.NextDouble() < 0.3) chars[i] = GlitchChars[glitchRng.Next(GlitchChars.Length)];
+            title.text = new string(chars);
+        }
+
+        // Covil pirata (playtest ALPHA 2): o terminal fica avermelhado. As cores do tema (ambar/fosforo) viram
+        // vermelho no proprio elemento; ao docar numa estacao normal, os estilos originais voltam.
+        readonly Dictionary<VisualElement, (StyleColor c, StyleColor bg, StyleColor b)> reddened = new();
+        readonly Dictionary<Image, Color> reddenedImages = new();
+        float nextRedden;
+        static readonly Color PirateInk = new(1f, 0.3f, 0.22f), PirateDim = new(0.5f, 0.1f, 0.07f), PirateHi = new(1f, 0.8f, 0.76f);
+
+        static bool Near(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.12f;
+
+        static Color Redden(Color c)
+        {
+            if (c.a <= 0.001f) return c;
+            Color? to = Near(c, UiTheme.Ink) ? PirateInk : Near(c, UiTheme.Dim) ? PirateDim : Near(c, UiTheme.Hi) ? PirateHi : null;
+            return to.HasValue ? new Color(to.Value.r, to.Value.g, to.Value.b, c.a) : c;
+        }
+
+        void Redden(VisualElement top)
+        {
+            top.Query<VisualElement>().ForEach(e =>
+            {
+                var rs = e.resolvedStyle;
+                Color c = rs.color, bg = rs.backgroundColor, bc = rs.borderTopColor;
+                Color c2 = Redden(c), bg2 = Redden(bg), bc2 = Redden(bc);
+                if (c2 == c && bg2 == bg && bc2 == bc) return;
+                if (!reddened.ContainsKey(e)) reddened[e] = (e.style.color, e.style.backgroundColor, e.style.borderTopColor);
+                if (c2 != c) e.style.color = c2;
+                if (bg2 != bg) e.style.backgroundColor = bg2;
+                if (bc2 != bc) e.style.borderTopColor = e.style.borderBottomColor = e.style.borderLeftColor = e.style.borderRightColor = bc2;
+            });
+            top.Query<Image>().ForEach(img =>
+            {
+                var t = Redden(img.tintColor);
+                if (t == img.tintColor) return;
+                if (!reddenedImages.ContainsKey(img)) reddenedImages[img] = img.tintColor;
+                img.tintColor = t;
+            });
+        }
+
+        void Unredden()
+        {
+            foreach (var kv in reddened)
+            {
+                var e = kv.Key;
+                e.style.color = kv.Value.c;
+                e.style.backgroundColor = kv.Value.bg;
+                e.style.borderTopColor = e.style.borderBottomColor = e.style.borderLeftColor = e.style.borderRightColor = kv.Value.b;
+            }
+            foreach (var kv in reddenedImages) if (kv.Key != null) kv.Key.tintColor = kv.Value;
+            reddened.Clear();
+            reddenedImages.Clear();
+        }
+
         // Tremida leve do tubo e a faixa clara que desce devagar pela tela (a cada ~7 s).
         void AnimateCrt()
         {
+            AnimateGlitch();
+            if (Time.unscaledTime >= nextRedden)
+            {
+                nextRedden = Time.unscaledTime + 0.2f;
+                if (Glitchy && IsOpen) Redden(window);
+                else if (reddened.Count > 0 && !Glitchy) Unredden();
+            }
             if (crt == null || !IsOpen) return;
             if (crt.parent != window) window.Add(crt); // sempre por cima do conteudo
             float t = Time.unscaledTime;
@@ -34,12 +145,20 @@ namespace PulseFactor
             crtRoll.style.top = Mathf.Repeat(t / 7f, 1f) * (h + 120f) - 120f;
         }
         VisualElement cargoFill;
-        Button tabMarket, tabContracts, tabServices, tabShipyard, tabStorage;
+        Button tabMarket, tabTrade, tabContracts, tabServices, tabShipyard, tabModules, tabStorage;
+        ModulesView modules;
+        TradeTableView trade;
         ShipyardView shipyard;
         Tab tab = Tab.Market;
         readonly Dictionary<ResourceDef, int> quantities = new();
 
         public bool IsOpen { get; private set; }
+        // Minimizado (TAB ou o botao do canto, ALPHA 2): a janela some e fica uma aba "TERMINAL [TAB]" no topo;
+        // assim da para abrir o mapa (M) e as telas da nave (4/5/6) docado.
+        public bool Minimized { get; private set; }
+        public bool Visible => IsOpen && !Minimized;
+        public event System.Action MinimizedChanged;
+        Button restoreTab;
 
         void OnEnable()
         {
@@ -90,10 +209,15 @@ namespace PulseFactor
             title = Lbl(left, "label-big");
             corp = Lbl(left, "label-small");
             var right = new VisualElement();
+            right.style.marginRight = 44; // espaco do botao de minimizar
             header.Add(right);
             credits = Lbl(right, "label");
             testMode = Lbl(right, "test-mode");
             testMode.style.position = Position.Relative;
+            var minimize = Btn(window, "_", () => SetMinimized(true), "btn window-minimize");
+            minimize.tooltip = "TAB";
+            restoreTab = Btn(root, "", () => SetMinimized(false), "btn terminal-restore");
+            restoreTab.style.display = DisplayStyle.None;
             // Idioma so nas configuracoes (o botao PT / EN saiu do terminal no playtest de 2026-11-25).
 
             UiTheme.Stripes(window);
@@ -105,14 +229,18 @@ namespace PulseFactor
             crt.Add(crtRoll);
             root.schedule.Execute(AnimateCrt).Every(40);
             tabMarket = Btn(tabs, "", () => SelectTab(Tab.Market), "tab");
+            tabTrade = Btn(tabs, "", () => SelectTab(Tab.Trade), "tab");
             tabContracts = Btn(tabs, "", () => SelectTab(Tab.Contracts), "tab");
             tabServices = Btn(tabs, "", () => SelectTab(Tab.Services), "tab");
             tabShipyard = Btn(tabs, "", () => SelectTab(Tab.Shipyard), "tab");
+            tabModules = Btn(tabs, "", () => SelectTab(Tab.Modules), "tab");
             tabStorage = Btn(tabs, "", () => SelectTab(Tab.Storage), "tab");
             UiIcon.Add(tabMarket, "market", 2);
+            UiIcon.Add(tabTrade, "map", 3);
             UiIcon.Add(tabContracts, "contracts", 1);
             UiIcon.Add(tabServices, "services", 3);
             UiIcon.Add(tabShipyard, "shipyard", 4);
+            UiIcon.Add(tabModules, "status", 3);
             UiIcon.Add(tabStorage, "storage", 2);
 
             content = new ScrollView();
@@ -150,6 +278,40 @@ namespace PulseFactor
             Refresh();
         }
 
+        // Q/E: aba anterior/seguinte (so as que estao a mostra e liberadas).
+        public void CycleTab(int dir)
+        {
+            if (!Visible) return;
+            var buttons = new[] { tabMarket, tabTrade, tabContracts, tabServices, tabShipyard, tabModules, tabStorage };
+            var tabs = new[] { Tab.Market, Tab.Trade, Tab.Contracts, Tab.Services, Tab.Shipyard, Tab.Modules, Tab.Storage };
+            int i = System.Array.IndexOf(tabs, tab);
+            for (int n = 0; n < tabs.Length; n++)
+            {
+                i = (i + dir + tabs.Length) % tabs.Length;
+                if (buttons[i].resolvedStyle.display != DisplayStyle.None && buttons[i].enabledSelf)
+                {
+                    Sfx.Ui("ui_click", 0.5f);
+                    SelectTab(tabs[i]);
+                    return;
+                }
+            }
+        }
+
+        public void ToggleMinimized() => SetMinimized(!Minimized);
+
+        public void SetMinimized(bool value)
+        {
+            if (!IsOpen || Minimized == value) return;
+            Minimized = value;
+            window.style.display = value ? DisplayStyle.None : DisplayStyle.Flex;
+            restoreTab.style.display = value ? DisplayStyle.Flex : DisplayStyle.None;
+            restoreTab.text = Loc.T("terminal.restore");
+            if (value) shipyard?.Hide();
+            else Refresh();
+            Sfx.Ui(value ? "ui_close" : "ui_open", 0.6f);
+            MinimizedChanged?.Invoke();
+        }
+
         // "Bem-vindo a <estacao>" por 2 s e depois o terminal.
         public void OpenWithWelcome()
         {
@@ -167,6 +329,8 @@ namespace PulseFactor
         void PlayWelcome()
         {
             welcomeAnim?.Pause();
+            ResetWelcomeStyle();
+            if (Glitchy) { PlayPirateWelcome(); return; }
             string corpId = Station.Def ? Station.Def.CorpId : null;
             CorpLogo.Show(welcomeLogo, corpId, false);
             string name = Loc.T("target." + Station.DisplayId).ToUpperInvariant();
@@ -209,10 +373,109 @@ namespace PulseFactor
             Sfx.Ui("ui_notice", 0.6f);
         }
 
+        void ResetWelcomeStyle()
+        {
+            foreach (var l in new VisualElement[] { welcomeLabel, welcomeLines, welcomeHello })
+                l.style.color = StyleKeyword.Null;
+            welcomeBox.style.translate = new Translate(0, 0);
+            welcomeLogo.style.scale = new Scale(Vector3.one);
+            welcomeLogo.style.rotate = new Rotate(0);
+            welcomeLogo.style.translate = new Translate(0, 0);
+            welcomeLogo.style.opacity = 1f;
+            Unredden();
+        }
+
+        // Covil pirata (playtest ALPHA 2): a tela comeca como uma estacao da Federacao (logo, linhas e um nome
+        // federal), da um glitch, fica vermelha e falhando, o logo da Federacao se deforma, as linhas viram
+        // mensagens de invasao e o nome e redigitado como o do covil.
+        // Linha do tempo (ms): federal 0-2600; invasao 2600-4300; nome pirata 4400-5250; faixas 5200-5700.
+        void PlayPirateWelcome()
+        {
+            CorpLogo.Show(welcomeLogo, "federation", false);
+            string fake = Loc.T("welcome.fake_name").ToUpperInvariant();
+            string name = Loc.T("target." + Station.DisplayId).ToUpperInvariant();
+            string nl = "\n";
+            string fedLines = Loc.T("welcome.line1", fake) + nl + Loc.T("welcome.line2", Loc.T("corp.federation").ToUpperInvariant()) + nl + Loc.T("welcome.line3");
+            string hack = Loc.T("welcome.hack1") + nl + Loc.T("welcome.hack2") + nl + Loc.T("welcome.hack3") + nl + Loc.T("welcome.hack_sig");
+            string hello = Loc.T("welcome.hello"), helloHacked = Loc.T("welcome.hello_hacked");
+            int longest = Mathf.Max(fake.Length, name.Length);
+            welcomeLabel.style.fontSize = longest > 22 ? 28 : longest > 16 ? 34 : 40;
+            float start = Time.unscaledTime;
+            var rng = new System.Random();
+            float R() => (float)rng.NextDouble();
+            string Garble(string s, float p)
+            {
+                var ch = s.ToCharArray();
+                for (int i = 0; i < ch.Length; i++)
+                    if (ch[i] != nl[0] && R() < p) ch[i] = GlitchChars[rng.Next(GlitchChars.Length)];
+                return new string(ch);
+            }
+            welcomeLabel.text = welcomeLines.text = welcomeHello.text = "";
+            welcomeBox.style.opacity = 0f;
+            welcomeStripes.style.scale = new Scale(new Vector3(0f, 1f, 1f));
+            bool red = false, renamed = false;
+            welcomeAnim = root.schedule.Execute(() =>
+            {
+                float ms = (Time.unscaledTime - start) * 1000f;
+                welcomeBox.style.opacity = ms < 500f ? (Mathf.Repeat(ms, 90f) < 60f ? ms / 500f : 0.15f) : 1f;
+                bool blink = Mathf.Repeat(ms, 500f) < 250f;
+                if (ms < 2600f)
+                {
+                    // Estacao federal "normal".
+                    int lineChars = Mathf.Clamp((int)((ms - 400f) / 1100f * fedLines.Length), 0, fedLines.Length);
+                    welcomeLines.text = fedLines.Substring(0, lineChars) + (lineChars < fedLines.Length && ms > 400f ? "█" : "");
+                    welcomeHello.text = ms > 1500f ? hello : "";
+                    int n = Mathf.Clamp((int)((ms - 1650f) / 650f * fake.Length), 0, fake.Length);
+                    welcomeLabel.text = ms > 1650f ? fake.Substring(0, n) : "";
+                    welcomeCursor.style.visibility = ms > 1650f && blink ? Visibility.Visible : Visibility.Hidden;
+                    return;
+                }
+                if (!red)
+                {
+                    red = true;
+                    Redden(welcome);
+                    welcomeLogo.tintColor = PirateInk;
+                    foreach (var l in new VisualElement[] { welcomeLabel, welcomeLines, welcomeHello }) l.style.color = PirateInk;
+                    welcomeCursor.style.backgroundColor = PirateInk;
+                    Sfx.Ui(Sfx.GlitchName(), 0.8f); // a invasao comeca
+                }
+                // Invasao: a caixa treme, o logo se deforma e pisca, linhas de invasao com lixo de caracteres.
+                bool burst = ms < 4300f || R() < 0.08f;
+                welcomeBox.style.translate = burst ? new Translate((R() - 0.5f) * 28f, (R() - 0.5f) * 8f) : new Translate(0, 0);
+                welcomeLogo.style.scale = new Scale(new Vector3(0.8f + R() * (burst ? 0.9f : 0.15f), 0.7f + R() * (burst ? 0.9f : 0.1f), 1f));
+                welcomeLogo.style.rotate = new Rotate((burst ? (R() - 0.5f) * 50f : 0f) + 12f);
+                welcomeLogo.style.translate = new Translate(burst ? (R() - 0.5f) * 30f : 6f, 0);
+                welcomeLogo.style.opacity = burst && R() < 0.3f ? 0.15f : 1f;
+                int hackChars = Mathf.Clamp((int)((ms - 2700f) / 1200f * hack.Length), 0, hack.Length);
+                welcomeLines.text = Garble(hack.Substring(0, hackChars), burst ? 0.12f : 0.03f);
+                welcomeHello.text = Garble(helloHacked, ms < 4300f ? 0.5f : 0.08f);
+                if (ms < 4300f) welcomeLabel.text = Garble(fake, 0.25f + (ms - 2600f) / 1700f * 0.75f);
+                else
+                {
+                    if (!renamed)
+                    {
+                        // O nome do covil entra e o logo vira o da faccao dona dele.
+                        renamed = true;
+                        Sfx.Ui(Sfx.GlitchName(), 0.6f);
+                        if (Station.Def && !string.IsNullOrEmpty(Station.Def.factionId)) CorpLogo.Show(welcomeLogo, Station.Def.factionId, false);
+                    }
+                    int n = Mathf.Clamp((int)((ms - 4400f) / 850f * name.Length), 0, name.Length);
+                    welcomeLabel.text = Garble(name.Substring(0, n), 0.04f);
+                }
+                welcomeCursor.style.visibility = blink ? Visibility.Visible : Visibility.Hidden;
+                if (R() < 0.12f) Sfx.Ui("ui_click", 0.1f);
+                float open = Mathf.Clamp01((ms - 5200f) / 500f);
+                welcomeStripes.style.scale = new Scale(new Vector3(Mathf.SmoothStep(0f, 1f, open), 1f, 1f));
+            }).Every(30).Until(() => !welcome.visible || welcome.resolvedStyle.display == DisplayStyle.None || IsOpen);
+            Sfx.Ui("ui_notice", 0.6f);
+        }
+
         public void Open()
         {
             if (Player?.Docking && Player.Docking.Current != DockingAutopilot.Phase.Docked) return;
             IsOpen = true;
+            Minimized = false;
+            restoreTab.style.display = DisplayStyle.None;
             root.style.display = DisplayStyle.Flex;
             welcome.style.display = DisplayStyle.None;
             window.style.display = DisplayStyle.Flex;
@@ -224,8 +487,11 @@ namespace PulseFactor
         public void Close()
         {
             IsOpen = false;
+            bool wasMin = Minimized;
+            Minimized = false;
             root.style.display = DisplayStyle.None;
             shipyard?.Hide();
+            if (wasMin) MinimizedChanged?.Invoke();
         }
 
         void Launch()
@@ -239,17 +505,19 @@ namespace PulseFactor
 
         public void Refresh()
         {
-            if (!IsOpen || Player == null || !Station) return;
+            if (!Visible || Player == null || !Station) return;
             var ship = Player.Ship;
             title.text = Loc.T("target." + Station.DisplayId);
             var corpId = Station.Def.CorpId;
-            CorpLogo.Show(corpLogo, corpId, false);
+            CorpLogo.Show(corpLogo, Station.Def.BrandId, false); // covil: logo da faccao pirata
             var rep = Player.Contracts ? Player.Contracts.Reputation : null;
-            corp.text = Loc.T("terminal.corp_rep", Loc.T("corp." + corpId), rep?.Get(corpId) ?? 0,
+            corp.text = Loc.T("terminal.corp_rep", Loc.T("corp." + Station.Def.BrandId), rep?.Get(corpId) ?? 0,
                 Mathf.RoundToInt((rep?.DiscountFor(corpId) ?? 0f) * 100));
             credits.text = Loc.T("hud.credits", Player.Wallet.Credits.ToString("N0"));
             testMode.text = Player.Config && Player.Config.testMode ? Loc.T("hud.test_mode") : "";
             tabMarket.text = Loc.T("terminal.market");
+            tabTrade.text = Loc.T("terminal.trade_table");
+            tabTrade.EnableInClassList("tab-active", tab == Tab.Trade);
             tabContracts.text = Loc.T("terminal.contracts");
             tabServices.text = Loc.T("terminal.services");
             tabMarket.EnableInClassList("tab-active", tab == Tab.Market);
@@ -264,10 +532,15 @@ namespace PulseFactor
             tabServices.SetEnabled(!locked);
             tabShipyard.SetEnabled(!locked);
             tabStorage.SetEnabled(!locked);
+            tabModules.SetEnabled(!locked);
             bool hasShipyard = ShipyardView.HasShipyard(Station) && Player.Fleet;
             if (!hasShipyard && tab == Tab.Shipyard) tab = Tab.Market;
             // Guardar e trazer naves so em estacao com estaleiro (playtest 2026-11-25).
             if (!hasShipyard && tab == Tab.Storage) tab = Tab.Market;
+            if (!hasShipyard && tab == Tab.Modules) tab = Tab.Market;
+            tabModules.text = Loc.T("terminal.modules");
+            tabModules.style.display = hasShipyard ? DisplayStyle.Flex : DisplayStyle.None;
+            tabModules.EnableInClassList("tab-active", tab == Tab.Modules);
             tabShipyard.text = Loc.T("terminal.shipyard");
             tabStorage.text = Loc.T("terminal.storage");
             tabShipyard.style.display = hasShipyard ? DisplayStyle.Flex : DisplayStyle.None;
@@ -321,9 +594,11 @@ namespace PulseFactor
             switch (tab)
             {
                 case Tab.Market: BuildMarket(); break;
+                case Tab.Trade: (trade ??= new TradeTableView(Player, Refresh)).Build(content, Station); break;
                 case Tab.Contracts: BuildContracts(); break;
                 case Tab.Shipyard: shipyard.BuildShipyard(fixedContent, Station); break;
                 case Tab.Storage: shipyard.BuildStorage(content, Station); break;
+                case Tab.Modules: (modules ??= new ModulesView(Player, Refresh)).Build(content); break;
                 default: BuildServices(); break;
             }
         }
@@ -336,6 +611,17 @@ namespace PulseFactor
 
             var market = Station.Market;
             var cargo = Player.Ship.Cargo;
+            // Vender tudo (ALPHA 2): toda a carga que a estacao compra, de uma vez.
+            bool anyToSell = false;
+            foreach (var r in Resources)
+            {
+                var e = market.Entry(r);
+                if (e != null && e.buys && cargo.Sellable(r) > 0) { anyToSell = true; break; }
+            }
+            var sellAllRow = Row(content, "market-row");
+            sellAllRow.style.justifyContent = Justify.FlexEnd;
+            var sellAll = Btn(sellAllRow, Loc.T("terminal.sell_all"), SellAll, "btn btn-deliver");
+            sellAll.SetEnabled(anyToSell);
             foreach (var r in Resources)
             {
                 var entry = market.Entry(r);
@@ -365,12 +651,43 @@ namespace PulseFactor
                 Btn(qtyBox, "−", () => { quantities[r] = Step(quantities[r], -1); Refresh(); }, "btn");
                 Lbl(qtyBox, "qty").text = quantities[r].ToString();
                 Btn(qtyBox, "+", () => { quantities[r] = Step(quantities[r], +1); Refresh(); }, "btn");
+                // Max: para vender, tudo o que esta no porao; para comprar, o que cabe e da para pagar.
+                Btn(qtyBox, Loc.T("terminal.qty_max"), () => { quantities[r] = MaxQuantity(r); Refresh(); }, "btn btn-max");
 
                 var buy = Btn(row, Loc.T("terminal.buy"), () => Trade(r, true), "btn");
                 buy.SetEnabled(entry.sells);
                 var sell = Btn(row, Loc.T("terminal.sell"), () => Trade(r, false), "btn");
                 sell.SetEnabled(entry.buys && cargo.Sellable(r) > 0);
             }
+        }
+
+        int MaxQuantity(ResourceDef r)
+        {
+            var cargo = Player.Ship.Cargo;
+            int sellable = cargo.Sellable(r);
+            if (sellable > 0) return sellable;
+            int price = Mathf.Max(1, Station.Market.BuyPriceOf(r));
+            long afford = Player.Wallet.Credits / price;
+            return Mathf.Max(1, (int)Mathf.Min(cargo.Free, afford));
+        }
+
+        void SellAll()
+        {
+            var m = Station.Market;
+            int units = 0;
+            long credits = 0;
+            foreach (var r in Resources)
+            {
+                var e = m.Entry(r);
+                int n = Player.Ship.Cargo.Sellable(r);
+                if (e == null || !e.buys || n <= 0) continue;
+                var result = m.Sell(r, n, Player.Ship.Cargo, Player.Wallet);
+                if (!result.ok) continue;
+                units += result.quantity;
+                credits += result.credits;
+            }
+            GameMessages.Post(units > 0 ? "msg.sold_all" : "trade.NotInCargo", units, credits);
+            Refresh();
         }
 
         // Passos de 1 ate 10 e de 10 em 10 acima disso.
@@ -415,7 +732,15 @@ namespace PulseFactor
         void ContractCells(VisualElement row, Contract c, double now, bool active)
         {
             Lbl(row, "cell").text = Loc.T(c.type == ContractType.Delivery ? "contract.type_delivery"
-                : c.type == ContractType.Hunt ? "contract.type_hunt" : "contract.type_requisition");
+                : c.type == ContractType.Hunt ? "contract.type_hunt" : c.type == ContractType.Escort ? "contract.type_escort" : "contract.type_requisition");
+            if (c.type == ContractType.Escort)
+            {
+                Lbl(row, "cell cell-wide").text = Loc.T("contract.escort_ships", c.quantity);
+                Lbl(row, "cell cell-wide").text = Loc.T("contract.escort_where", Loc.T("target." + c.issuerStationId));
+                Lbl(row, "cell").text = $"{c.reward:N0} cr";
+                Lbl(row, "cell").text = active ? ContractService.FormatTime(c.TimeLeft(now)) : ContractService.FormatTime(c.duration);
+                return;
+            }
             if (c.type == ContractType.Hunt)
             {
                 Lbl(row, "cell cell-wide").text = Loc.T("contract.hunt_count", active ? $"{c.delivered}/{c.quantity}" : c.quantity.ToString());
@@ -511,7 +836,7 @@ namespace PulseFactor
             int cost = 0;
             foreach (var s in loadout.slots)
             {
-                var def = WeaponCatalog.Get(s.kind);
+                var def = WeaponCatalog.Get(s);
                 if (def && def.UsesAmmo) cost += (def.ammoCapacity - s.ammo) * def.ammoPrice;
             }
             return cost;

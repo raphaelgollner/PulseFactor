@@ -114,12 +114,12 @@ namespace PulseFactor.Tests
         });
 
         [Test]
-        public void Default_request_range_is_2km()
+        public void Default_request_range_is_2_5km()
         {
             var s = Standard();
-            Assert.AreEqual(2000f, s.RequestRange);
-            Assert.IsTrue(s.Request("player", 1900).granted);
-            Assert.AreEqual(DockDenyReason.OutOfRange, s.Request("other", 2100).reason);
+            Assert.AreEqual(2500f, s.RequestRange);
+            Assert.IsTrue(s.Request("player", 2400).granted);
+            Assert.AreEqual(DockDenyReason.OutOfRange, s.Request("other", 2600).reason);
         }
 
         [Test]

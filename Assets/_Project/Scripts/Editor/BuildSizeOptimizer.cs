@@ -7,14 +7,14 @@ namespace PulseFactor.EditorTools
     // Tamanho da build (ALPHA 1, 2026-11-25): a build saiu com 4,7 GB (zip de 1,3 GB, acima do limite de 1 GB do
     // itch.io). Culpa das texturas dos pacotes sem compressao (normais 4K em RGBA32, 85 MB cada) e das malhas
     // combinadas das estacoes sem compressao. Aqui:
-    //  - texturas do kit e da HiRez: no maximo 2048 e comprimidas;
+    //  - texturas dos pacotes POLYGON: no maximo 2048 e comprimidas;
     //  - texturas do projeto sem compressao passam a comprimidas (tamanho mantido: planetas e luas seguem em 4K);
     //  - modelos dos pacotes e malhas geradas (estacoes): compressao de malha media;
     //  - Player: tira canais de vertice que os shaders nao usam.
     //   -executeMethod PulseFactor.EditorTools.BuildSizeOptimizer.Run
     public static class BuildSizeOptimizer
     {
-        static readonly string[] Packs = { "Assets/_Creepy_Cat", "Assets/HiRezSpaceshipsCreatorFree" };
+        static readonly string[] Packs = { "Assets/PolygonSciFiSpace", "Assets/PolygonSciFiWorlds" }; // os pacotes antigos sairam em 2026-12-01
         public const int PackTextureMax = 2048;
 
         [MenuItem("PulseFactor/Build/Otimizar tamanho da build")]

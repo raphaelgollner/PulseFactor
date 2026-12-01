@@ -254,8 +254,9 @@ namespace PulseFactor
             record.cargo = new List<SaveData.CargoEntry>();
             Player.ShipName = record.name;
             int slots = ShipSlots.Count(bp);
+            var sizes = ShipSlots.Sizes(bp);
             var loadout = record.weapons != null && record.weapons.Count > 0
-                ? WeaponLoadout.From(record.weapons, slots) : WeaponLoadout.PlayerDefault(slots);
+                ? WeaponLoadout.From(record.weapons, slots, sizes) : WeaponLoadout.PlayerDefault(slots, sizes);
             Apply(bp, cargo, loadout);
             if (Player.Fuel) Player.Fuel.Configure(bp.body.classDef.dockSize, record.fuel);
         }
@@ -276,7 +277,7 @@ namespace PulseFactor
             if (Player.Boost) Player.Boost.ResetTank();
             if (Player.Fuel) Player.Fuel.Configure(bp.body.classDef.dockSize, Player.Fuel.Tank != null ? Player.Fuel.Tank.Amount : -1f);
             // Armas: as da nave (ou as atuais redimensionadas, na modificacao).
-            loadout ??= WeaponLoadout.From(Player.Weapons?.Loadout?.ToList(), ShipSlots.Count(bp));
+            loadout ??= WeaponLoadout.From(Player.Weapons?.Loadout?.ToList(), ShipSlots.Count(bp), ShipSlots.Sizes(bp));
             if (Player.Laser) Player.Laser.Loadout = loadout;
             if (Player.Weapons)
             {
@@ -286,10 +287,106 @@ namespace PulseFactor
             }
             if (Player.Visual) Player.Weapons?.RefreshVisuals();
             if (Player.Health) Player.Health.Setup(bp.body.classDef);
+            ApplyModules(false);
             Player.CameraRig.Attach(go);
-            if (go.TryGetComponent<EngineTrails>(out var trails)) trails.Refresh(); // propulsores das pecas novas
+            if (go.TryGetComponent<EngineTrails>(out var trails)) { trails.FlameColor = ShipPaint.Thruster(bp); trails.Refresh(); } // propulsores das pecas novas
             if (Panels) Panels.Build(Player.Visual);
             Player.RaiseShipChanged();
+        }
+
+        // ---------- Venda de nave guardada (ALPHA 2) ----------
+
+        public int SellPrice(ShipRecord ship) => ShipPricing.SellPrice(ship.ToBlueprint(Block), ship);
+
+        public ShipyardError Sell(string shipId, Station station)
+        {
+            if (Preparing) return ShipyardError.Busy;
+            ShipRecord target = null;
+            foreach (var s in Fleet.Stored) if (s.id == shipId) target = s;
+            if (target == null || target.stationId != station.DisplayId) return ShipyardError.NotHere;
+            if (target.cargo != null && target.cargo.Exists(c => c.count > 0)) return ShipyardError.CargoTooBig;
+            int price = SellPrice(target);
+            Fleet.Remove(shipId);
+            Player.Wallet.Add(price);
+            GameMessages.Post("msg.ship_sold", target.name, price);
+            return ShipyardError.None;
+        }
+
+        // ---------- Modulos e skills (ALPHA 2) ----------
+
+        public event Action ModulesChanged;
+
+        // Atributos da nave em uso com os modulos dela (escudo e casco mantem a fracao atual).
+        public void ApplyModules() => ApplyModules(true);
+
+        public void ApplyModules(bool raiseShipChanged)
+        {
+            var rec = Fleet.Active;
+            var bp = ActiveBlueprint;
+            if (rec == null || bp == null || !bp.body || !Player.Ship) return;
+            var eff = ShipModules.Effective(bp.body.classDef, rec);
+            var hp = Player.Health ? Player.Health.State : null;
+            float hullF = hp != null ? hp.HullFraction : 1f, shieldF = hp != null ? hp.ShieldFraction : 1f;
+            var cargo = Player.Ship.Cargo;
+            if (cargo == null || cargo.Capacity != eff.cargoCapacity) cargo = CopyCargo(Player.Ship.Cargo ?? new CargoHold(eff.cargoCapacity), eff.cargoCapacity);
+            bool newCargo = cargo != Player.Ship.Cargo;
+            Player.Ship.Initialize(eff, cargo);
+            if (Player.Boost) Player.Boost.ResetTank();
+            if (Player.Weapons) Player.Weapons.Configure(eff);
+            if (Player.Health)
+            {
+                Player.Health.Setup(eff);
+                Player.Health.State.SetHull(Player.Health.State.MaxHull * hullF);
+                Player.Health.State.SetShield(Player.Health.State.MaxShield * shieldF);
+            }
+            if (Player.Skills) Player.Skills.Refresh(rec, eff);
+            if (newCargo && raiseShipChanged) Player.RaiseShipChanged(); // o porao novo precisa dos mesmos ouvintes
+            ModulesChanged?.Invoke();
+        }
+
+        public ShipyardError BuyModule(ModuleKind kind, int tier)
+        {
+            var rec = Fleet.Active;
+            if (rec == null || Preparing) return ShipyardError.Busy;
+            var size = ActiveBlueprint.body.size;
+            int current = ShipModules.Tier(rec, kind);
+            if (tier == current || tier < 0 || tier > ShipModules.MaxTier) return ShipyardError.Invalid;
+            if (kind == ModuleKind.Cargo && Player.Ship.Cargo.Used > ShipModules.CargoWith(ActiveBlueprint.body.classDef, tier))
+                return ShipyardError.CargoTooBig;
+            int price = ShipModules.Price(tier, size) - ShipModules.Refund(current, size);
+            if (price > 0 && !Player.Wallet.TrySpend(price)) return ShipyardError.NotEnoughCredits;
+            if (price < 0) Player.Wallet.Add(-price);
+            ShipModules.SetTier(rec, kind, tier);
+            ApplyModules();
+            GameMessages.Post(tier > 0 ? "msg.module_installed" : "msg.module_removed",
+                Loc.T("module." + kind.ToString().ToLowerInvariant()), tier, Math.Abs(price));
+            return ShipyardError.None;
+        }
+
+        public ShipyardError BuySkill(SkillId skill)
+        {
+            var rec = Fleet.Active;
+            if (rec == null || Preparing) return ShipyardError.Busy;
+            if (ShipModules.HasSkill(rec, skill)) return ShipyardError.Invalid;
+            int price = ShipModules.SkillCost(ActiveBlueprint.body.size);
+            if (!Player.Wallet.TrySpend(price)) return ShipyardError.NotEnoughCredits;
+            rec.skills ??= new List<string>();
+            rec.skills.Add(skill.ToString());
+            ApplyModules();
+            GameMessages.Post("msg.skill_bought", Loc.T("skill." + skill), price);
+            return ShipyardError.None;
+        }
+
+        // Ordem das teclas: a skill sobe uma posicao (a primeira vai para o fim).
+        public void MoveSkillUp(SkillId skill)
+        {
+            var list = Fleet.Active?.skills;
+            if (list == null) return;
+            int i = list.IndexOf(skill.ToString());
+            if (i < 0) return;
+            list.RemoveAt(i);
+            list.Insert(i == 0 ? list.Count : i - 1, skill.ToString());
+            ApplyModules();
         }
 
         public static List<SaveData.CargoEntry> Snapshot(CargoHold hold)

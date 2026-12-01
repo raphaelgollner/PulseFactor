@@ -39,6 +39,7 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: 33ae8aa6a1be9ad48a928cac15b92f49, type: 2}
     ring: {fileID: 0}
+    rock: 0
   - id: sulun
     parentId: nulus
     radius: 1800000
@@ -49,13 +50,21 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: 1fd51a20e6c579c48b88ab57871568a8, type: 2}
     ring: {fileID: 0}
+    rock: 0
   stations:
-  - def: {fileID: 11400000, guid: 1bda0653d148a6541aa71542c45dee8f, type: 2}
+  - def: {fileID: 11400000, guid: 5c3d7e3459ebecb44b11c4dec43451db, type: 2}
     at:
       parentId: nulus
       distance: 7000000
       angleDeg: 0
       elevationDeg: -15
+    faceTowardStationId: 
+  - def: {fileID: 11400000, guid: ca277ce2beef6d340af3bd487c492220, type: 2}
+    at:
+      parentId: nulus
+      distance: 7000000
+      angleDeg: 180
+      elevationDeg: 15
     faceTowardStationId: 
   fields:
   - def: {fileID: 11400000, guid: 477266d8faf6eb540a978fe55c639c9b, type: 2}
@@ -82,6 +91,16 @@ MonoBehaviour:
       elevationDeg: 0
     target: {fileID: 11400000, guid: 84caf2eed680f714883bbb6fc6a46360, type: 2}
     targetGateId: gate_cinturao_nulus
+  dormantGates:
+  - id: gate_nulus_epsilon
+    at:
+      parentId: nulus
+      distance: 90000000
+      angleDeg: 350
+      elevationDeg: 0
+    target: {fileID: 0}
+    targetGateId: 
+  pirateSpawnScale: 1
   references:
     version: 2
     RefIds: []

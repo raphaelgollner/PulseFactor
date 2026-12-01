@@ -4,11 +4,15 @@ using UnityEngine;
 namespace PulseFactor
 {
     // Palco fora da cena (camada propria, sem WorldAnchor: a origem flutuante nao mexe nele) que mostra a nave
-    // do estaleiro girando numa RenderTexture e gera miniaturas das pecas.
+    // do estaleiro numa RenderTexture e gera miniaturas das pecas.
+    // Overhaul de 2026-11-27: a nave fica sempre centralizada; o jogador gira segurando o mouse (Drag) e, ao soltar,
+    // ela volta a girar devagar sozinha. Com um loadout, as armas aparecem nos encaixes; Focus(i) aproxima a camera
+    // do encaixe i e contorna a arma (ou o marcador vazio) em ambar.
     public class ShipPreview : MonoBehaviour
     {
         public const int Layer = 30; // a camera principal ignora esta camada (CameraRig)
         static readonly Vector3 StagePosition = new(0f, -100000f, 0f);
+        static readonly Vector3 ViewDir = Quaternion.Euler(18f, -150f, 0f) * Vector3.forward;
 
         static ShipPreview instance;
         public static ShipPreview Instance => instance ? instance : instance = Create();
@@ -18,9 +22,18 @@ namespace PulseFactor
         Camera cam;
         Transform stage, pivot;
         GameObject model;
+        AssembledShip assembled;
         readonly Dictionary<BlockDef, Texture2D> thumbs = new();
         RenderTexture thumbTarget;
-        float spin;
+
+        float yaw, pitch, idle;          // giro da nave; "idle" = segundos desde o ultimo arrasto
+        float baseDistance, distance;    // camera: distancia da nave inteira e a atual (suavizada)
+        Vector3 lookAt;                  // ponto que a camera olha (suavizado)
+        int focus = -1;
+        readonly List<GameObject> outlines = new();
+        static Material outlineMaterial;
+
+        const float AutoSpin = 12f, ResumeAfter = 1.2f;
 
         static ShipPreview Create()
         {
@@ -37,7 +50,7 @@ namespace PulseFactor
             pivot = new GameObject("Pivot").transform;
             pivot.SetParent(stage, false);
 
-            Texture = new RenderTexture(900, 600, 24) { name = "ShipPreview", antiAliasing = 4 };
+            Texture = new RenderTexture(1200, 760, 24) { name = "ShipPreview", antiAliasing = 4 };
             thumbTarget = new RenderTexture(192, 128, 24) { name = "ShipThumb", antiAliasing = 4 };
 
             cam = new GameObject("PreviewCamera").AddComponent<Camera>();
@@ -67,16 +80,48 @@ namespace PulseFactor
             l.shadows = LightShadows.None;
         }
 
-        // Mostra a nave (a RenderTexture fica girando enquanto Showing).
-        public void Show(ShipBlueprint bp)
+        // Mostra a nave; com loadout, poe as armas nos encaixes (encaixe vazio mostra o marcador).
+        public void Show(ShipBlueprint bp, WeaponLoadout loadout = null, bool keepAngle = true)
         {
             if (model) Destroy(model);
             model = null;
+            assembled = null;
+            outlines.Clear();
+            focus = -1;
             if (bp == null || !BlockRules.IsValid(bp, out _)) return;
+            pivot.localRotation = Quaternion.identity;
             model = ShipAssembler.Build(bp, pivot);
+            assembled = model.GetComponent<AssembledShip>();
+            if (loadout != null && assembled) Arm(loadout);
             Prepare(model);
-            Frame(model, Texture, 1.15f);
+            // Sempre centralizada: o centro da caixa da nave fica no pivo (que e o que gira).
+            var b = BoundsOf(model);
+            model.transform.position += pivot.position - b.center;
+            float radius = Mathf.Max(b.extents.magnitude, 0.5f) * 1.12f;
+            float aspect = (float)Texture.width / Texture.height;
+            float fov = cam.fieldOfView * Mathf.Deg2Rad * 0.5f;
+            baseDistance = radius / Mathf.Sin(Mathf.Min(fov, Mathf.Atan(Mathf.Tan(fov) * aspect)));
+            if (!keepAngle) { yaw = 0f; pitch = 0f; }
+            distance = baseDistance;
+            lookAt = pivot.position;
+            Place();
             cam.enabled = true;
+        }
+
+        void Arm(WeaponLoadout loadout)
+        {
+            var forward = model.transform.forward;
+            for (int i = 0; i < loadout.slots.Length && i < assembled.WeaponMounts.Count; i++)
+            {
+                var s = loadout.slots[i];
+                var mount = assembled.WeaponMounts[i];
+                if (!mount || s.Empty) continue;
+                var prefab = WeaponCatalog.Model(s.kind, s.size, s.tier);
+                if (!prefab && WeaponCatalog.Get(s) is { } d) prefab = d.visualPrefab;
+                if (!prefab) continue;
+                var go = WeaponSystem.Attach(prefab, mount, forward, null, out _, out _);
+                go.name = "PreviewWeapon" + i;
+            }
         }
 
         public void Hide()
@@ -84,13 +129,73 @@ namespace PulseFactor
             cam.enabled = false;
             if (model) Destroy(model);
             model = null;
+            assembled = null;
+            outlines.Clear();
+            focus = -1;
+        }
+
+        // Arrasto do mouse sobre a previa (pixels): gira a nave; a rotacao automatica espera um pouco para voltar.
+        public void Drag(Vector2 delta)
+        {
+            yaw += delta.x * 0.4f;
+            pitch = Mathf.Clamp(pitch + delta.y * 0.25f, -35f, 35f);
+            idle = 0f;
+        }
+
+        // Aproxima a camera do encaixe e contorna em ambar o que estiver nele; -1 volta para a nave inteira.
+        public void Focus(int slot)
+        {
+            foreach (var o in outlines) if (o) Destroy(o);
+            outlines.Clear();
+            focus = slot;
+            if (!assembled || slot < 0 || slot >= assembled.WeaponMounts.Count) { focus = -1; return; }
+            var mount = assembled.WeaponMounts[slot];
+            if (!mount) return;
+            outlineMaterial ??= Resources.Load<Shader>("Outline") is { } sh ? new Material(sh) : null;
+            if (!outlineMaterial) return;
+            float width = Mathf.Clamp(baseDistance * 0.0012f, 0.02f, 0.12f);
+            foreach (var r in mount.GetComponentsInChildren<MeshRenderer>(false))
+            {
+                if (!r.enabled || !r.TryGetComponent<MeshFilter>(out var f) || !f.sharedMesh) continue;
+                var o = new GameObject("Outline");
+                o.layer = Layer;
+                o.transform.SetParent(r.transform, false);
+                o.AddComponent<MeshFilter>().sharedMesh = f.sharedMesh;
+                var mr = o.AddComponent<MeshRenderer>();
+                var mpb = new MaterialPropertyBlock();
+                mpb.SetFloat("_Width", width / Mathf.Max(0.01f, r.transform.lossyScale.x));
+                mr.sharedMaterial = outlineMaterial;
+                mr.SetPropertyBlock(mpb);
+                mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                outlines.Add(o);
+            }
         }
 
         void Update()
         {
-            if (!cam.enabled) return;
-            spin += Time.unscaledDeltaTime * 20f;
-            pivot.localRotation = Quaternion.Euler(0, spin, 0);
+            if (!cam.enabled || !model) return;
+            float dt = Time.unscaledDeltaTime;
+            idle += dt;
+            if (idle > ResumeAfter) yaw += AutoSpin * dt * Mathf.Clamp01((idle - ResumeAfter) * 0.8f);
+            pivot.localRotation = Quaternion.Euler(pitch, yaw, 0f);
+            Place(dt);
+        }
+
+        // Camera: olha o centro (ou o encaixe focado, mais perto, sem colar nele).
+        void Place(float dt = 0f)
+        {
+            var target = pivot.position;
+            float wantDistance = baseDistance;
+            if (focus >= 0 && assembled && focus < assembled.WeaponMounts.Count && assembled.WeaponMounts[focus])
+            {
+                target = Vector3.Lerp(pivot.position, assembled.WeaponMounts[focus].position, 0.7f);
+                wantDistance = baseDistance * 0.6f;
+            }
+            float k = dt > 0f ? 1f - Mathf.Exp(-6f * dt) : 1f;
+            lookAt = Vector3.Lerp(lookAt, target, k);
+            distance = Mathf.Lerp(distance, wantDistance, k);
+            cam.transform.position = lookAt - ViewDir * distance;
+            cam.transform.rotation = Quaternion.LookRotation(ViewDir);
         }
 
         // Miniatura de uma peca com as cores do fabricante (cache).
@@ -117,9 +222,16 @@ namespace PulseFactor
             var savedRotation = pivot.localRotation;
             pivot.localRotation = Quaternion.identity;
             bool wasEnabled = cam.enabled;
-            Frame(holder, thumbTarget, 1.1f);
-            cam.targetTexture = thumbTarget;
             if (model) model.SetActive(false);
+            var b = BoundsOf(holder);
+            float radius = Mathf.Max(b.extents.magnitude, 0.5f) * 1.1f;
+            float aspect = (float)thumbTarget.width / thumbTarget.height;
+            float fov = cam.fieldOfView * Mathf.Deg2Rad * 0.5f;
+            float dist = radius / Mathf.Sin(Mathf.Min(fov, Mathf.Atan(Mathf.Tan(fov) * aspect)));
+            var dir = Quaternion.Euler(22f, -140f, 0) * Vector3.forward;
+            cam.transform.position = b.center - dir * dist;
+            cam.transform.rotation = Quaternion.LookRotation(dir);
+            cam.targetTexture = thumbTarget;
             cam.Render();
             if (model) model.SetActive(true);
 
@@ -134,7 +246,7 @@ namespace PulseFactor
             Destroy(holder);
             cam.targetTexture = Texture;
             pivot.localRotation = savedRotation;
-            if (model) Frame(model, Texture, 1.15f);
+            if (model) Place();
             cam.enabled = wasEnabled;
             thumbs[block] = tex;
             return tex;
@@ -146,18 +258,13 @@ namespace PulseFactor
             foreach (var c in go.GetComponentsInChildren<Collider>(true)) c.enabled = false;
         }
 
-        // Camera em 3/4 de frente, afastada o bastante para caber a nave inteira.
-        void Frame(GameObject go, RenderTexture target, float margin)
+        static Bounds BoundsOf(GameObject go)
         {
-            var bounds = new Bounds(go.transform.position, Vector3.zero);
-            foreach (var r in go.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
-            float radius = Mathf.Max(bounds.extents.magnitude, 0.5f) * margin;
-            float aspect = (float)target.width / target.height;
-            float fov = cam.fieldOfView * Mathf.Deg2Rad * 0.5f;
-            float dist = radius / Mathf.Sin(Mathf.Min(fov, Mathf.Atan(Mathf.Tan(fov) * aspect)));
-            var dir = Quaternion.Euler(22f, -140f, 0) * Vector3.forward;
-            cam.transform.position = bounds.center - dir * dist;
-            cam.transform.rotation = Quaternion.LookRotation(dir);
+            var rs = go.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return new Bounds(go.transform.position, Vector3.one);
+            var b = rs[0].bounds;
+            foreach (var r in rs) b.Encapsulate(r.bounds);
+            return b;
         }
 
         void OnDestroy()

@@ -75,3 +75,22 @@ desktop.ini
 /Docs/Posts/**/*.gif
 /Docs/Posts/**/*.jpg
 /Docs/Itch/Alpha1/*.png
+
+# Pacote pago POLYGON Sci-Fi Space (Synty): nao vai para o GitHub
+/[Aa]ssets/PolygonSciFiSpace/
+/[Aa]ssets/PolygonSciFiSpace.meta
+# POLYGON Sci-Fi Worlds (pacote pago, 2026-11-28)
+/[Aa]ssets/PolygonSciFiWorlds/
+/[Aa]ssets/PolygonSciFiWorlds.meta
+
+# Cabine editada a partir do pacote POLYGON (pago) e prefabs de teste com ele: fora do Git
+/[Aa]ssets/_Project/Prefabs/Cockpit/
+/[Aa]ssets/_Project/Prefabs/Cockpit.meta
+/[Aa]ssets/_Project/Prefabs/Ships/_PolyTest/
+/[Aa]ssets/_Project/Prefabs/Ships/_PolyTest.meta
+# Efeito de dobra da Asset Store (trazido pelo autor em 2026-11-26): fora do Git
+/[Aa]ssets/VOiD1 Gaming - Free Warp Drive Effects/
+/[Aa]ssets/VOiD1 Gaming - Free Warp Drive Effects.meta
+
+# Mockups de anuncios (renders de pecas do POLYGON): so local
+/Docs/Art/Ads/

@@ -12,6 +12,7 @@ namespace PulseFactor
     {
         static FinishPass instance;
         static Camera target;
+        static readonly System.Collections.Generic.HashSet<Camera> extra = new(); // camera da cabine (fim da pilha)
         readonly Material material;
 
         FinishPass(Material m)
@@ -22,6 +23,8 @@ namespace PulseFactor
         }
 
         public static Material Material => instance?.material;
+
+        public static void AddTarget(Camera cam) { if (cam) extra.Add(cam); }
 
         public static void Install(Camera cam)
         {
@@ -35,7 +38,7 @@ namespace PulseFactor
 
         static void OnBeginCamera(ScriptableRenderContext context, Camera cam)
         {
-            if (instance == null || !cam || cam != target) return;
+            if (instance == null || !cam || (cam != target && !extra.Contains(cam))) return;
             var data = cam.GetUniversalAdditionalCameraData();
             if (data && data.renderPostProcessing) data.scriptableRenderer.EnqueuePass(instance);
         }

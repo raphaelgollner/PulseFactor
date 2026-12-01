@@ -67,6 +67,11 @@ namespace PulseFactor
         public List<StationPlacement> stations = new();
         public List<FieldPlacement> fields = new();
         public List<GatePlacement> gates = new();
+        // Portais desativados (2026-11-30, lore do autor: o de Nulus para Epsilon Eridani): aparecem no setor, mas
+        // sem destino; ficam fora da rede (rotas, trafego e mapa nao os usam).
+        public List<GatePlacement> dormantGates = new();
+        // Chance de pirata nos campos deste setor, em vezes a normal (Cinturao: 1,5; pedido do autor em 2026-12-01).
+        public float pirateSpawnScale = 1f;
 
         public Dictionary<string, double3> BodyPositions() => Orbits.Resolve(bodies);
 

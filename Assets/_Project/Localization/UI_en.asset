@@ -403,7 +403,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3587919966
-    m_Localized: "OK \u2014 free in test mode"
+    m_Localized: OK
     m_Metadata:
       m_Items: []
   - m_Id: 15463087820800
@@ -508,7 +508,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 137898206384140
-    m_Localized: Nova Technology
+    m_Localized: Nova Biotechnology
     m_Metadata:
       m_Items: []
   - m_Id: 137898206384141
@@ -641,12 +641,13 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491717
-    m_Localized: "Scroll or click a sector to zoom \u2022 M or Esc closes"
+    m_Localized: "Click or scroll over a sector to zoom in \u2022 hover to see names
+      \u2022 M or Esc closes"
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491718
-    m_Localized: "Scroll to zoom \u2022 drag to pan \u2022 click a point for details
-      \u2022 scroll back at 1x to return"
+    m_Localized: "Scroll to zoom \u2022 drag to pan \u2022 click a point \u2022 scroll
+      back at 1x to return to the system"
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491719
@@ -668,7 +669,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491723
-    m_Localized: SET ROUTE
+    m_Localized: PLOT ROUTE
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491724
@@ -677,7 +678,7 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 147046805491725
     m_Localized: Ocean world, cradle of the system's colonization. Scientific home
-      of Nova Technology.
+      of Nova Biotechnology.
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491726
@@ -686,8 +687,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491727
-    m_Localized: Nova Technology's ring station. Labs, logistics and the main port
-      of the Aster Sector.
+    m_Localized: Nova Biotechnology's ring station. Labs, logistics and the main
+      port of the Aster Sector.
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491728
@@ -716,7 +717,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491734
-    m_Localized: Gas giant with four moons. Administrative seat of the Federation.
+    m_Localized: Gas giant with four moons. Home of Atlas Universal's Alpha Legion.
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491735
@@ -744,8 +745,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491741
-    m_Localized: Giant asteroid at the heart of the Inner Belt. It holds the central
-      station.
+    m_Localized: 'Giant asteroid at the heart of the Inner Belt. No corporation,
+      no Federation: pirate territory.'
     m_Metadata:
       m_Items: []
   - m_Id: 147046805491742
@@ -1154,7 +1155,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696906
-    m_Localized: "W / S \u2014 throttle up / down (in warp: level)"
+    m_Localized: "W / S \u2014 throttle up / down (manual warp: level)"
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696907
@@ -1162,7 +1163,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696908
-    m_Localized: "Space / C \u2014 up / down"
+    m_Localized: "Space / Left Ctrl \u2014 up / down"
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696909
@@ -1174,7 +1175,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696911
-    m_Localized: "X \u2014 cruise mode"
+    m_Localized: "C \u2014 cruise mode (W/S adjust the speed)"
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696912
@@ -1182,7 +1183,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696913
-    m_Localized: "J \u2014 warp speed (needs a target or route)"
+    m_Localized: "J \u2014 guided warp: aim at the target, wait for the bars; hold
+      J to cancel"
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696914
@@ -1198,7 +1200,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696917
-    m_Localized: "F \u2014 terminal (docked) / mouse mode on screens (cockpit)"
+    m_Localized: "F \u2014 terminal (docked)"
     m_Metadata:
       m_Items: []
   - m_Id: 228864447696918
@@ -1214,7 +1216,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 228864451891202
-    m_Localized: "6 / 7 \u2014 previous / next right panel tab"
+    m_Localized: "7 / 8 \u2014 previous / next tab of the open panel  \xB7  Docked:
+      Q / E switch terminal tabs, TAB minimizes"
     m_Metadata:
       m_Items: []
   - m_Id: 228864451891203
@@ -1330,7 +1333,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682952
-    m_Localized: "F9 \u2014 debug menu (credits)"
+    m_Localized: "F9 \u2014 development menu (credits, fuel, ship, warp, reputation,
+      fines, debts)"
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682953
@@ -1354,11 +1358,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682958
-    m_Localized: BUY SHIP
+    m_Localized: AVAILABLE FOR PURCHASE
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682959
-    m_Localized: MODIFY CURRENT SHIP
+    m_Localized: CUSTOMIZATION
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682960
@@ -1394,11 +1398,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682968
-    m_Localized: Primary
+    m_Localized: Primary color
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682969
-    m_Localized: Secondary
+    m_Localized: Secondary color
     m_Metadata:
       m_Items: []
   - m_Id: 245759049682970
@@ -1568,7 +1572,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 256519964413962
-    m_Localized: PRE-ALPHA - DEVELOPMENT VERSION
+    m_Localized: ALPHA 2 - DEVELOPMENT VERSION
     m_Metadata:
       m_Items: []
   - m_Id: 256519964413963
@@ -1644,7 +1648,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 280387349336077
-    m_Localized: Pulse Laser
+    m_Localized: Plasma Laser
     m_Metadata:
       m_Items: []
   - m_Id: 280387349336078
@@ -1652,7 +1656,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 280387349336079
-    m_Localized: Autocannon
+    m_Localized: Machine Gun
     m_Metadata:
       m_Items: []
   - m_Id: 280387349336080
@@ -1728,7 +1732,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 280387349336098
-    m_Localized: WEAPONS
+    m_Localized: ARMAMENTS
     m_Metadata:
       m_Items: []
   - m_Id: 280387349336099
@@ -1797,51 +1801,79 @@ MonoBehaviour:
   - m_Id: 339616835784708
     m_Localized: 'GETTING AROUND
 
-      Press T with the crosshair on a point (or
-      pick it on the map, M, and SET ROUTE). With a target or route, J enters warp;
-      W/S change the warp level. Warp drops out by itself near the destination.
+      Mark a target with T (aim close to it) or
+      plot a route on the map (M). Press J: with guided warp, aim at the target until
+      the ALIGNMENT bar fills (5 s); then the CHARGE bar fills (13 s) and the ship
+      travels by itself, going around planets. While travelling you only move the
+      camera. Hold J to cancel.
 
 
-      MASS
-      LOCK
+      OTHER SECTORS
 
-      Near stations and gates (2 km) and near planets and moons, warp
-      doesn''t work. Move away to warp.
+      If the destination is
+      in another sector, guided warp takes you to the gate on the way. Fly through
+      the gate and warp again. In the internal panel (6 > SYSTEMS) you can switch
+      to manual warp, with levels on W/S.
+
+
+      MAP (M)
+
+      The Tau Ceti system
+      with its sectors around the star. Click or scroll over a sector to zoom in.
+      On the left, search plots routes; on the right, your contracts. Names show
+      on hover.
+
+
+      MASS LOCK
+
+      Near stations (7 km), gates (2 km) and planets
+      and moons, warp doesn''t work. Move away to warp.
 
 
       DOCKING
 
-      Within 2 km of a station,
-      press L. Fly to the assigned pad (blue arrow); above it the landing is automatic.
-      In the terminal, LAUNCH leaves the station.
+      Within
+      2.5 km of a station, press L. Fly to the assigned pad; above it the landing
+      is automatic. In the terminal, LAUNCH leaves the station; Q/E switch tabs and
+      TAB minimizes the terminal so you can see the map and the ship screens.
+
+
+      SHIP
+      PANELS
+
+      4 opens the external panel (feed, contacts, contracts, reputation),
+      5 focuses the centre screen and 6 opens the internal one (status, weapons,
+      inventory, systems). The mouse wheel switches tabs; hold the key or press Esc
+      to close. R changes the radar range.
 
 
       TRADE AND CONTRACTS
 
       Each
       station sells what it produces and pays more for what it lacks (see Stock and
-      Demand in the MARKET). Contracts pay to carry cargo between stations.
+      Demand in the MARKET). Contracts pay to carry cargo between stations and build
+      reputation with the corporation.
 
 
       MINING
 
-      Unlock
-      the hardpoints (U) and hold the laser button on an asteroid with resources.
+      Unlock the hardpoints
+      (U) and hold the laser button on an asteroid with resources. Fields are marked
+      on the map.
 
 
       COMBAT
 
-      U
-      arms the weapons. Pirates roam asteroid fields far from stations. Shields regenerate;
-      the hull is repaired at a station.
+      U arms the weapons; the third weapon fires
+      on G. Pirates roam asteroid fields far from stations. Shields regenerate; the
+      hull is repaired at a station.
 
 
       SHIPS
 
       At a SHIPYARD (Gollner,
-      Belt Central, Centaurus II and military posts) you buy ships and change parts,
-      colors and weapons. Parts define the class and how many hardpoints the ship
-      has. Stored ships are in STORAGE.'
+      Aster Federal, Belt Central, Ptolemy Ring, Folo Yard and military posts) you
+      buy ships and change parts, colors and weapons.'
     m_Metadata:
       m_Items: []
   - m_Id: 339616835784709
@@ -1894,9 +1926,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 339616835784720
-    m_Localized: THIS IS A PROJECT IN DEVELOPMENT, CURRENTLY IN PRE-ALPHA, AND THIS
-      IS THE FIRST BUILD. EXPECT BUGS, GLITCHES AND JANK. REPORT PROBLEMS AND SUGGESTIONS
-      TO ME ON DISCORD OR WHATSAPP
+    m_Localized: THIS IS A PROJECT IN DEVELOPMENT, NOW IN ALPHA 2. EXPECT BUGS, GLITCHES
+      AND JANK. REPORT PROBLEMS AND SUGGESTIONS TO ME ON DISCORD OR WHATSAPP
     m_Metadata:
       m_Items: []
   - m_Id: 339616835784721
@@ -1994,8 +2025,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3996502529363972
-    m_Localized: Nova Technology's research institute in orbit of Nymora, with biodomes
-      and labs. Sells medical supplies and processors.
+    m_Localized: Nova Biotechnology's research institute in orbit of Nymora, with
+      biodomes and labs. Sells medical supplies and processors.
     m_Metadata:
       m_Items: []
   - m_Id: 8200484701294592
@@ -2067,17 +2098,18 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 8200484734849040
-    m_Localized: Violet world with a dense atmosphere and two moons. Nova Technology's
+    m_Localized: Violet world with a dense atmosphere and two moons. Nova Biotechnology's
       research hub.
     m_Metadata:
       m_Items: []
   - m_Id: 8200484734849041
-    m_Localized: A frozen, lifeless world. Only Vega Observatory keeps people here.
+    m_Localized: A frozen, lifeless world. Magna Hauling Co. mines ice and titanium
+      from Aksel Station.
     m_Metadata:
       m_Items: []
   - m_Id: 8200484734849042
-    m_Localized: The farthest and smallest planet in the system. A frontier watched
-      by the Federation.
+    m_Localized: The farthest and smallest planet in the system. The Federation's
+      frontier, with the offline gate to Epsilon Eridani.
     m_Metadata:
       m_Items: []
   - m_Id: 8200484734849043
@@ -2410,6 +2442,1566 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 8200484734849125
     m_Localized: Jump gate to the Glacio Sector.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021052966719488
+    m_Localized: MAGNA HAULING CO.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021052996079616
+    m_Localized: Cargox T1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10021052996079617
+    m_Localized: Cargox T2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10156177729736704
+    m_Localized: Duval Light
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780804771840
+    m_Localized: SHIELD
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326272
+    m_Localized: HULL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326273
+    m_Localized: BOOST
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326274
+    m_Localized: ENERGY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326275
+    m_Localized: LMB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326276
+    m_Localized: RMB
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326277
+    m_Localized: CARGO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326278
+    m_Localized: '{0} cr'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326279
+    m_Localized: AUTOMATIC LANDING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326280
+    m_Localized: EXTERNAL CAMERA // LANDING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326281
+    m_Localized: COCKPIT CAMERA
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326282
+    m_Localized: SIGNAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326283
+    m_Localized: SELL ALL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326284
+    m_Localized: MAX
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326285
+    m_Localized: 'STATION TERMINAL  [TAB]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326286
+    m_Localized: 'Sold everything: {0} units (+{1:N0} cr)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326287
+    m_Localized: CLOSE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326288
+    m_Localized: Trade table
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326289
+    m_Localized: SYSTEM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326290
+    m_Localized: PRODUCT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326291
+    m_Localized: BUY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326292
+    m_Localized: SELL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326293
+    m_Localized: DEMAND
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326294
+    m_Localized: LOCATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326295
+    m_Localized: Plot route
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326296
+    m_Localized: Modules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326297
+    m_Localized: "MODULES \u2014 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326298
+    m_Localized: STOCK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326299
+    m_Localized: INSTALLED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326300
+    m_Localized: "SKILLS \u2014 this ship runs {0} (keys 1/2/3)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326301
+    m_Localized: KEY {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326302
+    m_Localized: SPARE (no slot)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326303
+    m_Localized: "\u25B2 ORDER"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326304
+    m_Localized: Current cargo doesn't fit the smaller hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326305
+    m_Localized: Generator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326306
+    m_Localized: Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326307
+    m_Localized: Hull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326308
+    m_Localized: Engine
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326309
+    m_Localized: Cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326310
+    m_Localized: Scanner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326311
+    m_Localized: 'Weapon energy ring capacity and recharge. Now: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326312
+    m_Localized: 'Shield capacity and regeneration. Now: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326313
+    m_Localized: 'Hull strength. Now: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326314
+    m_Localized: 'Top speed, acceleration and booster. Now: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326315
+    m_Localized: 'Cargo hold capacity. Now: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326316
+    m_Localized: 'Scanner and radar range. Now: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326317
+    m_Localized: Shield Recharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326318
+    m_Localized: Weapon Overcharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326319
+    m_Localized: Engine Overcharge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326320
+    m_Localized: Restores 60% of the shield at once. 60 s cooldown.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326321
+    m_Localized: 8 s of +50% damage and 2x energy recharge. 45 s cooldown.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326322
+    m_Localized: 6 s at double top speed (200% boost). 40 s cooldown.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326323
+    m_Localized: READY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326324
+    m_Localized: ACTIVE {0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326325
+    m_Localized: '{0} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326326
+    m_Localized: Module {0} T{1} installed ({2:N0} cr)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326327
+    m_Localized: Stock {0} module back (+{2:N0} cr)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326328
+    m_Localized: 'Skill bought: {0} ({1:N0} cr)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326329
+    m_Localized: '{0} activated'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326330
+    m_Localized: No skill on key {0} (buy one at a shipyard, Modules tab)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326331
+    m_Localized: '{0} recharging: {1} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326332
+    m_Localized: Skills don't work docked or in warp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326333
+    m_Localized: SELL ({0} cr)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326334
+    m_Localized: CONFIRM SALE ({0} cr)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326335
+    m_Localized: Unload the ship before selling it (use it and sell the cargo)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326336
+    m_Localized: 'Ship sold: {0} (+{1:N0} cr)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326337
+    m_Localized: 'Gate toll: -{0} cr'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326338
+    m_Localized: 'Gate toll unpaid: {0} cr Federation fine'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326339
+    m_Localized: 'SOLAR WIND near the sun: radar and markers glitching'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326340
+    m_Localized: "DANGER ZONE: SOLAR WIND \u2014 leave within 60 s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326341
+    m_Localized: PIRATE INVASION at {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326342
+    m_Localized: 'Debris scattered in {0}: scrap to collect'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326343
+    m_Localized: 'Pirates attacking {0}! Support contract: {1} cr per pirate shot
+      down'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326344
+    m_Localized: '{0} was damaged: only aid requests on the board (1 h)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326345
+    m_Localized: 'Invasion support: +{0} cr'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326346
+    m_Localized: Invasion repelled! {0} pays {1:N0} cr at one of its stations
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326347
+    m_Localized: 'Invasion reward: +{0:N0} cr and +{2} reputation with {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326348
+    m_Localized: Smoosh (illegal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326349
+    m_Localized: Kessel's Refuge
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326350
+    m_Localized: Black Den
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326351
+    m_Localized: Pirates
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326352
+    m_Localized: Rogue$
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326353
+    m_Localized: Marauders
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326354
+    m_Localized: TechnoKrak3n
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326355
+    m_Localized: Patrol scanning your cargo...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326356
+    m_Localized: Contraband! {0} units of illegal cargo seized and a {1:N0} cr fine
+      ({2})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326357
+    m_Localized: Escort
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326358
+    m_Localized: Escort {0} freighters near {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326359
+    m_Localized: Convoy of {0} freighters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326360
+    m_Localized: Meeting point 6 km from {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326361
+    m_Localized: Convoy meeting point
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326362
+    m_Localized: Convoy freighter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326363
+    m_Localized: 'Convoy at the meeting point: protect it for {0} s while it transfers
+      cargo'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326364
+    m_Localized: Pirates closing on the convoy! (wave {0})
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326365
+    m_Localized: 'Signal: derelict ship'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326366
+    m_Localized: 'Signal: distress call'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326367
+    m_Localized: 'Signal: debris'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326368
+    m_Localized: 'Signal detected: derelict ship with cargo (check the radar)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326369
+    m_Localized: Distress call received! (check the radar)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326370
+    m_Localized: 'Signal detected: debris with scrap (check the radar)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326371
+    m_Localized: 'Derelict cargo released: pick up the containers'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326372
+    m_Localized: 'Scrap sorted: pick up the containers'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326373
+    m_Localized: Help given. The crew paid {0:N0} cr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326374
+    m_Localized: It was an ambush! Pirates incoming
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326375
+    m_Localized: 'Freighter destroyed on its way to {0}: {1} is short there (price
+      up)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326376
+    m_Localized: MASTER VOLUME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326377
+    m_Localized: EFFECTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326378
+    m_Localized: INTERFACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326379
+    m_Localized: MUSIC
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326380
+    m_Localized: LOADING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326381
+    m_Localized: 'Out of ammo: rearm at any station.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326382
+    m_Localized: "Tank {0}% \u2014 {1} cr to fill"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326383
+    m_Localized: REFUEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326384
+    m_Localized: "Tank full (\u2212{0} cr)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326385
+    m_Localized: Fuel at 25%.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326386
+    m_Localized: 'Fuel at 10%: find a station.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326387
+    m_Localized: 'Out of fuel: thrusters offline.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326388
+    m_Localized: FUEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326389
+    m_Localized: GRAPHICS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326390
+    m_Localized: AUDIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326391
+    m_Localized: LANGUAGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326392
+    m_Localized: GRAPHICS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326393
+    m_Localized: AUDIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326394
+    m_Localized: EFFECTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326395
+    m_Localized: FPS LIMIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326396
+    m_Localized: UNLIMITED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326397
+    m_Localized: 'VSYNC: ON'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326398
+    m_Localized: 'VSYNC: OFF'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326399
+    m_Localized: Pioneer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326400
+    m_Localized: "BRING HERE \xB7 {0} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326401
+    m_Localized: '{0} was moved to {1} ({2} cr)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326402
+    m_Localized: SCREEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326403
+    m_Localized: 'CRT FILM EFFECT: ON'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326404
+    m_Localized: 'CRT FILM EFFECT: OFF'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326405
+    m_Localized: 'SCREEN CURVATURE: ON'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326406
+    m_Localized: 'SCREEN CURVATURE: OFF'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326407
+    m_Localized: 'AMBIENT OCCLUSION: ON'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326408
+    m_Localized: 'AMBIENT OCCLUSION: OFF'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326409
+    m_Localized: Magna Dock (hangars)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326410
+    m_Localized: Science Outpost Bravo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326411
+    m_Localized: Heavy Duty Daddy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326412
+    m_Localized: ATLAS UNIVERSAL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326413
+    m_Localized: Empty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326414
+    m_Localized: Hold and drag to rotate the ship
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326415
+    m_Localized: AVAILABLE SHIPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326416
+    m_Localized: No ships for sale here.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326417
+    m_Localized: DESCRIPTION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326418
+    m_Localized: 'Built by {0}, the {1} is a size {2} combat ship: agile, well armed
+      for its size and made to hunt and escort.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326419
+    m_Localized: 'Built by {0}, the {1} is a size {2} hauler: a big hold and a tough
+      hull for trade routes.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326420
+    m_Localized: 'Built by {0}, the {1} is a size {2} scout: fast, with a long-range
+      scanner and little cargo.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326421
+    m_Localized: Top speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326422
+    m_Localized: Cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326423
+    m_Localized: Shield
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326424
+    m_Localized: Hull
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326425
+    m_Localized: Hardpoints
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326426
+    m_Localized: Price
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326427
+    m_Localized: DPS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326428
+    m_Localized: Range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326429
+    m_Localized: Ammo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326430
+    m_Localized: Energy per shot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326431
+    m_Localized: Mining
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326432
+    m_Localized: '{0} u/s (adds up with another laser)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326433
+    m_Localized: '{0} rds'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326434
+    m_Localized: This ship has no hardpoints.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326435
+    m_Localized: "SHIP HARDPOINTS \u2014 click to choose"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326436
+    m_Localized: ARMAMENTS FOR HARDPOINT {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326437
+    m_Localized: Pick an armament from the list to see its description and price.
+      P hardpoints take P weapons; M hardpoints take P and M.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326438
+    m_Localized: Buy {0} for {1} cr?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326439
+    m_Localized: Buy {0} for {1} cr? The current weapon ({2}) will be sold for {3}
+      cr. You pay {4} cr.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326440
+    m_Localized: CONFIRM
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326441
+    m_Localized: Plasma
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326442
+    m_Localized: Machine gun
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326443
+    m_Localized: Mining MK-{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326444
+    m_Localized: AVAILABLE COLORS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326445
+    m_Localized: Thrusters
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326446
+    m_Localized: 'Price: {0} cr'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326447
+    m_Localized: 'Energy laser: fast, precise shots that drain the ring''s charge.
+      No ammo to buy.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326448
+    m_Localized: 'Ballistic weapon: heavy long-range rounds, with ammo (1000 rds,
+      refilled at stations).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326449
+    m_Localized: 'Mining laser: extracts ore from asteroids. Two lasers together
+      mine faster (their speeds add up).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326450
+    m_Localized: "Installed: {0} (\u2212{1} cr; old weapon sold for {2} cr)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326451
+    m_Localized: HUNT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326452
+    m_Localized: "Hunt {0} pirates \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326453
+    m_Localized: "Pirates {0}/{1} \xB7 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326454
+    m_Localized: '{0} pirates'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326455
+    m_Localized: 'Kill permit: +{0} cr'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326456
+    m_Localized: 'Reputation with {0}: +{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326457
+    m_Localized: 'Kill permit: ACTIVE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326458
+    m_Localized: 'Kill permit: at reputation {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326459
+    m_Localized: 'Kill permit: {0} (Federation {1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326460
+    m_Localized: YES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326461
+    m_Localized: 'Teleport to sector (near the gate):'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326462
+    m_Localized: Take off and leave warp before teleporting.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326463
+    m_Localized: NO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326464
+    m_Localized: GRANT PERMIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326465
+    m_Localized: REVOKE PERMIT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326466
+    m_Localized: +HUNT CONTRACT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326467
+    m_Localized: FINISH HUNT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326468
+    m_Localized: No pirate field in this sector.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326469
+    m_Localized: WARNING
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326470
+    m_Localized: NOTICE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326471
+    m_Localized: Shields at {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326472
+    m_Localized: Shields down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326473
+    m_Localized: Hull at {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326474
+    m_Localized: 'ARMISTICE ZONE
+
+      Hardpoints locked'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326475
+    m_Localized: 'Armistice zone: weapons offline.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326476
+    m_Localized: 'Left the armistice zone: weapons available.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326477
+    m_Localized: "OUT OF FUEL \u2014 call for rescue (Esc or Contracts tab)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326478
+    m_Localized: 'Armistice zone: weapons can''t fire here.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326479
+    m_Localized: 'Fuel: {0}% ({1} u)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326480
+    m_Localized: "Shield {0}% \xB7 Hull {1}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326481
+    m_Localized: SHIELD 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326482
+    m_Localized: "HULL \u221225%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326483
+    m_Localized: RESTORE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326484
+    m_Localized: AMMO 0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780838326485
+    m_Localized: AMMO FULL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520576
+    m_Localized: 'Warp cooldown: {0} s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520577
+    m_Localized: CLEAR COOLDOWN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520578
+    m_Localized: "{0}: reputation {1} \xB7 fine {2} cr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520579
+    m_Localized: +FINE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520580
+    m_Localized: CLEAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520581
+    m_Localized: 'Debts: {0} cr'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520582
+    m_Localized: +500 DEBT (nearest station)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520583
+    m_Localized: CLEAR DEBTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520584
+    m_Localized: "Physics: {0} Hz \xB7 Frame cap: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520585
+    m_Localized: PHYSICS {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520586
+    m_Localized: '{0} FPS'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520587
+    m_Localized: FREE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520588
+    m_Localized: "Fine issued: {0} cr \xB7 Pay at: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520589
+    m_Localized: "Reputation with {0}: \u2212{1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520590
+    m_Localized: 'Ship destroyed: fines cleared (lost reputation stays).'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520591
+    m_Localized: "Fine paid (\u2212{0} cr)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520592
+    m_Localized: 'Negative reputation: this corporation won''t sell to you.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520593
+    m_Localized: 'Fine: {0} cr ({1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520594
+    m_Localized: With the fine open, this station only offers contracts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520595
+    m_Localized: 'Negative reputation: no purchases and only small contracts.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520596
+    m_Localized: 'Fine: {0} cr'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520597
+    m_Localized: pay at {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520598
+    m_Localized: WARP COOLDOWN {0} s
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520599
+    m_Localized: 'Warp cooling down: {0} s.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520600
+    m_Localized: "OUT OF FUEL \u2014 call for rescue from the menu (Esc) or the Contracts
+      tab"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520601
+    m_Localized: CALL FOR RESCUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520602
+    m_Localized: Out of fuel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520603
+    m_Localized: RESCUE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520604
+    m_Localized: "Debt: {0} cr \u2014 pay at"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520605
+    m_Localized: "Rescue: \u2212{0} cr, towed to {1}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520606
+    m_Localized: "Rescue: \u2212{0} cr and a {1} cr debt, payable at {2}."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520607
+    m_Localized: 'Rescue debt: {0} cr'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520608
+    m_Localized: PAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520609
+    m_Localized: With the debt open, this station only offers contracts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520610
+    m_Localized: "Debt paid (\u2212{0} cr)."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520611
+    m_Localized: '> MOUNTING STAR SYSTEM...'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520612
+    m_Localized: SHIP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520613
+    m_Localized: HANGAR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520614
+    m_Localized: "{0} \u2014 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520615
+    m_Localized: FEED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520616
+    m_Localized: CONTACTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520617
+    m_Localized: CONTRACTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520618
+    m_Localized: REPUTATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520619
+    m_Localized: STATUS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520620
+    m_Localized: WEAPONS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520621
+    m_Localized: INVENTORY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520622
+    m_Localized: SYSTEMS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520623
+    m_Localized: '[4] EXTERNAL PANEL'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520624
+    m_Localized: '[5] INTERNAL PANEL'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520625
+    m_Localized: "Target: {0} \xB7 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520626
+    m_Localized: No target
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520627
+    m_Localized: 'Range {0}  [R]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520628
+    m_Localized: 'Range: sector'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520629
+    m_Localized: No messages yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520630
+    m_Localized: Nothing in scanner range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520631
+    m_Localized: TARGET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520632
+    m_Localized: TARGETED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520633
+    m_Localized: REQUEST DOCK
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520634
+    m_Localized: ROUTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520635
+    m_Localized: ROUTED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520636
+    m_Localized: '{0}  ({1}% off)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520637
+    m_Localized: Cargo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520638
+    m_Localized: '{0}/{1} t'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520639
+    m_Localized: '{0} t ({1} on contract)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520640
+    m_Localized: Warp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520641
+    m_Localized: '[{0}]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520642
+    m_Localized: Guided warp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520643
+    m_Localized: HUD markers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520644
+    m_Localized: Weapons
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520645
+    m_Localized: ON
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520646
+    m_Localized: OFF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520647
+    m_Localized: ARMED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520648
+    m_Localized: LOCKED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520649
+    m_Localized: 'Radar range: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520650
+    m_Localized: 'GUIDED WARP READY [J]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520651
+    m_Localized: ALIGNING {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520652
+    m_Localized: CHARGING WARP {0}%
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520653
+    m_Localized: GUIDED WARP   [hold J] cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520654
+    m_Localized: "GUIDED WARP \u2192 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520655
+    m_Localized: ALIGNMENT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520656
+    m_Localized: AIM AT TARGET
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520657
+    m_Localized: CHARGE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520658
+    m_Localized: Hold J to cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520659
+    m_Localized: "{0} to go \xB7 {1}   [hold J] cancel"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520660
+    m_Localized: WARP CANCELLED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520661
+    m_Localized: 'Guided warp: aim at {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520662
+    m_Localized: "Aligned. Charging warp\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520663
+    m_Localized: Guided warp to {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520664
+    m_Localized: Reached {0}. Jump through and warp again.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520665
+    m_Localized: '{0} SYSTEM'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520666
+    m_Localized: "{0} \u2014 {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520667
+    m_Localized: LOCATION
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520668
+    m_Localized: SHIP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520669
+    m_Localized: CREDITS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520670
+    m_Localized: TIME
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520671
+    m_Localized: SEARCH
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520672
+    m_Localized: Type the name of a planet, moon, station or field.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520673
+    m_Localized: Nothing found.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520674
+    m_Localized: ACTIVE CONTRACTS
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520675
+    m_Localized: ROUTE ACTIVE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520676
+    m_Localized: ROUTE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520677
+    m_Localized: SHOW ON MAP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520678
+    m_Localized: SHOW
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520679
+    m_Localized: "Gate \u2192 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520680
+    m_Localized: Planet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520681
+    m_Localized: Moon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520682
+    m_Localized: Station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520683
+    m_Localized: Field
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520684
+    m_Localized: On the planet's plane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520685
+    m_Localized: "\u25B2 {0}\xB0 above the plane"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520686
+    m_Localized: "\u25BC {0}\xB0 below the plane"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520687
+    m_Localized: INTERFACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520688
+    m_Localized: Classic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520689
+    m_Localized: CRT Terminal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520690
+    m_Localized: PHOSPHOR COLOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520691
+    m_Localized: Green
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520692
+    m_Localized: Amber
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520693
+    m_Localized: '> CONNECTING TO {0}...'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520694
+    m_Localized: "> {0} \xB7 SECURE LINK"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520695
+    m_Localized: '> ACCESS GRANTED'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520696
+    m_Localized: WELCOME TO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520697
+    m_Localized: Federal Post K-7
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520698
+    m_Localized: '> ALERT: CORE INTRUSION'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520699
+    m_Localized: '> FEDNET: NO RESPONSE'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520700
+    m_Localized: '> CONTROL TRANSFERRED. WHO''S THE LAW NOW?'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520701
+    m_Localized: W3LC0ME T0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520702
+    m_Localized: '> SYSTEM CRACKED BY TECHNOKRAK3N'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520703
+    m_Localized: "SECTION {0:00}/{1:00} \u2014 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520704
+    m_Localized: "\u25C4 PREVIOUS"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520705
+    m_Localized: "NEXT \u25BA"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520706
+    m_Localized: "4 / 5 / 6 \u2014 external panel / centre screen / internal panel
+      (again, X or click outside: close; tabs: click or mouse wheel)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520707
+    m_Localized: "X \u2014 full stop"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520708
+    m_Localized: FULL STOP
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304780842520709
+    m_Localized: "R \u2014 radar range (2 / 10 / 50 km)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10352056512237568
+    m_Localized: Federal Cargo Depot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271460601856
+    m_Localized: Federation Central
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156288
+    m_Localized: Gollner Station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156289
+    m_Localized: Stellan Station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156290
+    m_Localized: Helix Research
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156291
+    m_Localized: Belt Central
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156292
+    m_Localized: Ptolemy Ring
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156293
+    m_Localized: Atlas Glacio Station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10356271494156294
+    m_Localized: Frontier Station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10437313638912000
+    m_Localized: "MASS LOCK \u2014 warp unavailable"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10508537282908160
+    m_Localized: 'Asteroid: {0}, {1} t'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10508537316462592
+    m_Localized: 'Collected: +{0} t {1} ({2} t left)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10508537316462593
+    m_Localized: G
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10840244854935552
+    m_Localized: Duval Heavy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11200022399635456
+    m_Localized: Killmonger
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11200022433189888
+    m_Localized: Venon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11200022433189889
+    m_Localized: Cargox Mule
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941268312064
+    m_Localized: Alpha Legion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941297672192
+    m_Localized: Aksel Station
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941297672193
+    m_Localized: Bravo Legion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941297672194
+    m_Localized: "Gate \u2192 Epsilon Eridani (offline)"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11227941297672195
+    m_Localized: Gate to the Epsilon Eridani system, held by the Federation. Offline.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11434341013606400
+    m_Localized: Mush Water (illegal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11434341051355136
+    m_Localized: Gregs (illegal)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11474054932025344
+    m_Localized: 'ANTI-ALIASING: TEMPORAL (TAA)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11474054961385472
+    m_Localized: 'ANTI-ALIASING: SMAA'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11475948068884480
+    m_Localized: 'SUN RAYS: ON'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11475948102438912
+    m_Localized: 'SUN RAYS: OFF'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11477159723618304
+    m_Localized: 'FIELD DUST: ON'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11477159765561344
+    m_Localized: 'FIELD DUST: OFF'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11512798628237312
+    m_Localized: Platinum
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11512798665986048
+    m_Localized: Gold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11512798665986049
+    m_Localized: Liborium
     m_Metadata:
       m_Items: []
   references:

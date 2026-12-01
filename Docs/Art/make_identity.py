@@ -89,7 +89,7 @@ def shapes(corp):
 
 
 CORPS = {
-    "nova": ((127, 224, 240), "NOVA TECHNOLOGY"),
+    "nova": ((127, 224, 240), "NOVA BIOTECHNOLOGY"),
     "magna": ((242, 182, 50), "MAGNA HAULING CO."),
     "federation": ((239, 227, 200), "FEDERACAO"),
     "atlas": ((226, 96, 58), "ATLAS UNIVERSAL"),

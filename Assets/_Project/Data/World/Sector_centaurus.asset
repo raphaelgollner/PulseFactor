@@ -22,7 +22,7 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  dominantCorporationId: federation
+  dominantCorporationId: atlas
   mapOrbit: 0.65
   mapAngleDeg: 215
   sunDirection: {x: 0.81915206, y: 0.18, z: 0.5735764}
@@ -39,6 +39,7 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: bcc8e2bcb9d426b42b5aca9c14f1d18d, type: 2}
     ring: {fileID: 0}
+    rock: 0
   - id: kiron
     parentId: centaurus
     radius: 2200000
@@ -49,6 +50,7 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: bb8aa7d3e8899714ca1d645293f33c19, type: 2}
     ring: {fileID: 0}
+    rock: 0
   - id: folo
     parentId: centaurus
     radius: 3800000
@@ -59,6 +61,7 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: 233433f1c6ad6a34a9c4c344d1471369, type: 2}
     ring: {fileID: 0}
+    rock: 0
   - id: nesso
     parentId: centaurus
     radius: 3000000
@@ -69,6 +72,7 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: 944bac38f760db14a90e26a777d2d84a, type: 2}
     ring: {fileID: 0}
+    rock: 0
   - id: eurito
     parentId: centaurus
     radius: 4800000
@@ -79,27 +83,14 @@ MonoBehaviour:
     mesh: {fileID: -2432090755550338912, guid: 72b60322bc93b18499a32400f1e0002a, type: 3}
     material: {fileID: 2100000, guid: f96a972aa3ee099418afc83558b26673, type: 2}
     ring: {fileID: 0}
+    rock: 0
   stations:
-  - def: {fileID: 11400000, guid: 268b71db1f45f3d49b195ac7b6a034de, type: 2}
-    at:
-      parentId: folo
-      distance: 6000000
-      angleDeg: 0
-      elevationDeg: 4
-    faceTowardStationId: 
-  - def: {fileID: 11400000, guid: 1679c04db216c9540a9b9f231c4f9152, type: 2}
+  - def: {fileID: 11400000, guid: dd045a17cf6eddf4caf1a9ed3024a3a8, type: 2}
     at:
       parentId: centaurus
       distance: 155000000
       angleDeg: 120
       elevationDeg: 18
-    faceTowardStationId: 
-  - def: {fileID: 11400000, guid: 179338cc7e9c72a46b2e0402dd6c5a1c, type: 2}
-    at:
-      parentId: eurito
-      distance: 7000000
-      angleDeg: 0
-      elevationDeg: -10
     faceTowardStationId: 
   fields:
   - def: {fileID: 11400000, guid: d64bbf77fae015a4cbb589535c750a1f, type: 2}
@@ -134,6 +125,8 @@ MonoBehaviour:
       elevationDeg: 0
     target: {fileID: 11400000, guid: c4dd9b100c5755f4185da5fcae51f6b8, type: 2}
     targetGateId: gate_glacio_centaurus
+  dormantGates: []
+  pirateSpawnScale: 1
   references:
     version: 2
     RefIds: []

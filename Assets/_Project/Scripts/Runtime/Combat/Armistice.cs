@@ -4,11 +4,11 @@ using UnityEngine;
 
 namespace PulseFactor
 {
-    // Zona de armisticio (fase 5): dentro do bloqueio de massa de estacoes e portais nenhuma arma dispara.
-    // Planetas, luas e o sol nao contam (campos de asteroides perto deles continuam zona de combate).
+    // Zona de armisticio: 3 km em volta das estacoes, onde nenhuma arma dispara (2026-11-28: portais nao tem mais
+    // armisticio e a zona nao segue o bloqueio de massa). Planetas, luas e o sol nao contam.
     public static class Armistice
     {
-        public const double Radius = MassSource.StationLockRadius;
+        public const double Radius = 3000;
 
         public static bool Contains(double3 ship, IEnumerable<double3> anchors)
         {
@@ -24,7 +24,7 @@ namespace PulseFactor
             if (origin == null) return false;
             var ship = origin.ToWorld(localPosition).value;
             foreach (var t in TargetRegistry.All)
-                if ((t.Kind == TargetKind.Station || t.Kind == TargetKind.Gate) && math.distance(ship, t.Position.value) < Radius)
+                if (t.Kind == TargetKind.Station && math.distance(ship, t.Position.value) < Radius)
                     return true;
             return false;
         }
@@ -63,6 +63,16 @@ namespace PulseFactor
             flash.HasValue && Time.unscaledTime < flashUntil ? flash
             : persistent.Count > 0 ? persistent[persistent.Count - 1].alert
             : null;
+
+        // Todos os avisos ativos, um embaixo do outro (2026-11-28): o passageiro primeiro, depois os permanentes na
+        // ordem em que entraram (bloqueio de massa a 7 km, armisticio a 3 km...).
+        public static List<Alert> Stack()
+        {
+            var list = new List<Alert>();
+            if (flash.HasValue && Time.unscaledTime < flashUntil) list.Add(flash.Value);
+            foreach (var p in persistent) list.Add(p.alert);
+            return list;
+        }
 
         public static void Clear()
         {

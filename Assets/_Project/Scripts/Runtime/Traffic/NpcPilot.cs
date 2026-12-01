@@ -11,6 +11,9 @@ namespace PulseFactor
     public class NpcPilot : MonoBehaviour
     {
         public enum Role { Patrol, Trader, Escort }
+
+        // Economia viva (ALPHA 2): comerciante docou (id da estacao) ou foi destruido indo para uma estacao.
+        public static event System.Action<string> TraderDocked, TraderLost;
         enum State { Travel, Warp, Queue, Approach, Glide, Landing, Docked, Undocking }
 
         const double WarpAbove = 25000; // abaixo disso vai em subluz
@@ -69,6 +72,8 @@ namespace PulseFactor
 
         void Start()
         {
+            if (TryGetComponent<ShipHealth>(out var hp))
+                hp.Destroyed += _ => { if (role == Role.Trader && station) TraderLost?.Invoke(station.DisplayId); };
             if (role == Role.Escort) return;
             var first = string.IsNullOrEmpty(FirstStationId) ? null : Sectors.Stations.Find(s => s && s.DisplayId == FirstStationId);
             if (first)
@@ -87,13 +92,22 @@ namespace PulseFactor
         void PickDestination()
         {
             var stations = new List<string>();
-            foreach (var s in Sectors.Stations) if (s) stations.Add(s.DisplayId);
+            foreach (var s in Sectors.Stations)
+                if (s && (role != Role.Patrol || PatrolsAt(s))) stations.Add(s.DisplayId);
             var gates = new List<string>();
             foreach (var g in Sectors.Gates) if (g) gates.Add(g.DisplayId);
             dest = TrafficPlanner.NextDestination(Rng, currentStationId, stations, gates, role == Role.Trader);
             station = dest.isGate ? null : Sectors.Stations.Find(s => s && s.DisplayId == dest.id);
             ResetStall();
             state = State.Travel;
+        }
+
+        // Estacao pirata so recebe patrulha da faccao dela; as das corporacoes ficam longe (autor, 2026-12-01).
+        bool PatrolsAt(Station s)
+        {
+            string corp = info ? info.Corp : null;
+            bool pirate = MassSource.IsPirateStation(s);
+            return pirate ? s.Def && s.Def.factionId == corp : !ShipHealth.IsDenFaction(corp);
         }
 
         WorldPosition DestinationPosition()
@@ -151,7 +165,7 @@ namespace PulseFactor
             foreach (var t in TargetRegistry.All)
             {
                 if (t is CelestialBody b) { var m = b.AsMassSource(); lockSources.Add(m); bodies.Add(m); }
-                else if (t.Kind == TargetKind.Station) { var m = MassSource.Station(t.Position.value); lockSources.Add(m); artificial.Add(m); }
+                else if (t.Kind == TargetKind.Station) { var m = MassSource.Station(t); lockSources.Add(m); artificial.Add(m); }
                 else if (t.Kind == TargetKind.Gate) { var m = MassSource.Gate(t.Position.value); lockSources.Add(m); artificial.Add(m); }
             }
             massLocked = MassLock.IsLocked(world.value, lockSources);
@@ -165,10 +179,13 @@ namespace PulseFactor
             double dist = WorldPosition.Distance(world, target);
             UpdateMass(world);
 
-            // Longe do destino: sai do bloqueio de massa em subluz, aquece 5 s e entra em dobra.
+            // Longe do destino: voa em subluz na direcao do alvo ate sair do bloqueio de massa (7 km nas estacoes,
+            // 2026-11-28: da para ver as naves saindo) e so carrega a dobra ja apontada para ele.
             if (dist > WarpAbove)
             {
-                if (drive.State == WarpState.Idle && !massLocked) drive.TryStartCharge(false, true, out _);
+                var toTarget = (Vector3)(float3)math.normalize(target - world);
+                bool facing = Vector3.Dot(transform.forward, toTarget) > 0.95f;
+                if (drive.State == WarpState.Idle && !massLocked && facing) drive.TryStartCharge(false, true, out _);
                 if (drive.State == WarpState.Charging && massLocked) drive.Cancel();
                 drive.Tick(Time.deltaTime, nearestBody, dist, true);
                 if (drive.State == WarpState.Active)
@@ -203,8 +220,9 @@ namespace PulseFactor
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation((float3)dir), 20f * Time.deltaTime);
             double speed = drive.Tick(Time.deltaTime, nearestBody, dist, true);
 
-            // Chegou (3 km) ou cruzou o bloqueio de massa de outra estacao/portal: sai da dobra.
-            bool crossedLock = MassLock.LockingIndex(world.value, artificial) >= 0 && dist > WarpAbove;
+            // Tocou o bloqueio de massa de uma estacao/portal (o do destino tambem: a dobra termina no limite dele,
+            // 2026-11-28) ou chegou perto: sai da dobra e segue em subluz.
+            bool crossedLock = MassLock.LockingIndex(world.value, artificial) >= 0;
             if (drive.State != WarpState.Active || crossedLock)
             {
                 drive.Complete();
@@ -346,6 +364,7 @@ namespace PulseFactor
         void Docked()
         {
             state = State.Docked;
+            if (role == Role.Trader && station) TraderDocked?.Invoke(station.DisplayId);
             float stay = TrafficPlanner.NpcStay(Rng, Size);
             timer = stay;
             station.Docking.MarkDocked(info.Id);

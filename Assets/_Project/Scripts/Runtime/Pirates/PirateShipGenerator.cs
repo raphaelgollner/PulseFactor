@@ -12,6 +12,32 @@ namespace PulseFactor
         readonly List<BlockDef> bodies;
         readonly Dictionary<BlockType, List<BlockDef>> parts = new();
 
+        // Piratas (playtest 2026-11-28): naves POLYGON de Scout e Assault com encaixe marcado (Pioneer, Duval Light,
+        // Heavy Duty Daddy...). Sem nenhuma, cai no gerador antigo (corpo de Assault).
+        public static PirateShipGenerator ForPirates(IReadOnlyList<BlockDef> catalog)
+        {
+            var poly = catalog.Where(b => b && b.type == BlockType.Body && b.wholeShip && b.classDef != null && b.prefab
+                                          && (b.classDef.shipClass == ShipClass.Assault || b.classDef.shipClass == ShipClass.Scout)
+                                          && b.prefab.GetComponentsInChildren<Transform>(true).Any(t => t.name.StartsWith(WeaponRules.IndicatorName)))
+                .ToList();
+            return poly.Count > 0 ? new PirateShipGenerator(poly, true) : new PirateShipGenerator(catalog);
+        }
+
+        // Patrulhas das corporacoes (2026-12-01): naves POLYGON de Assault P (as antigas sairam do jogo). Sem nenhuma,
+        // qualquer corpo de Assault.
+        public static PirateShipGenerator ForPatrols(IReadOnlyList<BlockDef> catalog)
+        {
+            var poly = catalog.Where(b => b && b.type == BlockType.Body && b.wholeShip && b.classDef != null && b.prefab
+                                          && b.classDef.shipClass == ShipClass.Assault && b.classDef.dockSize == DockSize.P).ToList();
+            return poly.Count > 0 ? new PirateShipGenerator(poly, true) : new PirateShipGenerator(catalog);
+        }
+
+        PirateShipGenerator(List<BlockDef> wholeBodies, bool _)
+        {
+            bodies = wholeBodies;
+            foreach (var t in new[] { BlockType.Cockpit, BlockType.Tail, BlockType.Wing }) parts[t] = new List<BlockDef>();
+        }
+
         public PirateShipGenerator(IReadOnlyList<BlockDef> catalog)
         {
             bodies = catalog.Where(b => b.type == BlockType.Body && b.classDef != null

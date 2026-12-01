@@ -21,6 +21,7 @@ namespace PulseFactor
             Player.Input.OnToggleWeapons += ToggleWeapons;
             Player.Input.OnFirePrimary += pressed => { if (pressed) WarnIfLocked(FireGroup.Primary); };
             Player.Input.OnFireSecondary += pressed => { if (pressed) WarnIfLocked(FireGroup.Secondary); };
+            Player.Input.OnFireTertiary += pressed => { if (pressed) WarnIfLocked(FireGroup.Tertiary); };
         }
 
         float lockedWarnUntil;
@@ -74,7 +75,8 @@ namespace PulseFactor
             Weapons.Armed = false;
             Player.Ship.ControlsLocked = true;
             Player.Ship.Stop();
-            Impact.Spawn(transform.position, Vector3.up, 45f, 1.2f, new Color(1f, 0.55f, 0.2f));
+            // Explosao em camadas (pacote visual 6) antes de esconder a nave: os destrocos sao copias do casco.
+            ShipExplosion.Spawn(Player.Ship.gameObject, Health.Velocity, new Color(1f, 0.55f, 0.2f));
             SetVisible(false);
             Died?.Invoke();
         }

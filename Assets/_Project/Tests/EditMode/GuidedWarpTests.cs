@@ -42,8 +42,8 @@ namespace PulseFactor.Tests
             Assert.AreEqual(WarpState.Aligning, d.State);
             Step(d, 0.3f, true);
             Assert.AreEqual(WarpState.Charging, d.State);
-            Assert.AreEqual(10f, d.ChargeTotal, 1e-4f);
-            Step(d, 9.8f, true);
+            Assert.AreEqual(13f, d.ChargeTotal, 1e-4f);
+            Step(d, 12.8f, true);
             Assert.AreEqual(WarpState.Charging, d.State);
             Step(d, 0.4f, true);
             Assert.AreEqual(WarpState.Active, d.State);
@@ -82,7 +82,7 @@ namespace PulseFactor.Tests
             {
                 var d = Drive();
                 d.TryStartAlign(false, true, out _);
-                Step(d, 16f, true);
+                Step(d, 19f, true); // 5 s alinhando + 13 s carregando
                 Assert.AreEqual(WarpState.Active, d.State);
                 double done = 0;
                 float t = 0f;

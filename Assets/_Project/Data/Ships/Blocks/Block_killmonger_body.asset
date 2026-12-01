@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c55aa804a3f07a04a97952b63c0eb5f6, type: 3}
+  m_Name: Block_killmonger_body
+  m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.BlockDef
+  id: killmonger_body
+  type: 1
+  manufacturer: {fileID: 11400000, guid: 40ac25ef61578a6419b5388d9b8fee05, type: 2}
+  originClass: 2
+  multiclass: 0
+  size: 1
+  price: 140000
+  wholeShip: 1
+  hardpoints: 4
+  hardpointSizes: 01000000010000000100000001000000
+  prefab: {fileID: 8930751851266423545, guid: b0b25fc105ad0424baaab34023799655, type: 3}
+  classDef: {fileID: 11400000, guid: c96f4c873e04c724c92ca8eeafe8b8d5, type: 2}

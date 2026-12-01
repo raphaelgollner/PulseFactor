@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c55aa804a3f07a04a97952b63c0eb5f6, type: 3}
+  m_Name: Block_venon_body
+  m_EditorClassIdentifier: PulseFactor.Runtime::PulseFactor.BlockDef
+  id: venon_body
+  type: 1
+  manufacturer: {fileID: 11400000, guid: 40ac25ef61578a6419b5388d9b8fee05, type: 2}
+  originClass: 2
+  multiclass: 0
+  size: 0
+  price: 21000
+  wholeShip: 1
+  hardpoints: 4
+  hardpointSizes: 00000000000000000000000000000000
+  prefab: {fileID: 3040459661472569017, guid: e7f453a23abbe4c4893e7216dc942ed6, type: 3}
+  classDef: {fileID: 11400000, guid: 81d8a7e1d4be34a4a8ce046774edb79b, type: 2}

@@ -35,7 +35,8 @@ namespace PulseFactor.Tests
             Cube(root.transform, new Vector3(0, 20, 0), new Vector3(40, 2, 40));
             var inner = Cube(root.transform, Vector3.zero, new Vector3(4, 4, 4));
             int boxes = CollisionShell.Build(root, 4f, 140, immediate: true);
-            Assert.Less(boxes, 7, "o volume cheio vira poucas caixas");
+            // Grade alinhada a raiz (ALPHA 2): paredes fora do alinhamento rendem uma caixa a mais.
+            Assert.Less(boxes, 8, "o volume cheio vira poucas caixas");
             Assert.IsNull(inner.GetComponent<Collider>(), "colisor interno removido");
             Physics.SyncTransforms();
             Assert.Greater(Physics.OverlapBox(Vector3.zero, Vector3.one).Length, 0, "o miolo fica solido (a nave nao entra)");

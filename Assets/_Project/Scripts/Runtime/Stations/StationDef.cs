@@ -35,6 +35,8 @@ namespace PulseFactor
         public DockSize[] dockSizes = { DockSize.P, DockSize.P, DockSize.P, DockSize.P, DockSize.M, DockSize.M, DockSize.G };
 
         public string CorpId => corporation ? corporation.id : corporationId;
+        public string factionId;                // covis piratas: rogues, marauders, technokraken (logo e nome no terminal)
+        public string BrandId => string.IsNullOrEmpty(factionId) ? CorpId : factionId;
         public List<MarketEntry> market = new();
     }
 }

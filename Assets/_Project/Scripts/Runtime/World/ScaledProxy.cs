@@ -14,6 +14,11 @@ namespace PulseFactor
         public Material Material;
 
         public Transform Visual { get; private set; }
+        public Quaternion Tilt = Quaternion.identity; // inclinacao fixa do modelo (Grande Asteroide deitado)
+
+        // Modelo leve tambem de longe (Grande Asteroide: a esfera do nivel leve nao tinha a forma da rocha e saia
+        // maior que ela; a rocha ja tem poucos triangulos).
+        public void KeepModelFar() => lowMesh = fullMesh;
         public float DrawnRadius { get; private set; }
 
         CelestialBody body;
@@ -183,7 +188,11 @@ namespace PulseFactor
             double dist = math.length(delta);
             if (dist > ProxyDistance)
             {
-                double f = ProxyDistance / dist;
+                // Distancia desenhada cresce (devagar) com a real, em vez de todos os corpos ficarem a 40 km: assim
+                // a lua mais perto fica na frente do planeta mais longe (revisao 10-31: lua "dentro" do planeta).
+                // Ate ~94 km (o plano de corte da camera e 100 km). O tamanho na tela continua o mesmo.
+                double drawn = ProxyDistance * (1.0 + 0.08 * math.log(dist / ProxyDistance));
+                double f = drawn / dist;
                 Visual.position = cam.transform.position + (Vector3)(float3)(delta * f);
                 DrawnRadius = (float)(body.Radius * f);
             }
@@ -193,7 +202,7 @@ namespace PulseFactor
                 DrawnRadius = (float)body.Radius;
             }
             Visual.localScale = Vector3.one * (DrawnRadius * 2f * meshUnit);
-            Visual.localRotation = Quaternion.Euler(0f, body.SpinDegrees, 0f);
+            Visual.localRotation = Quaternion.Euler(0f, body.SpinDegrees, 0f) * Tilt;
             ApplyDetail(cam, dist);
         }
 

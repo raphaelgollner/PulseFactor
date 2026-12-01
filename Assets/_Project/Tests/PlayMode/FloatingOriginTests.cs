@@ -78,8 +78,12 @@ namespace PulseFactor.Tests
             var proxy = body.gameObject.AddComponent<ScaledProxy>();
             proxy.Camera = cam;
             yield return null;
-            Assert.AreEqual(40000f, proxy.Visual.position.magnitude, 1f);
-            Assert.AreEqual(24f, proxy.DrawnRadius, 0.1f);
+            // ALPHA 2: a distancia desenhada cresce devagar com a real (corpos mais perto ficam na frente); o tamanho
+            // na tela (raio / distancia) continua o real.
+            float drawn = (float)(ScaledProxy.ProxyDistance * (1.0 + 0.08 * System.Math.Log(1e10 / ScaledProxy.ProxyDistance)));
+            Assert.AreEqual(drawn, proxy.Visual.position.magnitude, 2f);
+            Assert.Less(proxy.Visual.position.magnitude, 100000f, "dentro do plano de corte");
+            Assert.AreEqual(6e6 / 1e10, proxy.DrawnRadius / proxy.Visual.position.magnitude, 1e-6);
             Object.Destroy(cam.gameObject);
             Object.Destroy(body.gameObject);
         }

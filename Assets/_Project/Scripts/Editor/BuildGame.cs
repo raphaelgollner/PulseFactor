@@ -11,7 +11,7 @@ namespace PulseFactor.EditorTools
     // para mandar. Antes, acerta as configuracoes do player e aplica o icone "PF". (Mesmo esquema do Idle Factory.)
     public static class BuildGame
     {
-        const string InitialVersion = "0.1.0";
+        const string InitialVersion = "0.2.0"; // ALPHA 2 (2026-11-27)
         const string MenuScene = "Assets/_Project/Scenes/MainMenu.unity";
         const string GameScene = "Assets/_Project/Scenes/Slice.unity";
 
@@ -74,7 +74,7 @@ namespace PulseFactor.EditorTools
         {
             string data = $"%USERPROFILE%\\AppData\\LocalLow\\{PlayerSettings.companyName}\\{PlayerSettings.productName}";
             return
-$@"PULSE FACTOR - ALPHA 1 ({version})
+$@"PULSE FACTOR - ALPHA 2 ({version})
 ==========================================
 
 Valeu por testar! Isto e uma versao de desenvolvimento: espere bugs, falhas e tosquices :)
@@ -96,7 +96,9 @@ CONTROLES PRINCIPAIS
   L ................... pedir docagem (ate 2 km) |  F: terminal (docado)
   M ................... mapa do sistema          |  V: primeira / terceira pessoa
   U ................... travar / liberar armas   |  Botoes do mouse: grupos de armas
-  4 / 5 / Tab ......... telas do cockpit         |  R: alcance do radar
+  4 / 5 / 6 ........... telas da nave            |  R: alcance do radar
+  Docado: Q / E ....... abas do terminal         |  TAB: minimiza o terminal
+  1 / 2 / 3 ........... skills (compre no estaleiro, aba MODULOS)
   =  .................. mostrar / esconder marcacoes do HUD
   Esc ................. menu (manual de voo, controles, configuracoes)
 

@@ -36,5 +36,10 @@ namespace PulseFactor
         public float shieldRegenDelay = 4f;       // segundos sem dano
         public float energyCapacity = 100f;       // carga do anel laranja (gerador)
         public float energyRecharge = 25f;        // por segundo
+
+        // Modulos (ALPHA 2): a copia efetiva da classe guarda o multiplicador do casco e a classe original.
+        [System.NonSerialized] public float hullMultiplier = 1f;
+        [System.NonSerialized] public ShipClassDef baseClass;
+        public ShipClassDef Base => baseClass ? baseClass : this;
     }
 }

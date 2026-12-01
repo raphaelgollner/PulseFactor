@@ -51,6 +51,8 @@ namespace PulseFactor
             }
             else
             {
+                // Chegada conferida na posicao deste quadro (a origem flutuante pode ter mudado desde o anterior).
+                if (hasWaypoint) waypointLocal = origin.ToLocal(waypointWorld);
                 if (!hasWaypoint || Vector3.Distance(transform.position, waypointLocal) < arriveDistance) PickWaypoint(origin);
                 waypointLocal = origin.ToLocal(waypointWorld);
                 goal = waypointLocal;

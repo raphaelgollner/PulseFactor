@@ -35,6 +35,8 @@ namespace PulseFactor
         public ScreenHud Hud;                    // terceira pessoa (se nao houver ScreenHost): camada do HUD
         public VisualElement ScreenHost;         // terceira pessoa: documento proprio, acima do terminal
         public Func<bool> ShouldLockCursorOnClose;
+        // Docado com o terminal minimizado (ALPHA 2): as telas abrem como na terceira pessoa.
+        public Func<bool> DockedViewing = () => false;
 
         public Side Open { get; private set; }
         public LeftTab Left { get; private set; }
@@ -50,6 +52,7 @@ namespace PulseFactor
 
         readonly List<Panel> panels = new();
         readonly List<Panel> screenPanels = new();
+        readonly TerminalScreens terminals = new();
 
         class Panel
         {
@@ -90,6 +93,7 @@ namespace PulseFactor
                 panels.Add(CreatePhysical(mount));
             }
             BuildScreenPanels();
+            terminals.Build(ship, BaseSettings);
             MessageLog.Changed -= MarkDirty;
             MessageLog.Changed += MarkDirty;
         }
@@ -98,6 +102,7 @@ namespace PulseFactor
         {
             MessageLog.Changed -= MarkDirty;
             Clear();
+            terminals.Clear();
             foreach (var p in screenPanels) p.root?.RemoveFromHierarchy();
             screenPanels.Clear();
         }
@@ -177,6 +182,7 @@ namespace PulseFactor
                 p.root.AddToClassList("cp");
                 p.root.AddToClassList("cp-screen");
                 p.root.AddToClassList("cp-screen-" + kind.ToLowerInvariant());
+                if (kind != "Center") UiTheme.CloseX(p.root, Close);
                 if (kind != "Center") p.root.pickingMode = PickingMode.Position;
                 host.Add(p.root);
                 Layout(p);
@@ -368,7 +374,10 @@ namespace PulseFactor
             var cam = Camera.main;
             string open = Open == Side.Left ? "Left" : Open == Side.Right ? "Right" : null;
             if (open == null || p.kind != open || !cam || Mouse.current == null || !p.mount) return invalid;
+            // O raio sai do olho, nao do plano de corte: com a camera da cabine, a do mundo corta a 0,5 m e a tela
+            // focada fica mais perto que isso (2026-11-28: todo clique virava "fora do painel" e a nave atirava).
             var ray = cam.ScreenPointToRay(Mouse.current.position.ReadValue());
+            ray = new Ray(cam.transform.position, ray.direction);
             var plane = new Plane(p.mount.forward, p.mount.position);
             if (!plane.Raycast(ray, out float t)) return invalid;
             var local = p.mount.InverseTransformPoint(ray.GetPoint(t));
@@ -441,8 +450,9 @@ namespace PulseFactor
 
             var docking = Player.Docking;
             bool docked = docking && docking.Current == DockingAutopilot.Phase.Docked;
-            if (docked && Open != Side.None) Close();
-            bool flying = Player.CameraRig && (Player.CameraRig.CurrentMode == CameraRig.Mode.Cockpit || Player.CameraRig.CurrentMode == CameraRig.Mode.ThirdPerson);
+            bool dockedViewing = docked && DockedViewing();
+            if (docked && !dockedViewing && Open != Side.None) Close();
+            bool flying = dockedViewing || Player.CameraRig && (Player.CameraRig.CurrentMode == CameraRig.Mode.Cockpit || Player.CameraRig.CurrentMode == CameraRig.Mode.ThirdPerson);
             FocusAmount = Mathf.MoveTowards(FocusAmount, Open != Side.None && Cockpit ? 1f : 0f, Time.unscaledDeltaTime * 3f);
 
             refreshTimer += Time.unscaledDeltaTime;
@@ -450,6 +460,7 @@ namespace PulseFactor
             if (refresh) { refreshTimer = 0f; dirty = false; }
 
             foreach (var p in panels) UpdatePanel(p, refresh);
+            terminals.Tick(Cockpit, Time.unscaledDeltaTime);
             bool third = !Cockpit && flying;
             foreach (var p in screenPanels)
             {
@@ -490,15 +501,18 @@ namespace PulseFactor
             p.header.text = Loc.T("cp.header", Loc.T("system.name"), SectorShortName());
             bool guided = UpdateGuided(p);
             bool chat = Comms.Active && !guided;
-            var alert = !chat && !guided ? CriticalAlerts.Current : null;
-            p.alert.style.display = alert.HasValue ? DisplayStyle.Flex : DisplayStyle.None;
-            if (alert.HasValue)
+            var alerts = !chat && !guided ? CriticalAlerts.Stack() : null;
+            bool anyAlert = alerts != null && alerts.Count > 0;
+            var alert = anyAlert ? alerts[0] : (CriticalAlerts.Alert?)null;
+            p.alert.style.display = anyAlert ? DisplayStyle.Flex : DisplayStyle.None;
+            if (anyAlert)
             {
-                var a = alert.Value;
-                p.alertTitle.text = Loc.T(a.danger ? "alert.title_danger" : "alert.title_info");
-                p.alertBody.text = Loc.T(a.key, a.args ?? System.Array.Empty<object>());
-                p.alert.EnableInClassList("cp-alert-danger", a.danger);
-                p.alert.style.opacity = a.danger ? 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * 8f) : 1f;
+                // Varios avisos ao mesmo tempo: um embaixo do outro (bloqueio de massa + armisticio, por exemplo).
+                bool danger = alerts.Exists(a => a.danger);
+                p.alertTitle.text = Loc.T(danger ? "alert.title_danger" : "alert.title_info");
+                p.alertBody.text = string.Join("\n\n", alerts.ConvertAll(a => Loc.T(a.key, a.args ?? System.Array.Empty<object>())));
+                p.alert.EnableInClassList("cp-alert-danger", danger);
+                p.alert.style.opacity = danger ? 0.8f + 0.2f * Mathf.Sin(Time.unscaledTime * 8f) : 1f;
             }
             p.radar.style.display = chat || guided || alert.HasValue ? DisplayStyle.None : DisplayStyle.Flex;
             p.chat.style.display = chat ? DisplayStyle.Flex : DisplayStyle.None;
@@ -839,7 +853,7 @@ namespace PulseFactor
         }
 
         static string ContractShort(Contract c) =>
-            c.type == ContractType.Hunt ? ContractService.Progress(c)
+            c.type is ContractType.Hunt or ContractType.Escort ? ContractService.Progress(c)
             : c.type == ContractType.Requisition
                 ? $"{Loc.T("target." + c.resourceId)} {c.delivered}/{c.quantity} → {Loc.T("target." + c.destinationStationId)}"
                 : $"{Loc.T("target." + c.resourceId)} ×{c.quantity} → {Loc.T("target." + c.destinationStationId)}";
@@ -896,22 +910,25 @@ namespace PulseFactor
             for (int i = 0; i < loadout.slots.Length; i++)
             {
                 var slot = loadout.slots[i];
-                var wdef = WeaponCatalog.Get(slot.kind);
-                string wname = slot.kind == WeaponKind.MiningLaser ? Loc.T("panel.weapon_mining")
-                    : wdef ? Loc.T("weapon." + wdef.id)
-                    : Loc.T("panel.weapon_empty");
+                var wdef = WeaponCatalog.Get(slot);
+                string wname = slot.kind == WeaponKind.None ? Loc.T("panel.weapon_empty") : WeaponCatalog.Name(slot);
                 string ammo = wdef && wdef.UsesAmmo ? $"{slot.ammo}/{wdef.ammoCapacity}" : null;
                 var row = R($"{i + 1} · {wname}", ammo, slot.kind == WeaponKind.None ? "cp-muted" : null);
                 if (slot.kind == WeaponKind.None) continue;
-                foreach (var group in new[] { FireGroup.Primary, FireGroup.Secondary })
+                foreach (var group in new[] { FireGroup.Primary, FireGroup.Secondary, FireGroup.Tertiary })
                 {
                     var g = group;
                     var s = slot;
-                    row.buttons.Add((Loc.T(g == FireGroup.Primary ? "hud.group_primary" : "hud.group_secondary"),
+                    row.buttons.Add((Loc.T(GroupKey(g)),
                         () => { s.group = g; dirty = true; }, slot.group == g));
                 }
             }
         }
+
+        public static string GroupKey(FireGroup g) => g switch
+        {
+            FireGroup.Primary => "hud.group_primary", FireGroup.Secondary => "hud.group_secondary", _ => "hud.group_tertiary",
+        };
 
         void FillInventory()
         {
@@ -1083,8 +1100,19 @@ namespace PulseFactor
             DrawSpeedTape(pz, rect);
             DrawFuelTape(pz, rect);
 
-            foreach (var b in p.blips)
+            // Vento solar (evento de setor): posicoes embaralhadas no radar.
+            float noise = SectorEventService.Interference;
+            int scramble = noise > 0f ? (int)(Time.time * 4f) : 0;
+            foreach (var original in p.blips)
             {
+                var b = original;
+                if (noise > 0f)
+                {
+                    var h = new System.Random(scramble * 31 + b.GetHashCode());
+                    var jitter = new Vector2((float)(h.NextDouble() - 0.5), (float)(h.NextDouble() - 0.5)) * (rx * noise);
+                    b.plane += jitter;
+                    b.icon += jitter;
+                }
                 if (b.edge) { Chevron(pz, b.icon, b.dir, b.color); continue; }
                 var col = b.color;
                 pz.strokeColor = UiTheme.T(new Color(col.r, col.g, col.b, 0.75f));

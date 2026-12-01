@@ -24,15 +24,15 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   beam: 0
-  damage: 30
-  fireRate: 1.5
+  damage: 12
+  fireRate: 5
   energyPerShot: 0
-  ammoCapacity: 1000
+  ammoCapacity: 5000
   projectileSpeed: 900
   range: 1800
-  spreadDeg: 0.3
+  spreadDeg: 0.4
   color: {r: 1, g: 0.75, b: 0.3, a: 1}
-  visualPrefab: {fileID: 100000, guid: caee3a38373e6d544822edd39922d4cb, type: 3}
+  visualPrefab: {fileID: 1079316786754286, guid: 03dc11ca6fb751f41abac0efb3846459, type: 3}
   price: 2500
   ammoPrice: 1
   references:

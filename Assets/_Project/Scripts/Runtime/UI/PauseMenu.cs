@@ -52,6 +52,7 @@ namespace PulseFactor
             var box = new VisualElement();
             box.AddToClassList("pause-box");
             overlay.Add(box);
+            UiTheme.CloseX(box, Close);
             title = Lbl(box, "pause-title");
             UiTheme.Stripes(box);
 

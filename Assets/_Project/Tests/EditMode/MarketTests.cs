@@ -38,7 +38,7 @@ namespace PulseFactor.Tests
             Assert.IsTrue(r.ok);
             Assert.AreEqual(1000, w.Credits);
             Assert.AreEqual(10, hold.Count(iron));
-            Assert.AreEqual(100, r.credits);
+            Assert.AreEqual(0, r.credits, "nada cobrado: a mensagem mostra 0 cr (ALPHA 2)");
         }
 
         [Test]

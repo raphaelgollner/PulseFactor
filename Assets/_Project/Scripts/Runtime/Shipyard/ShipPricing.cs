@@ -32,15 +32,35 @@ namespace PulseFactor
         public static int ShipPrice(ShipBlueprint bp) =>
             PartPrice(bp.cockpit) + PartPrice(bp.body) + PartPrice(bp.tail) + PartPrice(bp.wing);
 
-        // Modificacao: paga so as pecas trocadas (sem reembolso da antiga) e a pintura, se mudou.
+        // Modificacao: paga as pecas trocadas menos metade do valor da peca que sai (reembolso parcial, ALPHA 2),
+        // sem ficar negativo, e a pintura, se mudou.
+        public const float PartRefund = 0.5f;
+
         public static int ModifyPrice(ShipBlueprint current, ShipBlueprint next, bool paintChanged)
         {
             int price = 0;
-            if (next.cockpit != current.cockpit) price += PartPrice(next.cockpit);
-            if (next.body != current.body) price += PartPrice(next.body);
-            if (next.tail != current.tail) price += PartPrice(next.tail);
-            if (next.wing != current.wing) price += PartPrice(next.wing);
+            void Part(BlockDef old, BlockDef now) { if (now != old) price += PartPrice(now) - UnityEngine.Mathf.RoundToInt(PartPrice(old) * PartRefund); }
+            Part(current.cockpit, next.cockpit);
+            Part(current.body, next.body);
+            Part(current.tail, next.tail);
+            Part(current.wing, next.wing);
+            price = UnityEngine.Mathf.Max(0, price);
             if (paintChanged) price += PaintPrice(next.body ? next.body.size : DockSize.P);
+            return price;
+        }
+
+        // Venda de nave guardada (ALPHA 2): 60% do valor das pecas e metade do que foi pago em modulos e skills.
+        public const float SellShare = 0.6f;
+
+        public static int SellPrice(ShipBlueprint bp, ShipRecord rec)
+        {
+            var size = bp.body ? bp.body.size : DockSize.P;
+            int price = UnityEngine.Mathf.RoundToInt(ShipPrice(bp) * SellShare);
+            if (rec != null)
+            {
+                foreach (var k in ShipModules.Kinds) price += ShipModules.Refund(ShipModules.Tier(rec, k), size);
+                if (rec.skills != null) price += UnityEngine.Mathf.RoundToInt(rec.skills.Count * ShipModules.SkillCost(size) * ShipModules.RefundShare);
+            }
             return price;
         }
     }
