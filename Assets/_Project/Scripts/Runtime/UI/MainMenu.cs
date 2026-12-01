@@ -114,7 +114,7 @@ namespace PulseFactor
 
             banner = DevBanner.Add(root);
 
-            // Aviso de pre-alpha por cima de tudo; "BELEZA, ZE" libera o menu.
+            // Aviso da versao por cima de tudo; "OK" libera o menu.
             notice = new VisualElement();
             notice.AddToClassList("pause-overlay");
             root.Add(notice);

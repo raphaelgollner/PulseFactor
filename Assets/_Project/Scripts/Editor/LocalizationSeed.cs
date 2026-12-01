@@ -324,7 +324,7 @@ namespace PulseFactor.EditorTools
             ["intro.l8"] = ("Sable: Não se mata. Senão eu te mato!", "Sable: Don't get yourself killed. Or I'll kill you!"),
             ["menu.prealpha_notice"] = ("ESTE É UM PROJETO EM DESENVOLVIMENTO E ESTÁ ATUALMENTE EM PRÉ-ALPHA E ESTA É A PRIMEIRA BUILD. ESPERE BUGS, FALHAS E TOSQUICES. PODE ME REPORTAR PROBLEMAS E SUGESTÕES VIA DISCORD OU ZAPZAP",
                 "THIS IS A PROJECT IN DEVELOPMENT, CURRENTLY IN PRE-ALPHA, AND THIS IS THE FIRST BUILD. EXPECT BUGS, GLITCHES AND JANK. REPORT PROBLEMS AND SUGGESTIONS TO ME ON DISCORD OR WHATSAPP"),
-            ["menu.prealpha_ok"] = ("BELEZA, ZÉ", "GOT IT, MATE"),
+            ["menu.prealpha_ok"] = ("OK", "OK"), // era "BELEZA, ZÉ" (autor, 2026-12-01)
             ["controls.weapons"] = ("U — travar / liberar encaixes (armas e laser)", "U — lock / unlock hardpoints (weapons and laser)"),
             ["hud.weapons_locked"] = ("ENCAIXES TRAVADOS [U]", "HARDPOINTS LOCKED [U]"),
             ["hud.weapons_armed"] = ("ENCAIXES LIBERADOS", "HARDPOINTS UNLOCKED"),
