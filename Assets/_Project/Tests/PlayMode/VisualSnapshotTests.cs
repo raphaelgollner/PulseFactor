@@ -971,6 +971,10 @@ namespace PulseFactor.Tests
             yield return null;
             var menu = Object.FindAnyObjectByType<MainMenu>().GetComponent<UIDocument>();
             yield return Shot("6_main_menu", menu);
+            // Depois do aviso: o menu com os links do canto superior direito.
+            Click(menu.rootVisualElement.Query<Button>().ToList().Find(b => b.text == Loc.T("menu.prealpha_ok")));
+            yield return null;
+            yield return Shot("6b_main_menu_links", menu);
         }
 
         // Configuracoes em abas (ALPHA 1): idioma, grafico e audio.

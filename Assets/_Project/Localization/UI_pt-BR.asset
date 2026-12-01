@@ -1885,9 +1885,9 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 339616835784720
-    m_Localized: "ESTE \xC9 UM PROJETO EM DESENVOLVIMENTO, AGORA NO ALPHA 2. ESPERE
-      BUGS, FALHAS E TOSQUICES. PODE ME REPORTAR PROBLEMAS E SUGEST\xD5ES VIA DISCORD
-      OU ZAPZAP"
+    m_Localized: "BEM VINDO \xC0 ALPHA 2!\n\nEssa vers\xE3o adiciona diversas novas
+      mec\xE2nicas e melhorias.\n\nSolicito que reporte bugs usando o bot\xE3o do
+      menu inicial.\n\nObrigado! True r4zz0r"
     m_Metadata:
       m_Items: []
   - m_Id: 339616835784721
@@ -3966,6 +3966,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 11512798665986049
     m_Localized: Liborium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11554969154703360
+    m_Localized: "P\xC1GINA NO ITCH.IO"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11554969184063488
+    m_Localized: REPORTAR BUG
     m_Metadata:
       m_Items: []
   references:

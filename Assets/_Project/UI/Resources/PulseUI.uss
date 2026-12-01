@@ -187,6 +187,8 @@
 .menu-box .btn.pause-button { -unity-text-align: middle-left; font-size: 21px; letter-spacing: 4px; padding: 13px 22px; margin: 5px 0; }
 .menu-box .pause-row > .btn.pause-button { -unity-text-align: middle-center; }
 .menu-box .pause-confirm, .menu-box .pause-note { -unity-text-align: middle-left; }
+.menu-links { position: absolute; top: 28px; right: 28px; width: 340px; }
+.btn.pause-button.menu-link { font-size: 22px; letter-spacing: 4px; padding: 16px 22px; margin: 0 0 12px 0; -unity-text-align: middle-center; }
 .menu-version { position: absolute; right: 26px; bottom: 54px; font-size: 13px; letter-spacing: 2px; color: rgba(170, 200, 214, 0.7); }
 .pause-note { font-size: 14px; color: rgb(170, 200, 215); -unity-text-align: middle-center; margin-bottom: 14px; white-space: normal; }
 .dev-banner { position: absolute; left: 0; right: 0; bottom: 0; height: 36px; background-color: rgba(170, 20, 20, 0.92); align-items: center; justify-content: center; }

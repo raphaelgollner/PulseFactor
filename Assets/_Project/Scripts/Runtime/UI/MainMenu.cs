@@ -12,6 +12,8 @@ namespace PulseFactor
     {
         public const string SceneName = "MainMenu";
         public const string GameScene = "Slice";
+        public const string ItchUrl = "https://raphaelgollner.itch.io/pulse-factor";
+        public const string ReportUrl = "https://docs.google.com/forms/d/e/1FAIpQLScCS91gYRH_yy8XX_wU9OQMBiH4GUezSRyEQbe3dtATy8rQqQ/viewform?usp=header";
 
         VisualElement root, main, options, confirm, page;
         Label confirmText, confirmNote, banner;
@@ -20,7 +22,7 @@ namespace PulseFactor
         static bool noticeShown; // aviso de pre-alpha: uma vez por execucao do jogo
         VisualElement notice;
         Label noticeText;
-        Button noticeOk;
+        Button noticeOk, itchButton, reportButton;
         Action refreshVolumes;
         static readonly Vector3 SunDirection = new(0.55f, 0.25f, 1f);
 
@@ -101,6 +103,15 @@ namespace PulseFactor
             yes.AddToClassList("btn-danger");
             no = Btn(row, () => Show(main));
 
+            // Links no canto superior direito (2026-12-01): pagina do jogo no itch.io e o formulario de bugs.
+            var links = new VisualElement();
+            links.AddToClassList("menu-links");
+            root.Add(links);
+            itchButton = Btn(links, () => Application.OpenURL(ItchUrl));
+            reportButton = Btn(links, () => Application.OpenURL(ReportUrl));
+            itchButton.AddToClassList("menu-link");
+            reportButton.AddToClassList("menu-link");
+
             banner = DevBanner.Add(root);
 
             // Aviso de pre-alpha por cima de tudo; "BELEZA, ZE" libera o menu.
@@ -149,6 +160,8 @@ namespace PulseFactor
             banner.text = Loc.T("menu.dev_banner");
             noticeText.text = Loc.T("menu.prealpha_notice");
             noticeOk.text = Loc.T("menu.prealpha_ok");
+            itchButton.text = Loc.T("menu.link_itch");
+            reportButton.text = Loc.T("menu.link_report");
             main.style.display = p == main ? DisplayStyle.Flex : DisplayStyle.None;
             options.style.display = p == options ? DisplayStyle.Flex : DisplayStyle.None;
             confirm.style.display = p == confirm ? DisplayStyle.Flex : DisplayStyle.None;

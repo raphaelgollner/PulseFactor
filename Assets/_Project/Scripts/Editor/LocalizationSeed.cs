@@ -653,8 +653,11 @@ namespace PulseFactor.EditorTools
             ["settings.vsync_off"] = ("VSYNC: DESLIGADO", "VSYNC: OFF"),
             // ALPHA 2 (2026-11-27): faixa e aviso do menu.
             ["menu.dev_banner"] = ("ALPHA 2 - VERSÃO DE DESENVOLVIMENTO", "ALPHA 2 - DEVELOPMENT VERSION"),
-            ["menu.prealpha_notice"] = ("ESTE É UM PROJETO EM DESENVOLVIMENTO, AGORA NO ALPHA 2. ESPERE BUGS, FALHAS E TOSQUICES. PODE ME REPORTAR PROBLEMAS E SUGESTÕES VIA DISCORD OU ZAPZAP",
-                "THIS IS A PROJECT IN DEVELOPMENT, NOW IN ALPHA 2. EXPECT BUGS, GLITCHES AND JANK. REPORT PROBLEMS AND SUGGESTIONS TO ME ON DISCORD OR WHATSAPP"),
+            // Tela inicial (texto do autor, 2026-12-01) e os links do canto superior direito.
+            ["menu.prealpha_notice"] = ("BEM VINDO À ALPHA 2!\n\nEssa versão adiciona diversas novas mecânicas e melhorias.\n\nSolicito que reporte bugs usando o botão do menu inicial.\n\nObrigado! True r4zz0r",
+                "WELCOME TO ALPHA 2!\n\nThis version adds several new mechanics and improvements.\n\nPlease report bugs using the button on the main menu.\n\nThanks! True r4zz0r"),
+            ["menu.link_itch"] = ("PÁGINA NO ITCH.IO", "ITCH.IO PAGE"),
+            ["menu.link_report"] = ("REPORTAR BUG", "REPORT A BUG"),
             ["model.pioneer"] = ("Pioneer", "Pioneer"),
             ["storage.transport"] = ("TRAZER · {0} cr", "BRING HERE · {0} cr"),
             ["msg.ship_transported"] = ("{0} foi transportada para {1} ({2} cr)", "{0} was moved to {1} ({2} cr)"),
